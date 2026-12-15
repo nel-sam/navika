@@ -40,10 +40,11 @@ class CaseExercise extends StatelessWidget {
     return SettingsConsumerWrapper(
       getChildWidget: (settings) => ChangeNotifierProvider<ExerciseNavNotifier>(
         create: (context) => ExerciseNavNotifier(
-            isPremium: settings.isPremium,
-            caseType: caseType,
-            exerciseType: exerciseType,
-            dialect: settings.dialectType),
+          isPremium: settings.isPremium,
+          caseType: caseType,
+          exerciseType: exerciseType,
+          dialect: settings.dialectType,
+        ),
         child: Consumer<ExerciseNavNotifier>(
           builder: (context, navNotifier, child) {
             return Scaffold(
@@ -67,21 +68,20 @@ class CaseExercise extends StatelessWidget {
                             Expanded(
                               child: GestureDetector(
                                 onHorizontalDragUpdate: (details) {
-                                  if (_debounce.isActive) {
-                                    _debounce.cancel();
-                                  }
+                                  _debounce.cancel();
 
                                   _debounce = Timer(
-                                      const Duration(
-                                          milliseconds: DEBOUNCE_TIME), () {
-                                    if (details.delta.dx > 0) {
-                                      navNotifier.setPrevious();
-                                    }
+                                    const Duration(milliseconds: DEBOUNCE_TIME),
+                                    () {
+                                      if (details.delta.dx > 0) {
+                                        navNotifier.setPrevious();
+                                      }
 
-                                    if (details.delta.dx < 0) {
-                                      navNotifier.setNext();
-                                    }
-                                  });
+                                      if (details.delta.dx < 0) {
+                                        navNotifier.setNext();
+                                      }
+                                    },
+                                  );
                                 },
                                 child: CaseQuestionContent(
                                   stateItem: navNotifier.getActive(),
@@ -99,23 +99,26 @@ class CaseExercise extends StatelessWidget {
               ),
               persistentFooterButtons: [
                 // TODO: Small screens don't show this well. Test on small screens
-                NFooterMenu(buttons: [
-                  HomeButtonWrapper(),
-                  NFooterButton(
-                    active: true,
-                    onPressed: () {
-                      final dest = DeclensionGuide(
+                NFooterMenu(
+                  buttons: [
+                    HomeButtonWrapper(),
+                    NFooterButton(
+                      active: true,
+                      onPressed: () {
+                        final dest = DeclensionGuide(
                           startingCase: caseType,
-                          dialect: settings.dialectType);
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => dest),
-                      );
-                    },
-                    icon: Icons.help_center_outlined,
-                    text: N.t('grammar'),
-                  ),
-                ]),
+                          dialect: settings.dialectType,
+                        );
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => dest),
+                        );
+                      },
+                      icon: Icons.help_center_outlined,
+                      text: N.t('grammar'),
+                    ),
+                  ],
+                ),
               ],
             );
           },

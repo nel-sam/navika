@@ -1,7 +1,7 @@
 name: navika
 description: A new Flutter project.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
-version: 2.2.4+2.2.4
+version: 2.3.0+230 # NOTE: Do not upload a new version until after December 17, 2026 at 11:10 PM
 environment:
   sdk: '>=2.16.0 <3.0.0'
 

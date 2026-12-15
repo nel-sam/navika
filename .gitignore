@@ -67,3 +67,10 @@ ios/build/**/*
 .dart_tool/flutter_build/*
 .idea/workspace.xml
 .DS_Store
+
+# Signing keys and store credentials
+*.jks
+*.keystore
+*.p12
+*.p8
+key.properties

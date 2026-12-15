@@ -26,15 +26,17 @@ class ExerciseNavNotifier with ChangeNotifier {
   late DialectType _dialect;
   final bool isPremium;
 
-  ExerciseNavNotifier(
-      {required this.isPremium,
-      required DialectType dialect,
-      required ExerciseTypes exerciseType,
-      Cases? caseType}) {
+  ExerciseNavNotifier({
+    required this.isPremium,
+    required DialectType dialect,
+    required ExerciseTypes exerciseType,
+    Cases? caseType,
+  }) {
     _exerciseType = exerciseType;
     _dialect = dialect;
 
-    bool isVerb = _exerciseType == ExerciseTypes.verb_Present ||
+    bool isVerb =
+        _exerciseType == ExerciseTypes.verb_Present ||
         _exerciseType == ExerciseTypes.verb_Simple_Past ||
         _exerciseType == ExerciseTypes.verb_Present_Irregular ||
         _exerciseType == ExerciseTypes.verb_Simple_Past_Irregular ||
@@ -45,21 +47,28 @@ class ExerciseNavNotifier with ChangeNotifier {
       this._maxIndex = verbGenerator.getMaxIndex();
       _states = verbGenerator.createExercises(exerciseType, dialect);
     } else if (_exerciseType == ExerciseTypes.numbers_counting) {
-      _states =
-          NumberGenerators.createExercise(exerciseType, dialect, isPremium);
+      _states = NumberGenerators.createExercise(
+        exerciseType,
+        dialect,
+        isPremium,
+      );
       this._maxIndex = _states.length;
     } else {
       _setCaseStates(caseType!);
-      _maxIndex =
-          MAX_BATCH_COUNT > _states.length ? _states.length : MAX_BATCH_COUNT;
+      _maxIndex = MAX_BATCH_COUNT > _states.length
+          ? _states.length
+          : MAX_BATCH_COUNT;
     }
 
     this._exerciseType = exerciseType;
   }
 
   dynamic addSingleExercise(int index, Function createExerciseFunc) {
-    List<dynamic> allExercises =
-        createExerciseFunc(_exerciseType, _dialect, isPremium);
+    List<dynamic> allExercises = createExerciseFunc(
+      _exerciseType,
+      _dialect,
+      isPremium,
+    );
 
     // loop index if greater than length of allExercises
     if (index >= allExercises.length) {
@@ -75,12 +84,12 @@ class ExerciseNavNotifier with ChangeNotifier {
   }
 
   debouncedNotifyListeners() {
-    if (_debounce.isActive) {
-      _debounce.cancel();
-    }
+    _debounce.cancel();
 
     _debounce = Timer(
-        const Duration(milliseconds: DEBOUNCE_TIME), () => notifyListeners());
+      const Duration(milliseconds: DEBOUNCE_TIME),
+      () => notifyListeners(),
+    );
   }
 
   dynamic getActive() {
@@ -132,8 +141,9 @@ class ExerciseNavNotifier with ChangeNotifier {
           _states.add(addSingleExercise(i, AkuzativGenerators.createExercise));
           break;
         case Cases.Ins:
-          _states
-              .add(addSingleExercise(i, InstrumentalGenerators.createExercise));
+          _states.add(
+            addSingleExercise(i, InstrumentalGenerators.createExercise),
+          );
           break;
         case Cases.Dat:
           _states.add(addSingleExercise(i, DativGenerators.createExercise));
@@ -162,31 +172,52 @@ class ExerciseNavNotifier with ChangeNotifier {
         break;
       case Cases.Nom:
         _states = NominativGenerators.createExercise(
-            _exerciseType, _dialect, isPremium);
+          _exerciseType,
+          _dialect,
+          isPremium,
+        );
         break;
       case Cases.Aku:
         _states = AkuzativGenerators.createExercise(
-            _exerciseType, _dialect, isPremium);
+          _exerciseType,
+          _dialect,
+          isPremium,
+        );
         break;
       case Cases.Ins:
         _states = InstrumentalGenerators.createExercise(
-            _exerciseType, _dialect, isPremium);
+          _exerciseType,
+          _dialect,
+          isPremium,
+        );
         break;
       case Cases.Dat:
-        _states =
-            DativGenerators.createExercise(_exerciseType, _dialect, isPremium);
+        _states = DativGenerators.createExercise(
+          _exerciseType,
+          _dialect,
+          isPremium,
+        );
         break;
       case Cases.Lok:
         _states = LokativGenerators.createExercise(
-            _exerciseType, _dialect, isPremium);
+          _exerciseType,
+          _dialect,
+          isPremium,
+        );
         break;
       case Cases.Gen:
         _states = GenitivGenerators.createExercise(
-            _exerciseType, _dialect, isPremium);
+          _exerciseType,
+          _dialect,
+          isPremium,
+        );
         break;
       case Cases.Vok:
         _states = VokativGenerators.createExercise(
-            _exerciseType, _dialect, isPremium);
+          _exerciseType,
+          _dialect,
+          isPremium,
+        );
         break;
       default:
         break;

@@ -55,20 +55,20 @@ class VerbExercise extends StatelessWidget {
             return GestureDetector(
               onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
               onHorizontalDragUpdate: (details) {
-                if (_debounce.isActive) {
-                  _debounce.cancel();
-                }
+                _debounce.cancel();
 
-                _debounce =
-                    Timer(const Duration(milliseconds: DEBOUNCE_TIME), () {
-                  if (details.delta.dx > 0) {
-                    navNotifier.setPrevious();
-                  }
+                _debounce = Timer(
+                  const Duration(milliseconds: DEBOUNCE_TIME),
+                  () {
+                    if (details.delta.dx > 0) {
+                      navNotifier.setPrevious();
+                    }
 
-                  if (details.delta.dx < 0) {
-                    navNotifier.setNext();
-                  }
-                });
+                    if (details.delta.dx < 0) {
+                      navNotifier.setNext();
+                    }
+                  },
+                );
               },
               child: SafeArea(
                 child: Center(
@@ -94,18 +94,22 @@ class VerbExercise extends StatelessWidget {
                                       onChanged:
                                           (String pronoun, String newValue) =>
                                               stateITem.updateState(
-                                                  pronoun.toString(),
-                                                  newValue,
-                                                  this.tense),
+                                                pronoun.toString(),
+                                                newValue,
+                                                this.tense,
+                                              ),
                                     )
                                   : PresentTenseQuestionContent(
                                       verb: stateITem.verb,
                                       isAllCorrect: stateITem.isCorrect,
                                       state: stateITem.userEntryState,
-                                      onChanged: (String pronoun,
-                                              String newValue) =>
-                                          stateITem.updateState(
-                                              pronoun, newValue, this.tense),
+                                      onChanged:
+                                          (String pronoun, String newValue) =>
+                                              stateITem.updateState(
+                                                pronoun,
+                                                newValue,
+                                                this.tense,
+                                              ),
                                     ),
                             ),
                             Expanded(child: Container()),

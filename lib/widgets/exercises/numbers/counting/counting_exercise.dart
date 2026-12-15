@@ -24,9 +24,10 @@ class CountingExercise extends StatelessWidget {
     return SettingsConsumerWrapper(
       getChildWidget: (settings) => ChangeNotifierProvider<ExerciseNavNotifier>(
         create: (context) => ExerciseNavNotifier(
-            isPremium: settings.isPremium,
-            exerciseType: ExerciseTypes.numbers_counting,
-            dialect: settings.dialectType),
+          isPremium: settings.isPremium,
+          exerciseType: ExerciseTypes.numbers_counting,
+          dialect: settings.dialectType,
+        ),
         child: Consumer<ExerciseNavNotifier>(
           builder: (context, navNotifier, child) {
             return Scaffold(
@@ -46,21 +47,20 @@ class CountingExercise extends StatelessWidget {
                             Expanded(
                               child: GestureDetector(
                                 onHorizontalDragUpdate: (details) {
-                                  if (_debounce.isActive) {
-                                    _debounce.cancel();
-                                  }
+                                  _debounce.cancel();
 
                                   _debounce = Timer(
-                                      const Duration(
-                                          milliseconds: DEBOUNCE_TIME), () {
-                                    if (details.delta.dx > 0) {
-                                      navNotifier.setPrevious();
-                                    }
+                                    const Duration(milliseconds: DEBOUNCE_TIME),
+                                    () {
+                                      if (details.delta.dx > 0) {
+                                        navNotifier.setPrevious();
+                                      }
 
-                                    if (details.delta.dx < 0) {
-                                      navNotifier.setNext();
-                                    }
-                                  });
+                                      if (details.delta.dx < 0) {
+                                        navNotifier.setNext();
+                                      }
+                                    },
+                                  );
                                 },
                                 child: CaseQuestionContent(
                                   stateItem: navNotifier.getActive(),
@@ -68,8 +68,7 @@ class CountingExercise extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            ExerciseNavigationWrapper(
-                                navNotifier: navNotifier),
+                            ExerciseNavigationWrapper(navNotifier: navNotifier),
                           ],
                         ),
                       ),
@@ -78,21 +77,24 @@ class CountingExercise extends StatelessWidget {
                 ),
               ),
               persistentFooterButtons: [
-                NFooterMenu(buttons: [
-                  HomeButtonWrapper(),
-                  NFooterButton(
-                    text: N.t('numberGuide'),
-                    icon: Icons.list,
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
+                NFooterMenu(
+                  buttons: [
+                    HomeButtonWrapper(),
+                    NFooterButton(
+                      text: N.t('numberGuide'),
+                      icon: Icons.list,
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
                             builder: (context) =>
-                                NumberGuide(dialect: settings.dialectType)),
-                      );
-                    },
-                  ),
-                ])
+                                NumberGuide(dialect: settings.dialectType),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ],
             );
           },
