@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/state/cases/case_question_state.dart';
 import 'package:navika/widgets/exercises/declension/shared/case_exercise_row_card.dart';

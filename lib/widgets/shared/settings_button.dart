@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:navika/widgets/settings/settings_page.dart';
 import 'package:nrs_flutter_lib/widgets/n_footer_button.dart';
 

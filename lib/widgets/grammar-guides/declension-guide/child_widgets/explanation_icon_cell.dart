@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:navika/widgets/grammar-guides/declension-guide/child_widgets/declension_table.dart';
 
 class ExplanationIconCell extends StatelessWidget {

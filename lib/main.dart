@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:localization/localization.dart';
 import 'package:navika/constants.dart';
@@ -16,7 +18,7 @@ void main() {
   MobileAds.instance.initialize();
 
   final RequestConfiguration requestConfiguration = RequestConfiguration(
-      tagForUnderAgeOfConsent: TagForUnderAgeOfConsent.yes);
+      ageRestrictedTreatment: AgeRestrictedTreatment.unspecified);
   MobileAds.instance.updateRequestConfiguration(requestConfiguration);
 
   runApp(new NavikaApp());

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:navika/constants.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/utilities/navika_helpers.dart';
@@ -45,7 +45,7 @@ class DeclensionTable extends StatelessWidget {
               const EdgeInsets.only(top: FONT_SIZE * 2, bottom: FONT_SIZE * 2),
           child: Table(
             border: TableBorder.all(
-              color: Colors.grey.withOpacity(0.8),
+              color: Colors.grey.withValues(alpha: 0.8),
               borderRadius: BorderRadius.circular(FONT_SIZE),
             ),
             defaultVerticalAlignment: TableCellVerticalAlignment.middle,

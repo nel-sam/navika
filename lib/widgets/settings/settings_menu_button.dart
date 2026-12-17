@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/constants.dart';
 import 'package:nrs_flutter_lib/widgets/n_action_arrow.dart';
 
@@ -19,7 +19,7 @@ class SettingsMenuButton extends StatelessWidget {
     return OutlinedButton(
       style: OutlinedButton.styleFrom(
         foregroundColor: Theme.of(context).colorScheme.primary,
-        side: BorderSide(color: BORDER_COLOR.withOpacity(0.15), width: 1),
+        side: BorderSide(color: BORDER_COLOR.withValues(alpha: 0.15), width: 1),
       ),
       child: Padding(
         padding: const EdgeInsets.only(top: FONT_SIZE, bottom: FONT_SIZE),

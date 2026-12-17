@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/state/exercise_nav_notifier.dart';
 import 'package:navika/state/settings/settings_consumer_wrapper.dart';

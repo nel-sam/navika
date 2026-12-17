@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:navika/state/cyrillic/cyrillic_state_item.dart';
 import 'package:navika/widgets/exercises/cyrillic/cyrillic_chart.dart';
 import 'package:nrs_flutter_lib/constants.dart';

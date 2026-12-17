@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:navika/constants.dart';
 import 'package:navika/main.dart';
 import 'package:navika/models/enums.dart';
@@ -140,7 +140,7 @@ class SettingsSwitch extends StatelessWidget {
               style: TextStyle(color: Colors.grey),
             ),
             Switch(
-              activeColor: navPalette,
+              activeThumbColor: navPalette,
               value: value,
               onChanged: (newVal) => {onChanged(newVal)},
             )
