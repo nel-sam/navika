@@ -62,7 +62,7 @@ flutter_icons:
 flutter_native_splash:
   color: '#1f96f3'
   image: assets/splash.png
-  color_dark: '#1f96f3'
+  color_dark: '#0F6282'
   android: true
   ios: true
 # Commands:
