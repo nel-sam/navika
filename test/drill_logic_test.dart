@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:navika/lang_data/case_info.dart';
 import 'package:navika/lang_data/cyrillic_bank.dart';
@@ -114,6 +117,39 @@ void main() {
       Cases.Lok,
       Cases.Ins,
     ]);
+  });
+
+  group('case drills', () {
+    test('every blank has an answer and every sentence a translation', () {
+      final translations = [
+        for (final language in ['en_US', 'es_MX'])
+          jsonDecode(File('lib/i18n/$language.json').readAsStringSync()) as Map,
+      ];
+      for (final dialect in DialectType.values) {
+        for (final info in CaseInfo.all) {
+          for (final exerciseType in info.exerciseTypes) {
+            final pool = caseDrillPool(
+              caseType: info.caseType,
+              exerciseType: exerciseType,
+              dialect: dialect,
+              isPremium: true,
+            );
+            for (final combo in pool) {
+              final item = CaseDrillItem(combo);
+              for (var blank = 0; blank < item.blankIndexes.length; blank++) {
+                expect(item.part(blank).correctValues, isNotEmpty);
+                expect(item.part(blank).correctValues, isNot(contains('')),
+                    reason: item.studyKey);
+              }
+              // Without a loaded language, N.t returns the key.
+              for (final translation in translations) {
+                expect(translation, contains(combo.translation));
+              }
+            }
+          }
+        }
+      }
+    });
   });
 
   group('counting drill', () {

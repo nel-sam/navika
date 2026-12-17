@@ -634,7 +634,8 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
       if (spans.isNotEmpty) spans.add(const TextSpan(text: ' '));
       final partBlank = item.blankIndexes.indexOf(index);
       if (partBlank < 0) {
-        spans.add(TextSpan(text: _script(part.displayValue)));
+        // Words filled in by the exercise type come padded with spaces.
+        spans.add(TextSpan(text: _script(part.displayValue.trim())));
       } else if (item.isSolved(partBlank)) {
         spans.add(
           _withEnding(

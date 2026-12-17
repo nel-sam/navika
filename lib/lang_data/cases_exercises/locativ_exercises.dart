@@ -227,6 +227,195 @@ class LokativExercises {
             ),
           ],
         ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Feminine,
+          isPlural: false,
+          isAnimate: false,
+          translation: N.t('ex_Zivimo_u_maloj_kuci'),
+// Živimo u maloj kući
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Živimo u'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.mali,
+              displayValue: AdjectiveBankGeneral.mali.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.mali.lokativ!.feminine!.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.kuca,
+              displayValue: NounBankGeneral.kuca.dictionary,
+              correctValues: NounBankGeneral.kuca.lokativ.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Feminine,
+          isPlural: false,
+          isAnimate: false,
+          translation: N.t('ex_Radim_u_velikoj_bolnici'),
+// Radim u velikoj bolnici
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Radim u'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.velik,
+              displayValue: AdjectiveBankGeneral.velik.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.velik.lokativ!.feminine!.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.bolnica,
+              displayValue: NounBankGeneral.bolnica.dictionary,
+              correctValues: NounBankGeneral.bolnica.lokativ.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Feminine,
+          isPlural: false,
+          isAnimate: false,
+          translation: N.t('ex_Sjedimo_u_staroj_pekari'),
+// Sjedimo u staroj pekari
+          sentenceParts: [
+            CaseSentencePart(
+              displayValue: isSerbian ? 'Sedimo u' : 'Sjedimo u',
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.star,
+              displayValue: AdjectiveBankGeneral.star.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.star.lokativ!.feminine!.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.pekara,
+              displayValue: NounBankGeneral.pekara.dictionary,
+              correctValues: NounBankGeneral.pekara.lokativ.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Feminine,
+          isPlural: false,
+          isAnimate: false,
+          translation: N.t('ex_Razgovarali_smo_o_novoj_knjizi'),
+// Razgovarali smo o novoj knjizi
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Razgovarali smo o'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.nov,
+              displayValue: AdjectiveBankGeneral.nov.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.nov.lokativ!.feminine!.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.knjiga,
+              displayValue: NounBankGeneral.knjiga.dictionary,
+              correctValues: NounBankGeneral.knjiga.lokativ.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Neuter,
+          isPlural: false,
+          isAnimate: false,
+          translation: N.t('ex_Brodovi_plove_po_hladnom_moru'),
+// Brodovi plove po hladnom moru
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Brodovi plove po'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.hladan,
+              displayValue: AdjectiveBankGeneral.hladan.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.hladan.lokativ!.neuter!.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.more,
+              displayValue: NounBankGeneral.more.dictionary,
+              correctValues: NounBankGeneral.more.lokativ.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Neuter,
+          isPlural: false,
+          isAnimate: false,
+          translation: N.t('ex_Sanjam_o_dugom_ljetu'),
+// Sanjam o dugom ljetu
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Sanjam o'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.dugi,
+              displayValue: AdjectiveBankGeneral.dugi.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.dugi.lokativ!.neuter!.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject:
+                  isSerbian ? NounsEkavian.leto : NounsIjekavian.ljeto,
+              displayValue: isSerbian
+                  ? NounsEkavian.leto.dictionary
+                  : NounsIjekavian.ljeto.dictionary,
+              correctValues: isSerbian
+                  ? NounsEkavian.leto.lokativ.singular
+                  : NounsIjekavian.ljeto.lokativ.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Masculine,
+          isPlural: true,
+          isAnimate: false,
+          translation: N.t('ex_On_pise_o_balkanskim_gradovima'),
+// On piše o balkanskim gradovima
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'On piše o'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.balkanski,
+              displayValue: AdjectiveBankGeneral.balkanski.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.balkanski.lokativ!.masculine.plural,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.grad,
+              displayValue: NounBankGeneral.grad.dictionary,
+              correctValues: NounBankGeneral.grad.lokativ.plural,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
       ];
 
   List<PANCombo> get personalPronouns => [
@@ -350,6 +539,60 @@ class LokativExercises {
           sentenceParts: [
             CaseSentencePart(
                 displayValue: 'Životinje su svjesne kretanja prema'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PersonalPronounWordBank.oni,
+              displayValue: PersonalPronounWordBank.oni.dictionary,
+              correctValues: PersonalPronounWordBank.oni.lokativ.forms,
+              grammarType: GrammarTypes.personalPronoun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Masculine,
+          isPlural: false,
+          isAnimate: true,
+          translation: N.t('ex_Stalno_mislim_o_njemu'),
+// Stalno mislim o njemu
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Stalno mislim o'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PersonalPronounWordBank.on,
+              displayValue: PersonalPronounWordBank.on.dictionary,
+              correctValues: PersonalPronounWordBank.on.lokativ.forms,
+              grammarType: GrammarTypes.personalPronoun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Unspecific,
+          isPlural: true,
+          isAnimate: true,
+          translation: N.t('ex_Svi_pricaju_o_vama'),
+// Svi pričaju o vama
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Svi pričaju o'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PersonalPronounWordBank.vi,
+              displayValue: PersonalPronounWordBank.vi.dictionary,
+              correctValues: PersonalPronounWordBank.vi.lokativ.forms,
+              grammarType: GrammarTypes.personalPronoun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Unspecific,
+          isPlural: true,
+          isAnimate: true,
+          translation: N.t('ex_Ne_znam_nista_o_njima'),
+// Ne znam ništa o njima
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Ne znam ništa o'),
             CaseSentencePart(
               isCorrectable: true,
               actualObject: PersonalPronounWordBank.oni,

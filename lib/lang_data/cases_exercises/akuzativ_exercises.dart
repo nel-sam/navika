@@ -182,7 +182,7 @@ class AkuzativExercises {
           // Napisao je pjesmu za svoju ženu
           sentenceParts: [
             CaseSentencePart(displayValue: 'Sviđa mi se pjesme za'),
-             CaseSentencePart(
+            CaseSentencePart(
               displayValue: PossessivePronounBank.svoj.dictionary,
               isCorrectable: true,
               actualObject: PossessivePronounBank.svoj,
@@ -413,6 +413,196 @@ class AkuzativExercises {
             ),
           ],
         ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Feminine,
+          isPlural: false,
+          isAnimate: false,
+          translation: N.t('ex_Kupili_smo_novu_gitaru'),
+// Kupili smo novu gitaru
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Kupili smo'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.nov,
+              displayValue: AdjectiveBankGeneral.nov.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.nov.akuzativ!.feminine!.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.gitara,
+              displayValue: NounBankGeneral.gitara.dictionary,
+              correctValues: NounBankGeneral.gitara.akuzativ.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Feminine,
+          isPlural: false,
+          isAnimate: false,
+          translation: N.t('ex_Svaku_vecer_citam_dobru_knjigu'),
+// Svaku večer čitam dobru knjigu
+          sentenceParts: [
+            CaseSentencePart(
+              displayValue:
+                  isSerbian ? 'Svako veče čitam' : 'Svaku večer čitam',
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.dobri,
+              displayValue: AdjectiveBankGeneral.dobri.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.dobri.akuzativ!.feminine!.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.knjiga,
+              displayValue: NounBankGeneral.knjiga.dictionary,
+              correctValues: NounBankGeneral.knjiga.akuzativ.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Masculine,
+          isPlural: false,
+          isAnimate: true,
+          translation: N.t('ex_Vidim_malog_psa_ispred_kuce'),
+          extraInfo: N.t('extrainfo_akusativ_for_male_animate'),
+// Vidim malog psa ispred kuće
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Vidim'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.mali,
+              displayValue: AdjectiveBankGeneral.mali.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.mali.genitiv!.masculine.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.pas,
+              displayValue: NounBankGeneral.pas.dictionary,
+              correctValues: NounBankGeneral.pas.akuzativ.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+            CaseSentencePart(displayValue: 'ispred kuće'),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Masculine,
+          isPlural: true,
+          isAnimate: true,
+          translation: N.t('ex_Pozvali_smo_svoje_prijatelje_na_veceru'),
+// Pozvali smo svoje prijatelje na večeru
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Pozvali smo'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PossessivePronounBank.svoj,
+              displayValue: PossessivePronounBank.svoj.dictionary,
+              correctValues:
+                  PossessivePronounBank.svoj.akuzativ!.masculine.plural,
+              grammarType: GrammarTypes.possessivePronoun,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.prijatelj,
+              displayValue: NounBankGeneral.prijatelj.dictionary,
+              correctValues: NounBankGeneral.prijatelj.akuzativ.plural,
+              grammarType: GrammarTypes.noun,
+            ),
+            CaseSentencePart(displayValue: 'na večeru'),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Feminine,
+          isPlural: false,
+          isAnimate: false,
+          translation: N.t('ex_Za_dorucak_jedem_slatku_tortu'),
+// Za doručak jedem slatku tortu
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Za doručak jedem'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.sladak,
+              displayValue: AdjectiveBankGeneral.sladak.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.sladak.akuzativ!.feminine!.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.torta,
+              displayValue: NounBankGeneral.torta.dictionary,
+              correctValues: NounBankGeneral.torta.akuzativ.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Feminine,
+          isPlural: false,
+          isAnimate: false,
+          translation: N.t('ex_Prodali_su_staru_kucu'),
+// Prodali su staru kuću
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Prodali su'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.star,
+              displayValue: AdjectiveBankGeneral.star.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.star.akuzativ!.feminine!.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.kuca,
+              displayValue: NounBankGeneral.kuca.dictionary,
+              correctValues: NounBankGeneral.kuca.akuzativ.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Masculine,
+          isPlural: true,
+          isAnimate: false,
+          translation: N.t('ex_Posjetili_smo_velike_gradove'),
+// Posjetili smo velike gradove
+          sentenceParts: [
+            CaseSentencePart(
+              displayValue: isSerbian ? 'Posetili smo' : 'Posjetili smo',
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.velik,
+              displayValue: AdjectiveBankGeneral.velik.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.velik.akuzativ!.masculine.plural,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.grad,
+              displayValue: NounBankGeneral.grad.dictionary,
+              correctValues: NounBankGeneral.grad.akuzativ.plural,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
       ];
 
   List<PANCombo> get personalPronouns => [
@@ -586,7 +776,64 @@ class AkuzativExercises {
                 grammarType: GrammarTypes.personalPronoun),
             CaseSentencePart(displayValue: '?')
           ],
-        )
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Unspecific,
+          isPlural: false,
+          isAnimate: true,
+          translation: N.t('ex_Cekam_te_ispred_kuce'),
+// Čekam te ispred kuće
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Čekam'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PersonalPronounWordBank.ti,
+              displayValue: PersonalPronounWordBank.ti.dictionary,
+              correctValues: ['te'],
+              grammarType: GrammarTypes.personalPronoun,
+            ),
+            CaseSentencePart(displayValue: 'ispred kuće'),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Feminine,
+          isPlural: false,
+          isAnimate: true,
+          translation: N.t('ex_Ovaj_poklon_je_za_nju'),
+          extraInfo: N.t('extrainfo_akuzativ_with_za'),
+// Ovaj poklon je za nju
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Ovaj poklon je za'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PersonalPronounWordBank.ona,
+              displayValue: PersonalPronounWordBank.ona.dictionary,
+              correctValues: ['nju'],
+              grammarType: GrammarTypes.personalPronoun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Unspecific,
+          isPlural: true,
+          isAnimate: true,
+          translation: N.t('ex_Zovem_ih_svaki_dan'),
+// Zovem ih svaki dan
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Zovem'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PersonalPronounWordBank.oni,
+              displayValue: PersonalPronounWordBank.oni.dictionary,
+              correctValues: ['ih'],
+              grammarType: GrammarTypes.personalPronoun,
+            ),
+            CaseSentencePart(displayValue: 'svaki dan'),
+          ],
+        ),
       ];
 
   List<PANCombo> get premium => [

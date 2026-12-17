@@ -346,6 +346,190 @@ class DativExercises {
           ],
           isAnimate: false,
         ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Feminine,
+          isPlural: false,
+          isAnimate: true,
+          translation: N.t('ex_Svaki_dan_pomazem_svojoj_sestri'),
+// Svaki dan pomažem svojoj sestri
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Svaki dan pomažem'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PossessivePronounBank.svoj,
+              displayValue: PossessivePronounBank.svoj.dictionary,
+              correctValues:
+                  PossessivePronounBank.svoj.dativ!.feminine!.singular,
+              grammarType: GrammarTypes.possessivePronoun,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.sestra,
+              displayValue: NounBankGeneral.sestra.dictionary,
+              correctValues: NounBankGeneral.sestra.dativ!.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Masculine,
+          isPlural: false,
+          isAnimate: true,
+          translation: N.t('ex_Pisem_dugo_pismo_dobrom_prijatelju'),
+// Pišem dugo pismo dobrom prijatelju
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Pišem dugo pismo'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.dobri,
+              displayValue: AdjectiveBankGeneral.dobri.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.dobri.dativ!.masculine.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.prijatelj,
+              displayValue: NounBankGeneral.prijatelj.dictionary,
+              correctValues: NounBankGeneral.prijatelj.dativ!.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Feminine,
+          isPlural: false,
+          isAnimate: true,
+          translation: N.t('ex_Konobar_donosi_caj_mladoj_zeni'),
+// Konobar donosi čaj mladoj ženi
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Konobar donosi čaj'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.mladi,
+              displayValue: AdjectiveBankGeneral.mladi.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.mladi.dativ!.feminine!.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.zena,
+              displayValue: NounBankGeneral.zena.dictionary,
+              correctValues: NounBankGeneral.zena.dativ!.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Masculine,
+          isPlural: false,
+          isAnimate: false,
+          translation: N.t('ex_Vlak_se_priblizava_velikom_gradu'),
+// Vlak se približava velikom gradu
+          sentenceParts: [
+            CaseSentencePart(
+              displayValue:
+                  isCroatian ? 'Vlak se približava' : 'Voz se približava',
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.velik,
+              displayValue: AdjectiveBankGeneral.velik.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.velik.dativ!.masculine.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.grad,
+              displayValue: NounBankGeneral.grad.dictionary,
+              correctValues: NounBankGeneral.grad.dativ!.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Neuter,
+          isPlural: false,
+          isAnimate: false,
+          translation: N.t('ex_Putujemo_prema_toplom_moru'),
+// Putujemo prema toplom moru
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Putujemo prema'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.topao,
+              displayValue: AdjectiveBankGeneral.topao.dictionary,
+              correctValues: AdjectiveBankGeneral.topao.dativ!.neuter!.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.more,
+              displayValue: NounBankGeneral.more.dictionary,
+              correctValues: NounBankGeneral.more.dativ!.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Masculine,
+          isPlural: true,
+          isAnimate: true,
+          translation: N.t('ex_Vjerujem_svojim_prijateljima'),
+// Vjerujem svojim prijateljima
+          sentenceParts: [
+            CaseSentencePart(
+              displayValue: isSerbian ? 'Verujem' : 'Vjerujem',
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PossessivePronounBank.svoj,
+              displayValue: PossessivePronounBank.svoj.dictionary,
+              correctValues: PossessivePronounBank.svoj.dativ!.masculine.plural,
+              grammarType: GrammarTypes.possessivePronoun,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.prijatelj,
+              displayValue: NounBankGeneral.prijatelj.dictionary,
+              correctValues: NounBankGeneral.prijatelj.dativ!.plural,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Feminine,
+          isPlural: false,
+          isAnimate: false,
+          translation: N.t('ex_Radujem_se_novoj_godini'),
+// Radujem se novoj godini
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Radujem se'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.nov,
+              displayValue: AdjectiveBankGeneral.nov.dictionary,
+              correctValues: AdjectiveBankGeneral.nov.dativ!.feminine!.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.godina,
+              displayValue: NounBankGeneral.godina.dictionary,
+              correctValues: NounBankGeneral.godina.dativ!.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
       ];
 
   List<PANCombo> get personalPronouns => [
@@ -519,6 +703,67 @@ class DativExercises {
             CaseSentencePart(displayValue: 'je dosadno'),
           ],
           isAnimate: false,
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Unspecific,
+          isPlural: false,
+          isAnimate: true,
+          translation: N.t('ex_Mozes_li_mi_pomoci'),
+// Možeš li mi pomoći
+          sentenceParts: [
+            CaseSentencePart(
+              displayValue: isSerbian ? 'Možeš li da' : 'Možeš li',
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PersonalPronounWordBank.ja,
+              displayValue: PersonalPronounWordBank.ja.dictionary,
+              correctValues: ['mi'],
+              grammarType: GrammarTypes.personalPronoun,
+            ),
+            CaseSentencePart(
+              displayValue: isSerbian ? 'pomogneš?' : 'pomoći?',
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Feminine,
+          isPlural: false,
+          isAnimate: true,
+          translation: N.t('ex_Kupio_sam_joj_novu_knjigu'),
+// Kupio sam joj novu knjigu
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Kupio sam'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PersonalPronounWordBank.ona,
+              displayValue: PersonalPronounWordBank.ona.dictionary,
+              correctValues: ['joj'],
+              grammarType: GrammarTypes.personalPronoun,
+            ),
+            CaseSentencePart(displayValue: 'novu knjigu'),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Masculine,
+          isPlural: false,
+          isAnimate: true,
+          translation: N.t('ex_Reci_mu_istinu'),
+// Reci mu istinu
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Reci'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PersonalPronounWordBank.on,
+              displayValue: PersonalPronounWordBank.on.dictionary,
+              correctValues: ['mu'],
+              grammarType: GrammarTypes.personalPronoun,
+            ),
+            CaseSentencePart(displayValue: 'istinu'),
+          ],
         ),
       ];
 

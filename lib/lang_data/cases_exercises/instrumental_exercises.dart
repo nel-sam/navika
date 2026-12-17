@@ -235,6 +235,196 @@ class InstrumentalExercises {
             ),
           ],
         ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Masculine,
+          isPlural: false,
+          isAnimate: true,
+          translation: N.t('ex_Igram_se_s_malim_psom'),
+// Igram se s malim psom
+          sentenceParts: [
+            CaseSentencePart(
+              displayValue: isSerbian ? 'Igram se sa' : 'Igram se s',
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.mali,
+              displayValue: AdjectiveBankGeneral.mali.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.mali.instrumental!.masculine.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.pas,
+              displayValue: NounBankGeneral.pas.dictionary,
+              correctValues: NounBankGeneral.pas.instrumental.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Feminine,
+          isPlural: false,
+          isAnimate: true,
+          translation: N.t('ex_Razgovaram_sa_svojom_majkom'),
+// Razgovaram sa svojom majkom
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Razgovaram sa'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PossessivePronounBank.svoj,
+              displayValue: PossessivePronounBank.svoj.dictionary,
+              correctValues:
+                  PossessivePronounBank.svoj.instrumental!.feminine!.singular,
+              grammarType: GrammarTypes.possessivePronoun,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.majka,
+              displayValue: NounBankGeneral.majka.dictionary,
+              correctValues: NounBankGeneral.majka.instrumental.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Masculine,
+          isPlural: true,
+          isAnimate: true,
+          translation: N.t('ex_Putovali_smo_s_dobrim_prijateljima'),
+// Putovali smo s dobrim prijateljima
+          sentenceParts: [
+            CaseSentencePart(
+              displayValue: isSerbian ? 'Putovali smo sa' : 'Putovali smo s',
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.dobri,
+              displayValue: AdjectiveBankGeneral.dobri.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.dobri.instrumental!.masculine.plural,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.prijatelj,
+              displayValue: NounBankGeneral.prijatelj.dictionary,
+              correctValues: NounBankGeneral.prijatelj.instrumental.plural,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Masculine,
+          isPlural: false,
+          isAnimate: false,
+          translation: N.t('ex_Ptice_lete_nad_velikim_gradom'),
+// Ptice lete nad velikim gradom
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Ptice lete nad'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.velik,
+              displayValue: AdjectiveBankGeneral.velik.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.velik.instrumental!.masculine.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.grad,
+              displayValue: NounBankGeneral.grad.dictionary,
+              correctValues: NounBankGeneral.grad.instrumental.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Feminine,
+          isPlural: false,
+          isAnimate: false,
+          translation: N.t('ex_Pisem_desnom_rukom'),
+// Pišem desnom rukom
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Pišem'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.desni,
+              displayValue: AdjectiveBankGeneral.desni.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.desni.instrumental!.feminine!.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.ruka,
+              displayValue: NounBankGeneral.ruka.dictionary,
+              correctValues: NounBankGeneral.ruka.instrumental.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Neuter,
+          isPlural: false,
+          isAnimate: false,
+          translation: N.t('ex_Narucila_sam_sendvic_s_hladnim_mesom'),
+// Naručila sam sendvič s hladnim mesom
+          sentenceParts: [
+            CaseSentencePart(
+              displayValue: isSerbian
+                  ? 'Naručila sam sendvič sa'
+                  : 'Naručila sam sendvič s',
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.hladan,
+              displayValue: AdjectiveBankGeneral.hladan.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.hladan.instrumental!.neuter!.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.meso,
+              displayValue: NounBankGeneral.meso.dictionary,
+              correctValues: NounBankGeneral.meso.instrumental.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Masculine,
+          isPlural: false,
+          isAnimate: false,
+          translation: N.t('ex_Macka_spava_pod_novim_krevetom'),
+// Mačka spava pod novim krevetom
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Mačka spava pod'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.nov,
+              displayValue: AdjectiveBankGeneral.nov.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.nov.instrumental!.masculine.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.krevet,
+              displayValue: NounBankGeneral.krevet.dictionary,
+              correctValues: NounBankGeneral.krevet.instrumental.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
       ];
 
   List<PANCombo> get personalPronouns => [
@@ -365,6 +555,67 @@ class InstrumentalExercises {
               actualObject: PersonalPronounWordBank.oni,
               displayValue: PersonalPronounWordBank.oni.dictionary,
               correctValues: PersonalPronounWordBank.oni.instrumental.forms,
+              grammarType: GrammarTypes.personalPronoun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Feminine,
+          isPlural: false,
+          isAnimate: true,
+          translation: N.t('ex_Idem_u_kino_s_njom'),
+// Idem u kino s njom
+          sentenceParts: [
+            CaseSentencePart(
+              displayValue: isSerbian ? 'Idem u bioskop sa' : 'Idem u kino s',
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PersonalPronounWordBank.ona,
+              displayValue: PersonalPronounWordBank.ona.dictionary,
+              correctValues: PersonalPronounWordBank.ona.instrumental.forms,
+              grammarType: GrammarTypes.personalPronoun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Unspecific,
+          isPlural: true,
+          isAnimate: true,
+          translation: N.t('ex_Djeca_se_igraju_s_nama'),
+// Djeca se igraju s nama
+          sentenceParts: [
+            CaseSentencePart(
+              displayValue:
+                  isSerbian ? 'Deca se igraju sa' : 'Djeca se igraju s',
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PersonalPronounWordBank.mi,
+              displayValue: PersonalPronounWordBank.mi.dictionary,
+              correctValues: PersonalPronounWordBank.mi.instrumental.forms,
+              grammarType: GrammarTypes.personalPronoun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Unspecific,
+          isPlural: false,
+          isAnimate: true,
+          translation: N.t('ex_Slazem_se_s_tobom'),
+// Slažem se s tobom
+          sentenceParts: [
+            CaseSentencePart(
+              displayValue: isSerbian ? 'Slažem se sa' : 'Slažem se s',
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PersonalPronounWordBank.ti,
+              displayValue: PersonalPronounWordBank.ti.dictionary,
+              correctValues: PersonalPronounWordBank.ti.instrumental.forms,
               grammarType: GrammarTypes.personalPronoun,
             ),
           ],
