@@ -20,18 +20,61 @@ class ExerciseActions extends StatelessWidget {
   final VoidCallback? onNext;
   final String nextLabel;
 
+  static const _height = 56.0;
+  static const _gap = 10.0;
+  static const _iconSize = 22.0;
+  static const _iconGap = 8.0;
+  static const _hintPadding = EdgeInsetsDirectional.fromSTEB(18, 0, 22, 0);
+  static const _nextPadding = EdgeInsets.symmetric(horizontal: 12);
+  static const _textStyle =
+      TextStyle(fontSize: 17, fontWeight: FontWeight.w800);
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) =>
+            _buildRow(context, _labelsFit(context, constraints.maxWidth)),
+      );
+
+  /// Whether Hint and Next can both show their whole label in [width].
+  bool _labelsFit(BuildContext context, double width) {
+    double buttonWidth(String label, EdgeInsetsGeometry padding) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: _textStyle),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final textWidth = painter.width;
+      painter.dispose();
+      return textWidth + _iconGap + _iconSize + padding.horizontal;
+    }
+
+    return _height +
+            _gap +
+            buttonWidth(N.t('hint'), _hintPadding) +
+            _gap +
+            buttonWidth(nextLabel, _nextPadding) <=
+        width;
+  }
+
+  Widget _buildRow(BuildContext context, bool showHintLabel) {
     final colors = Theme.of(context).colorScheme;
-    const height = 56.0;
-    const textStyle = TextStyle(fontSize: 17, fontWeight: FontWeight.w800);
+    final hintStyle = FilledButton.styleFrom(
+      backgroundColor: colors.primaryContainer,
+      foregroundColor: colors.onPrimaryContainer,
+      // More room after the label than before the icon, so the word doesn't
+      // hug the button's edge.
+      padding: showHintLabel ? _hintPadding : EdgeInsets.zero,
+      textStyle: _textStyle,
+    );
+    const hintIcon = Icon(Icons.lightbulb_outline, size: _iconSize);
     return Row(
       children: [
         Tooltip(
           message: N.t('previous'),
           child: SizedBox(
-            width: height,
-            height: height,
+            width: _height,
+            height: _height,
             child: OutlinedButton(
               onPressed: onPrevious,
               style: OutlinedButton.styleFrom(
@@ -45,53 +88,52 @@ class ExerciseActions extends StatelessWidget {
           ),
         ),
         if (showHint) ...[
-          const SizedBox(width: 10),
+          const SizedBox(width: _gap),
           // Sized to its label so the word is never cut; Next takes the rest.
+          // On a narrow phone only the icon stays, to leave room for Next.
           Tooltip(
             message: N.t('hintTooltip'),
             child: SizedBox(
-              height: height,
-              child: FilledButton.icon(
-                onPressed: onHint,
-                icon: const Icon(Icons.lightbulb_outline, size: 22),
-                label: Text(N.t('hint')),
-                style: FilledButton.styleFrom(
-                  backgroundColor: colors.primaryContainer,
-                  foregroundColor: colors.onPrimaryContainer,
-                  // More room after the label than before the icon, so the
-                  // word doesn't hug the button's edge.
-                  padding: const EdgeInsetsDirectional.fromSTEB(18, 0, 22, 0),
-                  textStyle: textStyle,
-                ),
-              ),
+              width: showHintLabel ? null : _height,
+              height: _height,
+              child: showHintLabel
+                  ? FilledButton.icon(
+                      onPressed: onHint,
+                      icon: hintIcon,
+                      label: Text(N.t('hint')),
+                      style: hintStyle,
+                    )
+                  : FilledButton(
+                      onPressed: onHint,
+                      style: hintStyle,
+                      child: Semantics(label: N.t('hint'), child: hintIcon),
+                    ),
             ),
           ),
         ],
-        const SizedBox(width: 10),
+        const SizedBox(width: _gap),
         Expanded(
           child: SizedBox(
-            height: height,
+            height: _height,
             child: FilledButton(
               onPressed: onNext,
               style: FilledButton.styleFrom(
                 backgroundColor: colors.primary,
                 foregroundColor: colors.onPrimary,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                textStyle: textStyle,
+                padding: _nextPadding,
+                textStyle: _textStyle,
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: Text(
-                      nextLabel,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Icon(Icons.arrow_forward, size: 22),
-                ],
+              // Shrinks rather than cuts a label too long for a narrow phone.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(nextLabel, maxLines: 1),
+                    const SizedBox(width: _iconGap),
+                    const Icon(Icons.arrow_forward, size: _iconSize),
+                  ],
+                ),
               ),
             ),
           ),

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="mastery-0-of-3-word-card-numbers" width="62" height="8" viewBox="0 0 62 8" role="img">
+  <title>Mastery pills: 0 of 3 (not started)</title>
+  <desc>One pill per correct answer for a single concept. Three filled pills means Mastered. Transparent background; intended on #0B2531.</desc>
+  <g id="pills-empty" fill="#34505E">
+    <rect x="0" y="0" width="18" height="8" rx="4"/>
+    <rect x="22" y="0" width="18" height="8" rx="4"/>
+    <rect x="44" y="0" width="18" height="8" rx="4"/>
+  </g>
+</svg>

@@ -150,7 +150,8 @@ class _RepeatedMotif extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final size = constraints.maxHeight * 0.42;
+        // Two rows with equal gaps above, between and below them.
+        final size = constraints.maxHeight / 2.75;
         final gap = size * 0.25;
         final count =
             ((constraints.maxWidth + gap) / (size + gap)).floor().clamp(1, 20);
@@ -165,12 +166,9 @@ class _RepeatedMotif extends StatelessWidget {
               ),
           ],
         );
-        return Padding(
-          padding: EdgeInsets.symmetric(vertical: gap),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [row, row],
-          ),
+        return Column(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [row, row],
         );
       },
     );

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="set-progress-01-of-12-numbers-light" width="295.56" height="8" viewBox="0 0 295.56 8" role="img">
+  <title>Set progress: question 1 of 12, numbers</title>
+  <desc>Segmented bar for the current practice set, one segment per question. Segments stretch to fill the width. Transparent background; intended on #EEF6F8.</desc>
+  <g id="pills-done" fill="#B87300">
+    <rect x="0" y="0" width="21.88" height="8" rx="4"/>
+  </g>
+  <g id="pills-empty" fill="#CFE1E8">
+    <rect x="24.88" y="0" width="21.88" height="8" rx="4"/>
+    <rect x="49.76" y="0" width="21.88" height="8" rx="4"/>
+    <rect x="74.64" y="0" width="21.88" height="8" rx="4"/>
+    <rect x="99.52" y="0" width="21.88" height="8" rx="4"/>
+    <rect x="124.4" y="0" width="21.88" height="8" rx="4"/>
+    <rect x="149.28" y="0" width="21.88" height="8" rx="4"/>
+    <rect x="174.16" y="0" width="21.88" height="8" rx="4"/>
+    <rect x="199.04" y="0" width="21.88" height="8" rx="4"/>
+    <rect x="223.92" y="0" width="21.88" height="8" rx="4"/>
+    <rect x="248.8" y="0" width="21.88" height="8" rx="4"/>
+    <rect x="273.68" y="0" width="21.88" height="8" rx="4"/>
+  </g>
+</svg>

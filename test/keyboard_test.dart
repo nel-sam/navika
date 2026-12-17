@@ -1,0 +1,224 @@
+import 'dart:io';
+
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:localization/localization.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:navika/lang_data/case_info.dart';
+import 'package:navika/models/enums.dart';
+import 'package:navika/models/verb.dart';
+import 'package:navika/nav_themes.dart';
+import 'package:navika/widgets/exercises/case_drill/case_drill.dart';
+import 'package:navika/widgets/exercises/cyrillic/cyrillic_drill.dart';
+import 'package:navika/widgets/exercises/verb_drill/verb_drill.dart';
+import 'package:navika/widgets/menus/cards/exercise_row_card.dart';
+import 'package:navika/widgets/menus/case_type_menu.dart';
+import 'package:navika/widgets/shared/keyboard_inset_above_footer.dart';
+import 'package:navika/widgets/shared/nav_chart_button.dart';
+import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
+import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// The default test font is much wider than a real one, so it reports
+/// overflows no phone has.
+Future<void> _loadRoboto() async {
+  final fonts = '${Platform.environment['FLUTTER_ROOT']}'
+      '/bin/cache/artifacts/material_fonts';
+  final loader = FontLoader('Roboto');
+  for (final weight in ['Regular', 'Medium', 'Bold', 'Black']) {
+    final bytes = File('$fonts/Roboto-$weight.ttf').readAsBytesSync();
+    loader.addFont(Future.value(ByteData.sublistView(bytes)));
+  }
+  await loader.load();
+}
+
+final _drills = <String, Widget Function()>{
+  'case drill': () => const CaseDrill(
+        caseType: Cases.Ins,
+        exerciseType: ExerciseTypes.case_nouns,
+        title: 'Instrumental',
+      ),
+  'counting drill': () => const CaseDrill.counting(title: 'Numbers'),
+  'present drill': () => const VerbDrill(tense: VerbTenses.Present),
+  'past drill': () => const VerbDrill(tense: VerbTenses.PastPerfect),
+  'cyrillic drill': () => const CyrillicDrill(),
+};
+
+const _phones = {
+  'small phone': (size: Size(320, 568), top: 20.0, bottom: 0.0, keys: 253.0),
+  'iPhone SE': (size: Size(375, 667), top: 20.0, bottom: 0.0, keys: 260.0),
+  'iPhone 18 Pro Max': (
+    size: Size(440, 956),
+    top: 62.0,
+    bottom: 34.0,
+    keys: 346.0,
+  ),
+};
+
+const _locales = [Locale('en', 'US'), Locale('es', 'MX')];
+
+typedef _Phone = ({Size size, double top, double bottom, double keys});
+
+/// What iOS reports: the keyboard also takes over the bottom padding.
+void _setKeyboard(WidgetTester tester, _Phone phone, double height) {
+  tester.view.viewInsets = FakeViewPadding(bottom: height);
+  tester.view.padding = FakeViewPadding(
+    top: phone.top,
+    bottom: height > phone.bottom ? 0 : phone.bottom - height,
+  );
+}
+
+/// [home] in the app's layout, above a banner-sized footer.
+Future<void> _pumpPage(
+  WidgetTester tester,
+  _Phone phone,
+  Widget home, {
+  Locale locale = const Locale('en', 'US'),
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = phone.size;
+  tester.view.viewPadding =
+      FakeViewPadding(top: phone.top, bottom: phone.bottom);
+  _setKeyboard(tester, phone, 0);
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: navikaLightTheme,
+      locale: locale,
+      supportedLocales: _locales,
+      localizationsDelegates: [
+        MapLocalization.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      builder: (context, child) => Column(
+        children: [
+          Expanded(child: KeyboardInsetAboveFooter(child: child!)),
+          const SafeArea(
+            top: false,
+            child: SizedBox(width: 320, height: 50),
+          ),
+        ],
+      ),
+      home: home,
+    ),
+  );
+  await tester.pumpAndSettle();
+  _expectNoException(tester, 'before opening the keyboard');
+}
+
+/// Fails with the widget an overflow came from, not only its size.
+void _expectNoException(WidgetTester tester, String reason) {
+  final exception = tester.takeException();
+  expect(
+    exception,
+    isNull,
+    reason: exception is FlutterError
+        ? '$reason\n${exception.toStringDeep()}'
+        : reason,
+  );
+}
+
+/// Focuses the first field and slides the keyboard up.
+Future<void> _openKeyboard(WidgetTester tester, _Phone phone) async {
+  await tester.ensureVisible(find.byType(TextField).first);
+  await tester.tap(find.byType(TextField).first);
+  for (var step = 1; step <= 8; step++) {
+    _setKeyboard(tester, phone, phone.keys * step / 8);
+    await tester.pump(const Duration(milliseconds: 30));
+    _expectNoException(tester, 'opening $step');
+  }
+  await tester.pumpAndSettle();
+  _expectNoException(tester, 'open');
+}
+
+Future<void> _closeKeyboard(WidgetTester tester, _Phone phone) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  for (var step = 7; step >= 0; step--) {
+    _setKeyboard(tester, phone, phone.keys * step / 8);
+    await tester.pump(const Duration(milliseconds: 30));
+    _expectNoException(tester, 'closing $step');
+  }
+  await tester.pumpAndSettle();
+  _expectNoException(tester, 'closed');
+}
+
+void main() {
+  // A tap that misses its button would make a test pass without testing it.
+  WidgetController.hitTestWarningShouldBeFatal = true;
+  setUpAll(_loadRoboto);
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  for (final MapEntry(key: phoneName, value: phone) in _phones.entries) {
+    for (final MapEntry(key: name, value: drill) in _drills.entries) {
+      for (final locale in _locales) {
+        testWidgets('$name, $phoneName, $locale', (tester) async {
+          await _pumpPage(tester, phone, drill(), locale: locale);
+          expect(find.byType(NavChartButton), findsOneWidget);
+
+          await _openKeyboard(tester, phone);
+          expect(find.byType(NavChartButton), findsNothing);
+          final input = find.byType(CUniversalTextInput).first;
+          final keyboardTop = phone.size.height - phone.keys;
+          expect(tester.getRect(input).bottom, lessThanOrEqualTo(keyboardTop));
+          expect(
+            tester.state<CUniversalTextInputState>(input).hasFocus,
+            isTrue,
+          );
+
+          // Typing the first letter, then the whole answer.
+          final answer =
+              tester.widget<CUniversalTextInput>(input).correctValues.first;
+          for (final text in [answer.substring(0, 1), answer]) {
+            await tester.enterText(find.byType(TextField).first, text);
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 300));
+            _expectNoException(tester, 'typing');
+          }
+
+          await _closeKeyboard(tester, phone);
+        });
+      }
+
+      testWidgets('$name, $phoneName, buttons while typing', (tester) async {
+        await _pumpPage(tester, phone, drill());
+        await _openKeyboard(tester, phone);
+
+        await tester.tap(find.byIcon(Icons.lightbulb_outline).last);
+        await tester.pump(const Duration(milliseconds: 300));
+        _expectNoException(tester, 'hint');
+
+        // The coach tip opens while the keyboard is still up.
+        await tester.tap(find.byIcon(Icons.info_outline).first);
+        await tester.pumpAndSettle();
+        _expectNoException(tester, 'coach tip');
+        final sheet = find.byType(CCoachTipSheet);
+        expect(sheet, findsOneWidget);
+        Navigator.of(tester.element(sheet)).pop();
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byIcon(Icons.arrow_forward).last);
+        await tester.pump(const Duration(milliseconds: 100));
+        _expectNoException(tester, 'next');
+        await _closeKeyboard(tester, phone);
+      });
+    }
+
+    for (final info in CaseInfo.all) {
+      testWidgets('${info.name} menu to its drill, $phoneName', (tester) async {
+        await _pumpPage(tester, phone, CaseTypeMenu(info: info));
+        await tester.ensureVisible(find.byType(ExerciseRowCard).first);
+        await tester.tap(find.byType(ExerciseRowCard).first);
+        await tester.pumpAndSettle();
+        _expectNoException(tester, 'drill');
+        await _openKeyboard(tester, phone);
+        await _closeKeyboard(tester, phone);
+      });
+    }
+  }
+}
