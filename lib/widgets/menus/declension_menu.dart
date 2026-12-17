@@ -13,7 +13,6 @@ import 'package:navika/widgets/exercises/declension/nominativ/nominativ.dart';
 import 'package:navika/widgets/exercises/declension/vokativ/vokativ.dart';
 import 'package:navika/widgets/grammar-guides/declension-guide/declension_guide.dart';
 import 'package:navika/widgets/sbc_labels.dart';
-import 'package:navika/widgets/shared/ad_card.dart';
 import 'package:nrs_flutter_lib/widgets/n_menu_button.dart';
 import 'package:nrs_flutter_lib/widgets/n_menu_header.dart';
 
@@ -37,7 +36,6 @@ class DeclensionMenu extends StatelessWidget {
           child: SingleChildScrollView(
             child: Column(
               children: [
-                const AdCard(),
                 Column(children: [
                   NMenuHeader(
                     icon: NavIcons.cases,

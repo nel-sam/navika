@@ -6,7 +6,6 @@ import 'package:navika/utilities/navika_helpers.dart';
 import 'package:navika/widgets/exercises/numbers/counting/counting_exercise.dart';
 import 'package:navika/widgets/grammar-guides/number_guide/number_guide.dart';
 import 'package:navika/widgets/sbc_labels.dart';
-import 'package:navika/widgets/shared/ad_card.dart';
 import 'package:nrs_flutter_lib/widgets/n_menu_button.dart';
 import 'package:nrs_flutter_lib/widgets/n_menu_header.dart';
 
@@ -25,7 +24,6 @@ class NumberMenu extends StatelessWidget {
       body: SettingsConsumerWrapper(
         getChildWidget: (Settings settings) => Column(
           children: [
-            const AdCard(),
             NMenuHeader(
               icon: icon,
               transLabel: transLabel,

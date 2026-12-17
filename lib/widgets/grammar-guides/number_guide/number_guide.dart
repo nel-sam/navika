@@ -3,7 +3,6 @@ import 'package:navika/models/enums.dart';
 import 'package:navika/utilities/navika_helpers.dart';
 import 'package:navika/widgets/grammar-guides/shared/content_section.dart';
 import 'package:navika/widgets/sbc_labels.dart';
-import 'package:navika/widgets/shared/ad_card.dart';
 import 'package:nrs_flutter_lib/constants.dart';
 import 'package:nrs_flutter_lib/widgets/n_progress_bar.dart';
 import 'package:nrs_flutter_lib/widgets/n_text_span.dart';
@@ -85,7 +84,6 @@ class _NumberGuideState extends State<NumberGuide> {
       body: Center(
         child: Column(
           children: [
-            const AdCard(),
             NProgressBar(progressPercentage: this.progressPercentage),
             Expanded(
               child: SingleChildScrollView(

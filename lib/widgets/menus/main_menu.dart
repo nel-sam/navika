@@ -6,7 +6,6 @@ import 'package:navika/widgets/menus/declension_menu.dart';
 import 'package:navika/widgets/menus/number_menu.dart';
 import 'package:navika/widgets/menus/verb_menu.dart';
 import 'package:navika/widgets/sbc_labels.dart';
-import 'package:navika/widgets/shared/ad_card.dart';
 import 'package:navika/widgets/shared/settings_button.dart';
 import 'package:nrs_flutter_lib/widgets/n_hero_banner.dart';
 import 'package:nrs_flutter_lib/widgets/n_menu_button.dart';
@@ -51,7 +50,6 @@ class MainMenu extends StatelessWidget {
                 ),
               ),
             ),
-            const AdCard(),
           ],
         ),
       ),

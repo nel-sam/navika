@@ -76,7 +76,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       SettingsKeys.isFirstTime.toString(): 'invalid',
     });
-    await tester.pumpWidget(NavikaApp());
+    await tester.pumpWidget(const NavikaApp(showAds: false));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isA<TypeError>());

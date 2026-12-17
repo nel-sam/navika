@@ -8,7 +8,6 @@ import 'package:navika/utilities/navika_helpers.dart';
 import 'package:navika/widgets/exercises/declension/shared/case_question_content.dart';
 import 'package:navika/widgets/grammar-guides/declension-guide/declension_guide.dart';
 import 'package:navika/widgets/sbc_labels.dart';
-import 'package:navika/widgets/shared/ad_card.dart';
 import 'package:navika/widgets/shared/exercise_navigation_wrapper.dart';
 import 'package:navika/widgets/shared/home_button_wrapper.dart';
 import 'package:navika/widgets/shared/info_banner.dart';
@@ -63,8 +62,6 @@ class CaseExercise extends StatelessWidget {
                               description: description,
                               youtubeLink: youtubeLink,
                             ),
-                            const AdCard(),
-                            Divider(),
                             Expanded(
                               child: GestureDetector(
                                 onHorizontalDragUpdate: (details) {

@@ -10,7 +10,6 @@ import 'package:navika/widgets/grammar-guides/declension-guide/content/nominativ
 import 'package:navika/widgets/grammar-guides/declension-guide/content/vokativ_content.dart';
 import 'package:navika/widgets/grammar-guides/shared/content_section.dart';
 import 'package:navika/widgets/sbc_labels.dart';
-import 'package:navika/widgets/shared/ad_card.dart';
 import 'package:nrs_flutter_lib/constants.dart';
 import 'package:nrs_flutter_lib/widgets/n_footer_button.dart';
 import 'package:nrs_flutter_lib/widgets/n_footer_menu.dart';
@@ -72,7 +71,6 @@ class _DeclensionGuideState extends State<DeclensionGuide> {
       body: Center(
         child: Column(
           children: [
-            const AdCard(),
             NProgressBar(progressPercentage: this.progressPercentage),
             Expanded(
               child: SingleChildScrollView(

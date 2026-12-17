@@ -8,7 +8,6 @@ import 'package:navika/utilities/navika_helpers.dart';
 import 'package:navika/widgets/exercises/verbs/past_tense/past_tense_question_content.dart';
 import 'package:navika/widgets/exercises/verbs/present_tense/present_tense_question_content.dart';
 import 'package:navika/widgets/sbc_labels.dart';
-import 'package:navika/widgets/shared/ad_card.dart';
 import 'package:navika/widgets/shared/exercise_navigation_wrapper.dart';
 import 'package:navika/widgets/shared/info_banner.dart';
 import 'package:nrs_flutter_lib/constants.dart';
@@ -83,7 +82,6 @@ class VerbExercise extends StatelessWidget {
                               description: description,
                               youtubeLink: youtubeLink,
                             ),
-                            const AdCard(),
                             ExerciseNavigationWrapper(navNotifier: navNotifier),
                             Container(
                               child: this.tense == VerbTenses.PastPerfect

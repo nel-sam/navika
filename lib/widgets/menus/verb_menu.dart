@@ -5,7 +5,6 @@ import 'package:navika/utilities/navika_helpers.dart';
 import 'package:navika/widgets/exercises/verbs/past_tense/past_tense.dart';
 import 'package:navika/widgets/exercises/verbs/present_tense/present_tense.dart';
 import 'package:navika/widgets/sbc_labels.dart';
-import 'package:navika/widgets/shared/ad_card.dart';
 import 'package:nrs_flutter_lib/widgets/n_menu_button.dart';
 import 'package:nrs_flutter_lib/widgets/n_menu_header.dart';
 
@@ -21,7 +20,6 @@ class VerbMenu extends StatelessWidget {
         getChildWidget: (settings) => Center(
           child: Column(
             children: [
-              const AdCard(),
               NMenuHeader(
                 icon: NavIcons.verbs,
                 transLabel: N.t('verbs'),

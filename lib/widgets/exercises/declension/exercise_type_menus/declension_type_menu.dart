@@ -7,7 +7,6 @@ import 'package:navika/utilities/navika_helpers.dart';
 import 'package:navika/widgets/exercises/declension/shared/case_exercise.dart';
 import 'package:navika/widgets/sbc_labels.dart';
 import 'package:navika/widgets/settings/account_page.dart';
-import 'package:navika/widgets/shared/ad_card.dart';
 import 'package:nrs_flutter_lib/widgets/n_menu_button.dart';
 import 'package:nrs_flutter_lib/widgets/n_menu_header.dart';
 
@@ -66,7 +65,6 @@ class DeclensionTypeMenu extends StatelessWidget {
             child: SingleChildScrollView(
               child: Column(
                 children: [
-                  const AdCard(),
                   NMenuHeader(
                     icon: icon,
                     transLabel: transLabel,

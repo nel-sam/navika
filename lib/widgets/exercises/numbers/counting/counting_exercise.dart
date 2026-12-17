@@ -7,7 +7,6 @@ import 'package:navika/state/settings/settings_consumer_wrapper.dart';
 import 'package:navika/utilities/navika_helpers.dart';
 import 'package:navika/widgets/exercises/declension/shared/case_question_content.dart';
 import 'package:navika/widgets/grammar-guides/number_guide/number_guide.dart';
-import 'package:navika/widgets/shared/ad_card.dart';
 import 'package:navika/widgets/shared/exercise_navigation_wrapper.dart';
 import 'package:navika/widgets/shared/home_button_wrapper.dart';
 import 'package:nrs_flutter_lib/constants.dart';
@@ -42,8 +41,6 @@ class CountingExercise extends StatelessWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                            const AdCard(),
-                            Divider(),
                             Expanded(
                               child: GestureDetector(
                                 onHorizontalDragUpdate: (details) {

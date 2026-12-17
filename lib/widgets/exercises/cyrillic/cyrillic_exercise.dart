@@ -4,7 +4,6 @@ import 'package:navika/utilities/navika_helpers.dart';
 import 'package:navika/widgets/exercises/cyrillic/cyrillic_chart.dart';
 import 'package:navika/widgets/exercises/cyrillic/cyrillic_exercise_card.dart';
 import 'package:navika/widgets/sbc_labels.dart';
-import 'package:navika/widgets/shared/ad_card.dart';
 import 'package:navika/widgets/shared/home_button_wrapper.dart';
 import 'package:navika/widgets/shared/info_banner.dart';
 import 'package:nrs_flutter_lib/widgets/n_footer_button.dart';
@@ -41,7 +40,6 @@ class CyrillicExercise extends StatelessWidget {
                           description: N.t('cyrillicDesc'),
                           //youtubeLink: RECOMMENDED_VIDEO_CYRILLIC,
                         ),
-                        const AdCard(),
                         ...model.exerciseItems.map(
                           (e) => CyrillicExerciseCard(
                             state: e,

@@ -9,6 +9,8 @@ import 'package:navika/models/enums.dart';
 import 'package:navika/navika_theme.dart';
 import 'package:navika/widgets/menus/main_menu.dart';
 import 'package:navika/widgets/settings/dialect_setting_page.dart';
+import 'package:navika/widgets/shared/ad_card.dart';
+import 'package:navika/widgets/shared/keyboard_inset_above_footer.dart';
 import 'package:nrs_flutter_lib/themes.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,7 +23,7 @@ void main() {
       ageRestrictedTreatment: AgeRestrictedTreatment.unspecified);
   MobileAds.instance.updateRequestConfiguration(requestConfiguration);
 
-  runApp(new NavikaApp());
+  runApp(const NavikaApp());
 }
 
 Future<bool> getIsFirstTimeSetting() async {
@@ -32,6 +34,11 @@ Future<bool> getIsFirstTimeSetting() async {
 }
 
 class NavikaApp extends StatelessWidget {
+  const NavikaApp({super.key, this.showAds = true});
+
+  /// Tests turn this off: the banner ad needs the native ads SDK.
+  final bool showAds;
+
   @override
   Widget build(BuildContext context) {
     final primaryColor = navPalette;
@@ -65,6 +72,25 @@ class NavikaApp extends StatelessWidget {
       ),
       themeMode: ThemeMode.system,
       home: NHomePage(),
+      builder: (context, child) {
+        return ColoredBox(
+          color: Theme.of(context).scaffoldBackgroundColor,
+          child: Column(
+            children: [
+              Expanded(
+                child: KeyboardInsetAboveFooter(
+                  child: child ?? const SizedBox.shrink(),
+                ),
+              ),
+              if (showAds)
+                const SafeArea(
+                  top: false,
+                  child: AdCard(),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
