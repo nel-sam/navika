@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:navika/nav_themes.dart';
 import 'package:navika/constants.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/utilities/navika_helpers.dart';
@@ -19,7 +20,9 @@ class DeclensionTable extends StatelessWidget {
 
   final String borderedItemNote;
   final bool showEqualItemNote;
-  final Color additionalEqualItemColor;
+
+  /// Border color of cells that match a second case. Null when there is none.
+  final Color? additionalEqualItemColor;
   final List<String>? notes;
 
   const DeclensionTable({
@@ -33,11 +36,15 @@ class DeclensionTable extends StatelessWidget {
     this.notes,
     this.borderedItemNote = '',
     this.showEqualItemNote = false,
-    this.additionalEqualItemColor = EQUAL_ITEMS_BORDER_COLOR,
+    this.additionalEqualItemColor,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final colors = NavikaThemeColors.of(context);
+    final additionalEqualItemColor = this.additionalEqualItemColor;
+
     return Column(
       children: [
         Padding(
@@ -45,7 +52,7 @@ class DeclensionTable extends StatelessWidget {
               const EdgeInsets.only(top: FONT_SIZE * 2, bottom: FONT_SIZE * 2),
           child: Table(
             border: TableBorder.all(
-              color: Colors.grey.withValues(alpha: 0.8),
+              color: colorScheme.outline,
               borderRadius: BorderRadius.circular(FONT_SIZE),
             ),
             defaultVerticalAlignment: TableCellVerticalAlignment.middle,
@@ -59,19 +66,19 @@ class DeclensionTable extends StatelessWidget {
                 ExplanationIconCell(
                   isHeader: true,
                   icon: Icon(N.getGenderIcon(Genders.Feminine),
-                      color: FEMININE_COLOR),
+                      color: colors.feminine),
                   label: N.t('fem'),
                 ),
                 ExplanationIconCell(
                   isHeader: true,
                   icon: Icon(N.getGenderIcon(Genders.Masculine),
-                      color: MASCULINE_COLOR),
+                      color: colors.masculine),
                   label: N.t('masc'),
                 ),
                 ExplanationIconCell(
                   isHeader: true,
                   icon: Icon(N.getGenderIcon(Genders.Neuter),
-                      color: NEUTER_COLOR),
+                      color: colors.neuter),
                   label: N.t('neut'),
                 ),
               ]),
@@ -100,14 +107,15 @@ class DeclensionTable extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 8, right: 6),
                     child: Text(
                       getAsterisk(notes!.indexOf(note) + 1),
-                      style: TextStyle(color: Colors.grey),
+                      style: TextStyle(color: colorScheme.onSurfaceVariant),
                     ),
                   ),
                   Flexible(
                     child: RichText(
                       maxLines: 10,
                       text: TextSpan(
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
+                        style: TextStyle(
+                            fontSize: 12, color: colorScheme.onSurfaceVariant),
                         children: [
                           TextSpan(text: note, style: DECLINED_LETTER_STYLE)
                         ],
@@ -128,12 +136,12 @@ class DeclensionTable extends StatelessWidget {
                   width: 13,
                   height: 13,
                   decoration: BoxDecoration(
-                    border: Border.all(color: EQUAL_ITEMS_BORDER_COLOR),
+                    border: Border.all(color: colors.equalItem),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
-              if (additionalEqualItemColor != EQUAL_ITEMS_BORDER_COLOR)
+              if (additionalEqualItemColor != null)
                 Padding(
                   // Little square 1
                   padding: const EdgeInsets.only(right: 5),

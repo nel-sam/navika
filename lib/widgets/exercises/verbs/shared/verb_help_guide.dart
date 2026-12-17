@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:navika/nav_themes.dart';
 import 'package:navika/constants.dart';
 import 'package:navika/models/verb.dart';
 import 'package:navika/utilities/navika_helpers.dart';
+import 'package:navika/widgets/grammar-guides/declension-guide/child_widgets/youtube_link.dart';
 import 'package:nrs_flutter_lib/constants.dart';
 import 'package:nrs_flutter_lib/widgets/n_icon_text_pair.dart';
 import 'package:nrs_flutter_lib/widgets/n_sub_header.dart';
@@ -47,6 +49,7 @@ class VerbHelpGuide extends StatelessWidget {
             getPresentTenseChart(context),
             getPastTenseChart(context, verb),
             getFutureTenseChart(context),
+            const YouTubeLink(RECOMMENDED_VIDEO_PRESENT_SIMPLE),
           ],
         ),
       ),
@@ -78,6 +81,7 @@ class VerbHelpGuide extends StatelessWidget {
   }
 
   Widget getPastTenseChart(BuildContext context, Verb verb) {
+    final colors = NavikaThemeColors.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: 18),
       child: Column(
@@ -89,7 +93,7 @@ class VerbHelpGuide extends StatelessWidget {
               NIconTextPair(
                 alignment: MainAxisAlignment.end,
                 icon: MASCULINE_ICON,
-                color: MASCULINE_COLOR,
+                color: colors.masculine,
                 text: N.t('masc'),
               ),
               Column(
@@ -100,7 +104,7 @@ class VerbHelpGuide extends StatelessWidget {
                   NTextSpan('On je ${verb.pastPerfect.singularMasc}'),
                   NTextSpan('Mi smo ${verb.pastPerfect.pluralMasc}'),
                   NTextSpan('Vi ste ${verb.pastPerfect.pluralMasc}'),
-                  NTextSpan('Oni ste ${verb.pastPerfect.pluralMasc}'),
+                  NTextSpan('Oni su ${verb.pastPerfect.pluralMasc}'),
                 ],
               ),
             ],
@@ -113,7 +117,7 @@ class VerbHelpGuide extends StatelessWidget {
                 NIconTextPair(
                   alignment: MainAxisAlignment.end,
                   icon: FEMININE_ICON,
-                  color: FEMININE_COLOR,
+                  color: colors.feminine,
                   text: N.t('fem'),
                 ),
                 Column(
@@ -138,7 +142,7 @@ class VerbHelpGuide extends StatelessWidget {
                 NIconTextPair(
                   alignment: MainAxisAlignment.end,
                   icon: NEUTER_ICON,
-                  color: NEUTER_COLOR,
+                  color: colors.neuter,
                   text: N.t('neut'),
                 ),
                 Column(

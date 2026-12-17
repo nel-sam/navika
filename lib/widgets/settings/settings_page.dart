@@ -3,7 +3,6 @@ import 'package:navika/constants.dart';
 import 'package:navika/main.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/models/settings.dart';
-import 'package:navika/navika_theme.dart';
 import 'package:navika/state/settings/settings_notifier.dart';
 import 'package:navika/utilities/navika_helpers.dart';
 import 'package:navika/widgets/settings/account_page.dart';
@@ -53,10 +52,10 @@ class SettingsPage extends StatelessWidget {
                             padding: const EdgeInsets.only(right: FONT_SIZE),
                             child: DropdownButton<String>(
                               value: settings.dialectType.name.split('.').last,
-                              style: const TextStyle(color: navPalette),
+                              style: TextStyle(color: Theme.of(context).colorScheme.primary),
                               underline: Container(
                                 height: 2,
-                                color: navPalette,
+                                color: Theme.of(context).colorScheme.primary,
                               ),
                               onChanged: (String? newValue) {
                                 model.setDialectType(
@@ -137,10 +136,9 @@ class SettingsSwitch extends StatelessWidget {
           children: [
             Text(
               description,
-              style: TextStyle(color: Colors.grey),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
             Switch(
-              activeThumbColor: navPalette,
               value: value,
               onChanged: (newVal) => {onChanged(newVal)},
             )

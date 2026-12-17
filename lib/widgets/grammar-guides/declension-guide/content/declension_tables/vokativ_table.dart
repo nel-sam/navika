@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:navika/constants.dart';
+import 'package:navika/nav_themes.dart';
 import 'package:navika/utilities/navika_helpers.dart';
 import 'package:navika/widgets/grammar-guides/declension-guide/child_widgets/declension_table_cell.dart';
 import 'package:navika/widgets/grammar-guides/declension-guide/child_widgets/declension_table.dart';
@@ -9,14 +9,15 @@ class VokativDeclensionTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = NavikaThemeColors.of(context);
     return DeclensionTable(
       borderedItemNote: N.t('sameAsNom'),
       notes: [N.t('mascSingVok')],
       masculineSingular: DeclensionTableCell(children: [
         N.declensionExampleTextSpan('Pošten'),
-        N.declensionExampleTextSpan('i\n', color: MASCULINE_COLOR),
+        N.declensionExampleTextSpan('i\n', color: colors.masculine),
         N.declensionExampleTextSpan('čovječ'),
-        N.declensionExampleTextSpan('e*', color: MASCULINE_COLOR),
+        N.declensionExampleTextSpan('e*', color: colors.masculine),
       ]),
       masculinePlural: DeclensionTableCell(
         highlightItem: true,
@@ -26,7 +27,7 @@ class VokativDeclensionTable extends StatelessWidget {
         children: [
           N.declensionExampleTextSpan('Draga\n'),
           N.declensionExampleTextSpan('Žen'),
-          N.declensionExampleTextSpan('o', color: FEMININE_COLOR),
+          N.declensionExampleTextSpan('o', color: colors.feminine),
           N.declensionExampleTextSpan('!'),
         ],
       ),

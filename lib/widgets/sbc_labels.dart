@@ -12,6 +12,7 @@ class SbcLabels {
   static String numbers = 'Brojevi';
   static String ordinalNumbers = 'Redni brojevi';
   static String counting = 'Brojanje'; // TODO: Confirm this is correct
+  static String allCases = 'Svi padeži';
   final DialectType dialect;
 
   SbcLabels(this.dialect);
@@ -28,13 +29,19 @@ class SbcLabels {
   }
 
   String get nounsAndAdjectives {
-    return "$nouns i $adjectives";
+    return "$nouns i ${adjectives.toLowerCase()}";
+  }
+
+  String get practiceDaily {
+    if (dialect == DialectType.Serbia) return 'Vežbaj svaki dan';
+
+    return 'Vježbaj svaki dan';
   }
 
   String get personalPronouns {
-    if (dialect == DialectType.Serbia) return 'Lične Zamenice';
+    if (dialect == DialectType.Serbia) return 'Lične zamenice';
 
-    return 'Osobne Zamjenice';
+    return 'Osobne zamjenice';
   }
 
   String get wordOrder {

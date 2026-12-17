@@ -5,11 +5,11 @@ class CardinalNumbersBank {
   static final Adjective jedan = Adjective(
     dictionary: 'jedan',
     nominativ: Declension(
-        masculine: DeclensionByGender(singular: ['jedni'], plural: ['jedni']),
+        masculine: DeclensionByGender(singular: ['jedan'], plural: ['jedni']),
         feminine: DeclensionByGender(singular: ['jedna'], plural: ['jedne']),
         neuter: DeclensionByGender(singular: ['jedno'], plural: ['jedna'])),
     akuzativ: Declension(
-        masculine: DeclensionByGender(singular: ['jedni'], plural: ['jedne']),
+        masculine: DeclensionByGender(singular: ['jedan'], plural: ['jedne']),
         feminine: DeclensionByGender(singular: ['jednu'], plural: ['jedne']),
         neuter: DeclensionByGender(singular: ['jedno'], plural: ['jedna'])),
     instrumental: Declension(
@@ -36,7 +36,7 @@ class CardinalNumbersBank {
           singular: ['jednog', 'jednoga'], plural: ['jednih']),
     ),
     vokativ: Declension(
-        masculine: DeclensionByGender(singular: ['jedni'], plural: ['jedni']),
+        masculine: DeclensionByGender(singular: ['jedan'], plural: ['jedni']),
         feminine: DeclensionByGender(singular: ['jedna'], plural: ['jedne']),
         neuter: DeclensionByGender(singular: ['jedno'], plural: ['jedna'])),
   );

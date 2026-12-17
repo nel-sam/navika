@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:navika/nav_themes.dart';
 import 'package:navika/constants.dart';
 import 'package:nrs_flutter_lib/widgets/n_text_multi.dart';
 
@@ -6,14 +7,16 @@ class DeclensionTableCell extends StatelessWidget {
   final List<TextSpan> children;
   final bool highlightItem;
   final bool isEqualItem;
-  final Color equalItemColor;
+
+  /// Border color when [isEqualItem]. Defaults to the theme's equal item color.
+  final Color? equalItemColor;
 
   const DeclensionTableCell({
     Key? key,
     required this.children,
     this.highlightItem = false,
     this.isEqualItem = false,
-    this.equalItemColor = EQUAL_ITEMS_BORDER_COLOR,
+    this.equalItemColor,
   }) : super(key: key);
 
   @override
@@ -21,6 +24,8 @@ class DeclensionTableCell extends StatelessWidget {
     const double height = 50;
     const double borderRadius = 5;
     const double borderWidth = 1;
+    final equalItemColor =
+        this.equalItemColor ?? NavikaThemeColors.of(context).equalItem;
 
     return Padding(
       padding: const EdgeInsets.all(1),

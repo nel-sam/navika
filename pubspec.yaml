@@ -20,6 +20,7 @@ dependencies:
   shared_preferences: ^2.0.13
   material_ui: any
   cupertino_ui: any
+  flutter_svg: ^2.5.1
 
   nrs_flutter_lib:
     path: ../nrs-flutter-lib
@@ -38,6 +39,9 @@ flutter:
   uses-material-design: true
   assets:
     - assets/banners/
+    - assets/case-motifs/
+    - assets/genitive/
+    - assets/home/
     - lib/i18n/
 
 flutter_intl:

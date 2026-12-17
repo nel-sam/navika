@@ -1,0 +1,341 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:navika/models/enums.dart';
+import 'package:nrs_flutter_lib/themes.dart';
+
+/// The colors of one grammatical case: a soft [container] for its menu tile
+/// and an [accent] for its text, progress bar and hero card stitching.
+@immutable
+class CaseColors {
+  const CaseColors({required this.container, required this.accent});
+
+  final Color container;
+  final Color accent;
+
+  static CaseColors lerp(CaseColors a, CaseColors b, double t) => CaseColors(
+        container: Color.lerp(a.container, b.container, t)!,
+        accent: Color.lerp(a.accent, b.accent, t)!,
+      );
+}
+
+/// Colors that ColorScheme has no role for.
+@immutable
+class NavikaThemeColors extends ThemeExtension<NavikaThemeColors> {
+  const NavikaThemeColors({
+    required this.masculine,
+    required this.feminine,
+    required this.neuter,
+    required this.equalItem,
+    required this.secondEqualItem,
+    required this.hintedCorrect,
+    required this.onHintedCorrect,
+    required this.heroLedge,
+    required this.numbersContainer,
+    required this.onNumbersContainer,
+    required this.cases,
+  });
+
+  /// Grammatical gender colors, for gender icons and declension endings.
+  final Color masculine;
+  final Color feminine;
+  final Color neuter;
+
+  /// Border of declension table cells that match another case.
+  final Color equalItem;
+
+  /// Border of cells that match a second case, as in the instrumental table.
+  final Color secondEqualItem;
+
+  /// An answer finished with the help of a hint.
+  final Color hintedCorrect;
+  final Color onHintedCorrect;
+
+  /// The slab under the dark hero cards.
+  final Color heroLedge;
+
+  /// The Numbers tile on the main menu.
+  final Color numbersContainer;
+  final Color onNumbersContainer;
+
+  /// One entry per case, [Cases.All] included.
+  final Map<Cases, CaseColors> cases;
+
+  static NavikaThemeColors of(BuildContext context) =>
+      Theme.of(context).extension<NavikaThemeColors>()!;
+
+  /// The colors of [caseType]; the all-cases colors for anything unknown.
+  CaseColors caseColors(Cases caseType) => cases[caseType] ?? cases[Cases.All]!;
+
+  @override
+  NavikaThemeColors copyWith({
+    Color? masculine,
+    Color? feminine,
+    Color? neuter,
+    Color? equalItem,
+    Color? secondEqualItem,
+    Color? hintedCorrect,
+    Color? onHintedCorrect,
+    Color? heroLedge,
+    Color? numbersContainer,
+    Color? onNumbersContainer,
+    Map<Cases, CaseColors>? cases,
+  }) =>
+      NavikaThemeColors(
+        masculine: masculine ?? this.masculine,
+        feminine: feminine ?? this.feminine,
+        neuter: neuter ?? this.neuter,
+        equalItem: equalItem ?? this.equalItem,
+        secondEqualItem: secondEqualItem ?? this.secondEqualItem,
+        hintedCorrect: hintedCorrect ?? this.hintedCorrect,
+        onHintedCorrect: onHintedCorrect ?? this.onHintedCorrect,
+        heroLedge: heroLedge ?? this.heroLedge,
+        numbersContainer: numbersContainer ?? this.numbersContainer,
+        onNumbersContainer: onNumbersContainer ?? this.onNumbersContainer,
+        cases: cases ?? this.cases,
+      );
+
+  @override
+  NavikaThemeColors lerp(covariant NavikaThemeColors? other, double t) {
+    if (other == null) return this;
+    Color mix(Color a, Color b) => Color.lerp(a, b, t)!;
+    return NavikaThemeColors(
+      masculine: mix(masculine, other.masculine),
+      feminine: mix(feminine, other.feminine),
+      neuter: mix(neuter, other.neuter),
+      equalItem: mix(equalItem, other.equalItem),
+      secondEqualItem: mix(secondEqualItem, other.secondEqualItem),
+      hintedCorrect: mix(hintedCorrect, other.hintedCorrect),
+      onHintedCorrect: mix(onHintedCorrect, other.onHintedCorrect),
+      heroLedge: mix(heroLedge, other.heroLedge),
+      numbersContainer: mix(numbersContainer, other.numbersContainer),
+      onNumbersContainer: mix(onNumbersContainer, other.onNumbersContainer),
+      cases: {
+        for (final entry in cases.entries)
+          entry.key: CaseColors.lerp(
+            entry.value,
+            other.cases[entry.key] ?? entry.value,
+            t,
+          ),
+      },
+    );
+  }
+}
+
+// Same role hierarchy as nalelu's nal_themes.dart and handrills'
+// hd_themes.dart. navika's thread colors come from its cross-stitch art: a
+// deep teal primary, a navy hero and one color pair per case.
+const _ink = Color(0xFF0B2531);
+const _teal = Color(0xFF0F6282);
+const _deepTeal = Color(0xFF0B4A63);
+const _paleTeal = Color(0xFFCFE5EE);
+const _sky = Color(0xFF8CCBDD);
+const _mist = Color(0xFFEEF5F8);
+const _mistContainer = Color(0xFFE3EEF3);
+const _mistContainerHigh = Color(0xFFD3E6EE);
+const _mistContainerHighest = Color(0xFFC6DCE6);
+const _mutedText = Color(0xFF4A6470);
+const _softBorder = Color(0xFFCFE1E8);
+const _strongBorder = Color(0xFF9FBFCC);
+const _heroLedge = Color(0xFF0F4A60);
+const _amber = Color(0xFFD99A00);
+const _paleAmber = Color(0xFFFFF1C9);
+const _brown = Color(0xFF6B4A00);
+const _success = Color(0xFF17804D);
+const _successLight = Color(0xFFDDF2E5);
+const _successDark = Color(0xFF0F5F38);
+const _masculine = Color(0xFF6C5CE7);
+const _feminine = Color(0xFFD6308A);
+const _neuter = Color(0xFF46A10D);
+const _equalItem = Color(0xFFFFC107);
+const _secondEqualItem = Color(0xFFF44336);
+const _numbers = Color(0xFFFFE3A6);
+const _onNumbers = Color(0xFF6B4400);
+
+// Dark theme: near-black neutral surfaces, a sky blue primary with dark text
+// and a deep teal hero card.
+const _darkPage = Color(0xFF111518);
+const _darkContainerLowest = Color(0xFF0B0E10);
+const _darkContainerLow = Color(0xFF1C2126);
+const _darkContainer = Color(0xFF20262B);
+const _darkContainerHigh = Color(0xFF232A30);
+const _darkContainerHighest = Color(0xFF2B333A);
+const _darkPrimary = Color(0xFF6CC3DE);
+const _darkText = Color(0xFFEEF3F5);
+const _darkOnContainer = Color(0xFFE3EEF2);
+const _darkMutedText = Color(0xFFA9B8BF);
+const _darkOutline = Color(0xFF4E5B63);
+const _darkOutlineVariant = Color(0xFF2E373D);
+const _darkHero = Color(0xFF10303F);
+const _darkHeroLedge = Color(0xFF05090C);
+const _darkAmber = Color(0xFFF5C842);
+const _darkOnAmber = Color(0xFF2A1F00);
+const _darkAmberContainer = Color(0xFF3A3010);
+const _darkOnAmberContainer = Color(0xFFFBE6A8);
+const _darkSuccess = Color(0xFF55B07A);
+const _darkOnSuccess = Color(0xFF0B1F12);
+const _darkSuccessContainer = Color(0xFF17291E);
+const _darkOnSuccessContainer = Color(0xFFA2E1B9);
+const _darkMasculine = Color(0xFFA79BFF);
+const _darkFeminine = Color(0xFFF07AB8);
+const _darkNeuter = Color(0xFF7BC94A);
+const _darkEqualItem = Color(0xFFFFD54F);
+const _darkSecondEqualItem = Color(0xFFFF8A80);
+const _darkNumbers = Color(0xFF3A2E12);
+const _darkOnNumbers = Color(0xFFFFD98A);
+
+// Case colors, from the case motif art.
+const _lightCases = {
+  Cases.Nom: CaseColors(container: Color(0xFFDCEEF4), accent: _teal),
+  Cases.Gen:
+      CaseColors(container: Color(0xFFFADFEA), accent: Color(0xFFB8336A)),
+  Cases.Dat:
+      CaseColors(container: Color(0xFFFFEBC2), accent: Color(0xFFA06A00)),
+  Cases.Aku:
+      CaseColors(container: Color(0xFFE9E2F8), accent: Color(0xFF6A4BB0)),
+  Cases.Vok:
+      CaseColors(container: Color(0xFFFCE3DA), accent: Color(0xFFC4512D)),
+  Cases.Lok:
+      CaseColors(container: Color(0xFFE9F0D3), accent: Color(0xFF5E7A1F)),
+  Cases.Ins:
+      CaseColors(container: Color(0xFFDFE5F6), accent: Color(0xFF3A4F8F)),
+  Cases.All: CaseColors(container: _ink, accent: _sky),
+};
+
+const _darkCases = {
+  Cases.Nom: CaseColors(container: Color(0xFF15303A), accent: _sky),
+  Cases.Gen:
+      CaseColors(container: Color(0xFF3A1A27), accent: Color(0xFFF07BA8)),
+  Cases.Dat:
+      CaseColors(container: Color(0xFF3A2E12), accent: Color(0xFFF5C842)),
+  Cases.Aku:
+      CaseColors(container: Color(0xFF2A2340), accent: Color(0xFFB9A2F0)),
+  Cases.Vok:
+      CaseColors(container: Color(0xFF3A2119), accent: Color(0xFFEE9A7C)),
+  Cases.Lok:
+      CaseColors(container: Color(0xFF2A3216), accent: Color(0xFFB5CF6E)),
+  Cases.Ins:
+      CaseColors(container: Color(0xFF1F2740), accent: Color(0xFF9DB0EC)),
+  Cases.All: CaseColors(container: _darkHero, accent: _sky),
+};
+
+final navikaLightTheme = ThemeData(
+  brightness: Brightness.light,
+  scaffoldBackgroundColor: _mist,
+  colorScheme: ColorScheme.light(
+    primary: _teal,
+    onPrimary: Colors.white,
+    primaryContainer: _paleTeal,
+    onPrimaryContainer: _deepTeal,
+    // Secondary is the hinted-answer family.
+    secondary: _amber,
+    onSecondary: Colors.white,
+    secondaryContainer: _paleAmber,
+    onSecondaryContainer: _brown,
+    tertiary: _success,
+    onTertiary: Colors.white,
+    tertiaryContainer: _successLight,
+    onTertiaryContainer: _successDark,
+    surface: _mist,
+    surfaceContainerLowest: Colors.white,
+    surfaceContainerLow: Colors.white,
+    surfaceContainer: _mistContainer,
+    surfaceContainerHigh: _mistContainerHigh,
+    surfaceContainerHighest: _mistContainerHighest,
+    onSurface: _ink,
+    onSurfaceVariant: _mutedText,
+    outline: _strongBorder,
+    outlineVariant: _softBorder,
+    // The dark "hero" cards, in both themes.
+    inverseSurface: _ink,
+    onInverseSurface: Colors.white,
+    inversePrimary: _sky,
+  ),
+  textTheme: nrsTextTheme,
+  appBarTheme: nrsAppBarThemeLight,
+  extensions: const [
+    NavikaThemeColors(
+      masculine: _masculine,
+      feminine: _feminine,
+      neuter: _neuter,
+      equalItem: _equalItem,
+      secondEqualItem: _secondEqualItem,
+      hintedCorrect: _amber,
+      onHintedCorrect: Colors.white,
+      heroLedge: _heroLedge,
+      numbersContainer: _numbers,
+      onNumbersContainer: _onNumbers,
+      cases: _lightCases,
+    ),
+  ],
+  switchTheme: SwitchThemeData(
+    thumbColor: WidgetStatePropertyAll(Colors.white),
+    trackColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.selected) ? _teal : _softBorder,
+    ),
+  ),
+  progressIndicatorTheme: ProgressIndicatorThemeData(
+    color: _teal,
+    linearTrackColor: _mistContainerHigh,
+  ),
+);
+
+final navikaDarkTheme = ThemeData(
+  brightness: Brightness.dark,
+  scaffoldBackgroundColor: _darkPage,
+  colorScheme: ColorScheme.dark(
+    primary: _darkPrimary,
+    onPrimary: _ink,
+    primaryContainer: _darkContainerHigh,
+    onPrimaryContainer: _darkOnContainer,
+    secondary: _darkAmber,
+    onSecondary: _darkOnAmber,
+    secondaryContainer: _darkAmberContainer,
+    onSecondaryContainer: _darkOnAmberContainer,
+    tertiary: _darkSuccess,
+    onTertiary: _darkOnSuccess,
+    tertiaryContainer: _darkSuccessContainer,
+    onTertiaryContainer: _darkOnSuccessContainer,
+    surface: _darkPage,
+    surfaceContainerLowest: _darkContainerLowest,
+    surfaceContainerLow: _darkContainerLow,
+    surfaceContainer: _darkContainer,
+    surfaceContainerHigh: _darkContainerHigh,
+    surfaceContainerHighest: _darkContainerHighest,
+    onSurface: _darkText,
+    onSurfaceVariant: _darkMutedText,
+    outline: _darkOutline,
+    outlineVariant: _darkOutlineVariant,
+    // The hero cards.
+    inverseSurface: _darkHero,
+    onInverseSurface: Colors.white,
+    inversePrimary: _sky,
+  ),
+  textTheme: nrsTextTheme,
+  appBarTheme: nrsAppBarThemeDark,
+  extensions: const [
+    NavikaThemeColors(
+      masculine: _darkMasculine,
+      feminine: _darkFeminine,
+      neuter: _darkNeuter,
+      equalItem: _darkEqualItem,
+      secondEqualItem: _darkSecondEqualItem,
+      hintedCorrect: _darkAmber,
+      onHintedCorrect: _darkOnAmber,
+      heroLedge: _darkHeroLedge,
+      numbersContainer: _darkNumbers,
+      onNumbersContainer: _darkOnNumbers,
+      cases: _darkCases,
+    ),
+  ],
+  switchTheme: SwitchThemeData(
+    thumbColor: WidgetStatePropertyAll(Colors.white),
+    trackColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.selected)
+          ? _darkPrimary
+          : _darkContainerHighest,
+    ),
+  ),
+  progressIndicatorTheme: ProgressIndicatorThemeData(
+    color: _darkPrimary,
+    linearTrackColor: _darkContainerHighest,
+  ),
+);

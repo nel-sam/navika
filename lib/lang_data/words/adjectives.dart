@@ -14,7 +14,7 @@ class AdjectiveBankGeneral {
     ),
     akuzativ: new Declension(
       masculine:
-          new DeclensionByGender(singular: ['sestrini'], plural: ['sestrine']),
+          new DeclensionByGender(singular: ['sestrin'], plural: ['sestrine']),
       feminine:
           new DeclensionByGender(singular: ['sestrinu'], plural: ['sestrine']),
       neuter:
@@ -62,7 +62,7 @@ class AdjectiveBankGeneral {
     ),
     akuzativ: new Declension(
       masculine:
-          new DeclensionByGender(singular: ['Bakini'], plural: ['Bakine']),
+          new DeclensionByGender(singular: ['Bakin'], plural: ['Bakine']),
       feminine:
           new DeclensionByGender(singular: ['Bakinu'], plural: ['Bakine']),
       neuter: new DeclensionByGender(singular: ['Bakino'], plural: ['Bakina']),
@@ -110,7 +110,7 @@ class AdjectiveBankGeneral {
     ),
     akuzativ: new Declension(
       masculine:
-          new DeclensionByGender(singular: ['Denisovi'], plural: ['Denisove']),
+          new DeclensionByGender(singular: ['Denisov'], plural: ['Denisove']),
       feminine:
           new DeclensionByGender(singular: ['Denisovu'], plural: ['Denisove']),
       neuter:
@@ -159,7 +159,7 @@ class AdjectiveBankGeneral {
     ),
     akuzativ: new Declension(
       masculine:
-          new DeclensionByGender(singular: ['Marijini'], plural: ['Marijine']),
+          new DeclensionByGender(singular: ['Marijin'], plural: ['Marijine']),
       feminine:
           new DeclensionByGender(singular: ['Marijinu'], plural: ['Marijine']),
       neuter:
@@ -204,7 +204,7 @@ class AdjectiveBankGeneral {
       neuter: new DeclensionByGender(singular: ['Anino'], plural: ['Anina']),
     ),
     akuzativ: new Declension(
-      masculine: new DeclensionByGender(singular: ['Anini'], plural: ['Anine']),
+      masculine: new DeclensionByGender(singular: ['Anin'], plural: ['Anine']),
       feminine: new DeclensionByGender(singular: ['Aninu'], plural: ['Anine']),
       neuter: new DeclensionByGender(singular: ['Anino'], plural: ['Anina']),
     ),

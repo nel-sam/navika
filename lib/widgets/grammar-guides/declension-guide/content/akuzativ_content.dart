@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:navika/constants.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/utilities/navika_helpers.dart';
 import 'package:navika/widgets/grammar-guides/declension-guide/child_widgets/example_sentences.dart';
 import 'package:navika/widgets/grammar-guides/declension-guide/child_widgets/personal_pronoun_section.dart';
 import 'package:navika/widgets/grammar-guides/declension-guide/child_widgets/pronoun_line.dart';
+import 'package:navika/widgets/grammar-guides/declension-guide/child_widgets/youtube_link.dart';
 import 'package:navika/widgets/grammar-guides/declension-guide/content/declension_tables/akuzativ_table.dart';
 import 'package:nrs_flutter_lib/nrs_flutter_lib.dart';
 import 'package:nrs_flutter_lib/widgets/n_text_multi.dart';
@@ -24,6 +26,7 @@ class AkuzativGrammarGuideContent extends StatelessWidget {
     return Column(
       children: [
         NTextSpan(N.t('akuzativDescription')),
+        YouTubeLink(RECOMMENDED_VIDEO_AKU),
         ExampleSentences(
           sentences: [
             NTextMulti([

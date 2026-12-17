@@ -328,7 +328,7 @@ class NounBankGeneral {
     dativ: new DeclensionByCount(singular: ['gradu'], plural: ['gradovima']),
     akuzativ: new DeclensionByCount(singular: ['grad'], plural: ['gradove']),
     lokativ: new DeclensionByCount(singular: ['gradu'], plural: ['gradovima']),
-    vokativ: new DeclensionByCount(singular: ['grade'], plural: ['gradi']),
+    vokativ: new DeclensionByCount(singular: ['grade'], plural: ['gradovi']),
     instrumental:
         new DeclensionByCount(singular: ['gradom'], plural: ['gradovima']),
   );

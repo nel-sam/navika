@@ -29,7 +29,7 @@ class PronounLine extends StatelessWidget {
                 border: Border(
                     right: BorderSide(
                   width: 2,
-                  color: Colors.grey,
+                  color: Theme.of(context).colorScheme.outline,
                 )),
               ),
               width: 80,

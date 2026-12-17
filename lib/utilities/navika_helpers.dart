@@ -36,11 +36,11 @@ class N {
 
   static TextSpan declensionExampleTextSpan(
     String text, {
-    Color color = Colors.transparent,
+    Color? color,
   }) {
     final fontSize = FONT_SIZE - 1;
 
-    if (color != Colors.transparent) {
+    if (color != null) {
       return TextSpan(
           text: text,
           style: TextStyle(

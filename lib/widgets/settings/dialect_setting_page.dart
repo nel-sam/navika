@@ -49,7 +49,7 @@ class DialectSettingPage extends StatelessWidget {
                             child: Text(N.t('dialectDesc'),
                                 style: TextStyle(
                                     fontSize: FONT_SIZE,
-                                    color: Colors.grey,
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                                     fontWeight: FontWeight.bold)),
                           ),
                           NRoundButton(

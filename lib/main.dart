@@ -6,12 +6,11 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:localization/localization.dart';
 import 'package:navika/constants.dart';
 import 'package:navika/models/enums.dart';
-import 'package:navika/navika_theme.dart';
+import 'package:navika/nav_themes.dart';
 import 'package:navika/widgets/menus/main_menu.dart';
 import 'package:navika/widgets/settings/dialect_setting_page.dart';
 import 'package:navika/widgets/shared/ad_card.dart';
 import 'package:navika/widgets/shared/keyboard_inset_above_footer.dart';
-import 'package:nrs_flutter_lib/themes.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -41,8 +40,6 @@ class NavikaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primaryColor = navPalette;
-
     return MaterialApp(
       title: APP_NAME,
       localizationsDelegates: [
@@ -55,21 +52,8 @@ class NavikaApp extends StatelessWidget {
         const Locale('en', 'US'),
         const Locale('es', 'MX'),
       ],
-      theme: ThemeData(
-        brightness: Brightness.light,
-        primarySwatch: primaryColor,
-        textTheme: nrsTextTheme,
-        appBarTheme: nrsAppBarThemeLight,
-      ),
-      darkTheme: ThemeData(
-        brightness: Brightness.dark,
-        colorScheme: ColorScheme.dark(
-          primary: primaryColor,
-          onPrimary: Colors.white,
-        ),
-        appBarTheme: nrsAppBarThemeDark,
-        textTheme: nrsTextTheme,
-      ),
+      theme: navikaLightTheme,
+      darkTheme: navikaDarkTheme,
       themeMode: ThemeMode.system,
       home: NHomePage(),
       builder: (context, child) {

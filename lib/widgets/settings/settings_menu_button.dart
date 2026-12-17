@@ -19,7 +19,7 @@ class SettingsMenuButton extends StatelessWidget {
     return OutlinedButton(
       style: OutlinedButton.styleFrom(
         foregroundColor: Theme.of(context).colorScheme.primary,
-        side: BorderSide(color: BORDER_COLOR.withValues(alpha: 0.15), width: 1),
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant, width: 1),
       ),
       child: Padding(
         padding: const EdgeInsets.only(top: FONT_SIZE, bottom: FONT_SIZE),

@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:navika/constants.dart';
 import 'package:navika/state/settings/settings_consumer_wrapper.dart';
 import 'package:navika/utilities/navika_helpers.dart';
-import 'package:navika/widgets/exercises/verbs/past_tense/past_tense.dart';
-import 'package:navika/widgets/exercises/verbs/present_tense/present_tense.dart';
 import 'package:navika/widgets/sbc_labels.dart';
+import 'package:navika/widgets/exercises/verb_drill/verb_drill.dart';
+import 'package:navika/models/verb.dart';
 import 'package:nrs_flutter_lib/widgets/n_menu_button.dart';
 import 'package:nrs_flutter_lib/widgets/n_menu_header.dart';
 
@@ -30,18 +30,12 @@ class VerbMenu extends StatelessWidget {
                   child: Column(
                     children: [
                       NMenuButton(
-                        destination: PresentTense(
-                          isPremium: settings.isPremium,
-                          dialect: settings.dialectType,
-                        ),
+                        destination: const VerbDrill(tense: VerbTenses.Present),
                         label: N.t('presentTense'),
                         transLabel: 'Sadašnje vrijeme',
                       ),
                       NMenuButton(
-                        destination: PastTense(
-                          isPremium: settings.isPremium,
-                          dialect: settings.dialectType,
-                        ),
+                        destination: const VerbDrill(tense: VerbTenses.PastPerfect),
                         label: N.t('pastTense'),
                         transLabel: 'Prošlo vrijeme',
                       ),

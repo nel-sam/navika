@@ -1,0 +1,712 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:navika/widgets/shared/exercise_header_info_button.dart';
+import 'package:navika/widgets/shared/nav_coach_tip_sheet.dart';
+import 'package:navika/lang_data/case_info.dart';
+import 'package:navika/models/enums.dart';
+import 'package:navika/models/models.dart';
+import 'package:navika/models/settings.dart';
+import 'package:navika/nav_themes.dart';
+import 'package:navika/state/cases/case_drill_item.dart';
+import 'package:navika/state/settings/exercise_display_settings.dart';
+import 'package:navika/state/settings/settings_notifier.dart';
+import 'package:navika/state/study/study_store.dart';
+import 'package:navika/utilities/cyrillic_script.dart';
+import 'package:navika/utilities/navika_helpers.dart';
+import 'package:navika/widgets/grammar-guides/declension-guide/declension_guide.dart';
+import 'package:navika/widgets/grammar-guides/number_guide/number_guide.dart';
+import 'package:navika/widgets/shared/exercise_actions.dart';
+import 'package:navika/widgets/shared/exercise_header_toggle.dart';
+import 'package:navika/widgets/shared/nav_universal_text_input_wrapper.dart';
+import 'package:navika/widgets/shared/nav_chart_button.dart';
+import 'package:navika/widgets/shared/nav_exercise_reward_sheet.dart';
+import 'package:navika/widgets/shared/nav_hero_card.dart';
+import 'package:navika/widgets/shared/nav_page_header.dart';
+import 'package:navika/widgets/shared/nav_session_progress.dart';
+import 'package:navika/widgets/shared/stitch_border.dart';
+import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
+import 'package:nrs_flutter_lib/cute/c_mastery_dashes.dart';
+import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
+import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
+
+/// A session of case sentences, one at a time: type the declined form of the
+/// word in each blank.
+class CaseDrill extends StatefulWidget {
+  const CaseDrill({
+    super.key,
+    required this.caseType,
+    required this.exerciseType,
+    required this.title,
+    this.store,
+  }) : isCounting = false;
+
+  /// Counting sentences: a number and the noun it counts, each declined.
+  const CaseDrill.counting({super.key, required this.title, this.store})
+      : caseType = Cases.Unspecified,
+        exerciseType = ExerciseTypes.numbers_counting,
+        isCounting = true;
+
+  final Cases caseType;
+  final ExerciseTypes exerciseType;
+  final String title;
+  final bool isCounting;
+
+  /// The menu's store, so its mastery counts update; loaded when null.
+  final StudyStore? store;
+
+  @override
+  State<CaseDrill> createState() => _CaseDrillState();
+}
+
+typedef _Loaded = ({
+  StudyStore store,
+  Settings settings,
+  ExerciseDisplaySettings display,
+});
+
+class _CaseDrillState extends State<CaseDrill> {
+  late Future<_Loaded> _loading = _load();
+
+  Future<_Loaded> _load() async {
+    final store = widget.store ?? await StudyStore.load();
+    final settings = await SettingsNotifier().getAllSettings();
+    final display = await ExerciseDisplaySettings.load();
+    return (store: store, settings: settings, display: display);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<_Loaded>(
+      future: _loading,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Scaffold(
+            body: SafeArea(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(N.t('progressLoadError'),
+                          textAlign: TextAlign.center),
+                      const SizedBox(height: 12),
+                      FilledButton(
+                        onPressed: () => setState(() => _loading = _load()),
+                        child: Text(N.t('retry')),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+        final loaded = snapshot.data;
+        if (loaded == null) {
+          return const Scaffold(body: Center(child: NSpinner()));
+        }
+        return _CaseDrillSession(
+          isCounting: widget.isCounting,
+          caseType: widget.caseType,
+          exerciseType: widget.exerciseType,
+          title: widget.title,
+          store: loaded.store,
+          settings: loaded.settings,
+          initialDisplay: loaded.display,
+        );
+      },
+    );
+  }
+}
+
+class _CaseDrillSession extends StatefulWidget {
+  const _CaseDrillSession({
+    required this.isCounting,
+    required this.caseType,
+    required this.exerciseType,
+    required this.title,
+    required this.store,
+    required this.settings,
+    required this.initialDisplay,
+  });
+
+  final bool isCounting;
+  final Cases caseType;
+  final ExerciseTypes exerciseType;
+  final String title;
+  final StudyStore store;
+  final Settings settings;
+  final ExerciseDisplaySettings initialDisplay;
+
+  @override
+  State<_CaseDrillSession> createState() => _CaseDrillSessionState();
+}
+
+class _CaseDrillSessionState extends State<_CaseDrillSession> {
+  static const _mastery = StudyStore.masteryThreshold;
+
+  late final List<CaseDrillItem> _items;
+  late ExerciseDisplaySettings _display = widget.initialDisplay;
+  int _index = 0;
+  bool _autofocus = false;
+  bool _completionWritePending = false;
+
+  // One key per blank of each item: sharing one would carry the input's
+  // state over to the next blank instead of replacing it.
+  final Map<String, GlobalKey<CUniversalTextInputState>> _inputKeys = {};
+
+  CaseDrillItem get _item => _items[_index];
+  bool get _isLast => _index == _items.length - 1;
+
+  @override
+  void initState() {
+    super.initState();
+    final dialect = widget.settings.dialectType;
+    final pool = widget.isCounting
+        ? countingDrillPool(dialect: dialect)
+            .map((combo) => CaseDrillItem(combo, keyPrefix: 'count'))
+            .toList()
+        : caseDrillPool(
+            caseType: widget.caseType,
+            exerciseType: widget.exerciseType,
+            dialect: dialect,
+            isPremium: widget.settings.isPremium,
+          ).map(CaseDrillItem.new).toList();
+    _items = widget.store.session(pool, (item) => item.studyKey);
+    if (_items.isNotEmpty) unawaited(_markSeen());
+  }
+
+  GlobalKey<CUniversalTextInputState> _inputKey(int blank) =>
+      _inputKeys.putIfAbsent('$_index:$blank', GlobalKey.new);
+
+  /// The case a blank asks for; mixed sentences name it on the blank.
+  Cases _caseOf(CaseSentencePart part) => part.caseType != Cases.Unspecified
+      ? part.caseType
+      : _item.combo.caseType != Cases.Unspecified
+          ? _item.combo.caseType
+          : widget.caseType;
+
+  Color get _accent => NavikaThemeColors.of(context)
+      .caseColors(_caseOf(_item.activePart))
+      .accent;
+
+  String _script(String text) =>
+      _display.showCyrillic ? toCyrillic(text) : text;
+
+  Future<void> _markSeen() async {
+    try {
+      await widget.store.markSeen(_item.studyKey);
+    } on Exception {
+      if (mounted) _showMessage(N.t('progressSaveError'));
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> _setDisplay(ExerciseDisplaySettings display) async {
+    setState(() => _display = display);
+    try {
+      if (!await display.save() && mounted) {
+        _showMessage(N.t('settingsSaveError'));
+      }
+    } on Exception {
+      if (mounted) _showMessage(N.t('settingsSaveError'));
+    }
+  }
+
+  void _goTo(int index) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _index = index;
+      _autofocus = false;
+      _completionWritePending = false;
+    });
+    unawaited(_markSeen());
+  }
+
+  void _next() {
+    setState(() => _item.attempt.leaveQuestion(_item.answerFields));
+    if (_isLast) {
+      Navigator.of(context).maybePop();
+    } else {
+      _goTo(_index + 1);
+    }
+  }
+
+  void _onChanged(int blank, String value) {
+    if (_item.attempt.completionHandled) return;
+    setState(() {
+      _item.setInput(blank, value);
+      if (_item.isSolved(blank)) {
+        final next = _item.nextUnsolved(blank);
+        if (next != null) {
+          _item.activeBlank = next;
+          // A hint can finish a blank with the keyboard closed; keep it so.
+          _autofocus = _inputKey(blank).currentState?.hasFocus ?? false;
+        } else {
+          _autofocus = false;
+        }
+      }
+    });
+    if (_item.isComplete) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      _tryRecordCompletion();
+    }
+  }
+
+  void _tryRecordCompletion() {
+    if (!_item.isComplete ||
+        _item.attempt.completionHandled ||
+        _completionWritePending) {
+      return;
+    }
+    _completionWritePending = true;
+    unawaited(_recordCompletion(_item));
+  }
+
+  Future<void> _recordCompletion(CaseDrillItem item) async {
+    final attempt = item.attempt;
+    final before = widget.store.completedPracticeCount(item.studyKey);
+    late int count;
+    try {
+      count = attempt.countsTowardMastery && before < _mastery
+          ? await widget.store.recordCompletedPractice(item.studyKey)
+          : before;
+    } on Exception {
+      _completionWritePending = false;
+      if (mounted) _showMessage(N.t('progressSaveError'));
+      return;
+    }
+    if (!mounted || item != _item) return;
+    setState(() {
+      attempt.completionHandled = true;
+      _completionWritePending = false;
+    });
+
+    final masteryLine = switch (attempt.outcome) {
+      CAttemptOutcome.hinted => N.t(
+          'hintUsedMastery',
+          inserts: ['$count', '$_mastery'],
+        ),
+      CAttemptOutcome.corrected => N.t(
+          'correctedMastery',
+          inserts: ['$count', '$_mastery'],
+        ),
+      CAttemptOutcome.perfect => count >= _mastery
+          ? N.t('masteredMessage')
+          : N.t('masteryUp', inserts: ['$count', '$_mastery']),
+    };
+    final extraInfo = item.combo.extraInfo.trim();
+    final blanks = [for (var b = 0; b < item.blankIndexes.length; b++) b];
+    final parts = [for (final blank in blanks) item.part(blank)];
+    final caseNames = {
+      for (final part in parts)
+        if (CaseInfo.all.any((info) => info.caseType == _caseOf(part)))
+          CaseInfo.of(_caseOf(part)).name,
+    };
+    final message = [
+      if (extraInfo.isNotEmpty) extraInfo,
+      if (caseNames.isNotEmpty) caseNames.join(', '),
+      masteryLine,
+    ].join('\n');
+
+    final shouldContinue = await showNavExerciseRewardSheet(
+      context: context,
+      message: message,
+      actionLabel: N.t(_isLast ? 'finishSession' : 'next'),
+      usedHint: attempt.usedHint,
+      answers: [
+        for (final blank in blanks)
+          CRewardAnswer(
+            label: _script(item.dictionary(blank)),
+            answer: _script(item.part(blank).correctValues.first),
+          ),
+      ],
+    );
+    if (shouldContinue == true && mounted) _next();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_items.isEmpty) {
+      return Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 20, 8),
+                child: NavPageHeader(title: widget.title),
+              ),
+              Expanded(child: Center(child: Text(N.t('noExercises')))),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 20, 4),
+              child: NavPageHeader(
+                title: widget.title,
+                trailing: _headerToggles(),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 14),
+              child: NavSessionProgress(
+                currentIndex: _index,
+                total: _items.length,
+                color: _accent,
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+                child: Column(
+                  children: [
+                    _buildHero(),
+                    const SizedBox(height: 14),
+                    _buildTags(),
+                    const SizedBox(height: 14),
+                    _buildQuestion(),
+                  ],
+                ),
+              ),
+            ),
+            if (!keyboardOpen)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: NavChartButton(
+                  text: N.t(widget.isCounting ? 'numberGuide' : 'caseChart'),
+                  chart: (_) {
+                    if (widget.isCounting) {
+                      return NumberGuide(dialect: widget.settings.dialectType);
+                    }
+                    final caseType = _caseOf(_item.activePart);
+                    return DeclensionGuide(
+                      dialect: widget.settings.dialectType,
+                      startingCase:
+                          CaseInfo.all.any((info) => info.caseType == caseType)
+                              ? caseType
+                              : Cases.Nom,
+                    );
+                  },
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+              child: ExerciseActions(
+                // Going back is free; only Next counts as leaving.
+                onPrevious: _index == 0 ? null : () => _goTo(_index - 1),
+                onHint: _item.attempt.completionHandled ||
+                        _item.isSolved(_item.activeBlank)
+                    ? null
+                    : () =>
+                        _inputKey(_item.activeBlank).currentState?.giveHint(),
+                onNext: _next,
+                nextLabel: N.t(_isLast ? 'finishSession' : 'next'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showCoachTip() {
+    final dialect = widget.settings.dialectType;
+    if (widget.isCounting) {
+      showNavCoachTipSheet(
+        context: context,
+        title: widget.title,
+        description: N.t('countingDesc'),
+        examplesTitle: N.t('countingExamples'),
+        examples: const [
+          CCoachTipExample(number: '1', reading: 'grad'),
+          CCoachTipExample(number: '2', reading: 'grada'),
+          CCoachTipExample(number: '5', reading: 'gradova'),
+        ],
+        linkText: N.t('numberGuide'),
+        linkDestination: (_) => NumberGuide(dialect: dialect),
+      );
+      return;
+    }
+    final caseType = widget.caseType;
+    final isOneCase = CaseInfo.all.any((info) => info.caseType == caseType);
+    showNavCoachTipSheet(
+      context: context,
+      title: widget.title,
+      description:
+          isOneCase ? CaseInfo.of(caseType).description : N.t('allCasesDesc'),
+      linkText: N.t('caseChart'),
+      linkDestination: (_) => DeclensionGuide(
+        dialect: dialect,
+        startingCase: isOneCase ? caseType : Cases.Nom,
+      ),
+    );
+  }
+
+  List<Widget> _headerToggles() => [
+        ExerciseHeaderInfoButton(
+          tooltip: N.t('coachTip'),
+          onPressed: _showCoachTip,
+        ),
+        ExerciseHeaderToggle(
+          label: 'EN',
+          tooltip: N.t('translation'),
+          isSelected: _display.showTranslations,
+          onPressed: () => _setDisplay(
+            _display.copyWith(showTranslations: !_display.showTranslations),
+          ),
+        ),
+        ExerciseHeaderToggle(
+          label: 'Ћ',
+          tooltip: N.t('cyrillicScript'),
+          isSelected: _display.showCyrillic,
+          onPressed: () => _setDisplay(
+            _display.copyWith(showCyrillic: !_display.showCyrillic),
+          ),
+        ),
+      ];
+
+  Widget _buildHero() {
+    final colorScheme = Theme.of(context).colorScheme;
+    final blank = _item.activeBlank;
+    final isSolved = _item.isSolved(blank);
+    final textColor = colorScheme.onInverseSurface;
+    final wordStyle = TextStyle(
+      fontSize: 52,
+      height: 1.1,
+      fontWeight: FontWeight.w900,
+      letterSpacing: -1.5,
+      color: textColor,
+    );
+    final dictionary = _script(_item.dictionary(blank));
+    final word = isSolved
+        ? _withEnding(
+            dictionary: dictionary,
+            answer: _script(_item.input(blank)),
+            style: wordStyle,
+            endingColor: _accent,
+          )
+        : TextSpan(text: dictionary, style: wordStyle);
+
+    return NavHeroCard(
+      child: Column(
+        children: [
+          StitchBorder(color: _accent),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Column(
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text.rich(word, maxLines: 1),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      N.t('mastery'),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: textColor.withValues(alpha: 0.85),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    CMasteryDashes(
+                      completedCount: widget.store
+                          .completedPracticeCount(_item.studyKey)
+                          .clamp(0, _mastery),
+                      total: _mastery,
+                      segmentWidth: 18,
+                      segmentHeight: 8,
+                      spacing: 4,
+                      filledColor: _accent,
+                      emptyColor: textColor.withValues(alpha: 0.25),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          StitchBorder(color: _accent, pointsDown: false),
+        ],
+      ),
+    );
+  }
+
+  /// [answer], with the letters after its shared beginning with [dictionary]
+  /// in [endingColor].
+  TextSpan _withEnding({
+    required String dictionary,
+    required String answer,
+    required TextStyle style,
+    required Color endingColor,
+  }) {
+    var shared = 0;
+    final lowerAnswer = answer.toLowerCase();
+    final lowerDictionary = dictionary.toLowerCase();
+    while (shared < lowerAnswer.length &&
+        shared < lowerDictionary.length &&
+        lowerAnswer[shared] == lowerDictionary[shared]) {
+      shared++;
+    }
+    return TextSpan(
+      style: style,
+      children: [
+        TextSpan(text: answer.substring(0, shared)),
+        TextSpan(
+          text: answer.substring(shared),
+          style: TextStyle(color: endingColor),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTags() {
+    final combo = _item.combo;
+    final tags = [
+      N.t(combo.isPlural ? 'plural' : 'singular'),
+      if (combo.gender == Genders.Masculine) N.t('masculine'),
+      if (combo.gender == Genders.Feminine) N.t('feminine'),
+      if (combo.gender == Genders.Neuter) N.t('neuter'),
+      N.t(combo.isAnimate ? 'animate' : 'inanimate'),
+    ];
+    final colorScheme = Theme.of(context).colorScheme;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final tag in tags)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: BoxDecoration(
+              color: colorScheme.surfaceContainerHigh,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              tag,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                color: colorScheme.onPrimaryContainer,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildQuestion() {
+    final colorScheme = Theme.of(context).colorScheme;
+    final navikaColors = NavikaThemeColors.of(context);
+    final item = _item;
+    final blank = item.activeBlank;
+    final fieldKey = item.answerField(blank).key;
+    final sentenceStyle = TextStyle(
+      fontSize: 24,
+      height: 1.4,
+      fontWeight: FontWeight.w800,
+      letterSpacing: -0.4,
+      color: colorScheme.onSurface,
+    );
+
+    final spans = <InlineSpan>[];
+    for (var index = 0; index < item.combo.sentenceParts.length; index++) {
+      final part = item.combo.sentenceParts[index];
+      if (spans.isNotEmpty) spans.add(const TextSpan(text: ' '));
+      final partBlank = item.blankIndexes.indexOf(index);
+      if (partBlank < 0) {
+        spans.add(TextSpan(text: _script(part.displayValue)));
+      } else if (item.isSolved(partBlank)) {
+        spans.add(
+          _withEnding(
+            dictionary: _script(item.dictionary(partBlank)),
+            answer: _script(item.input(partBlank)),
+            style: TextStyle(color: colorScheme.tertiary),
+            endingColor: _accent,
+          ),
+        );
+      } else {
+        final isActive = partBlank == blank;
+        spans.add(
+          WidgetSpan(
+            alignment: PlaceholderAlignment.baseline,
+            baseline: TextBaseline.alphabetic,
+            child: Container(
+              width: 120,
+              height: 4,
+              decoration: BoxDecoration(
+                color: !isActive
+                    ? colorScheme.outline
+                    : item.attempt.isHinted(fieldKey)
+                        ? navikaColors.hintedCorrect
+                        : colorScheme.primary,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+        );
+      }
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(32),
+      ),
+      child: Column(
+        children: [
+          Text.rich(
+            TextSpan(children: spans),
+            textAlign: TextAlign.center,
+            style: sentenceStyle,
+          ),
+          if (_display.showTranslations &&
+              item.combo.translation.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              item.combo.translation,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w500,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          NavUniversalTextInputWrapper(
+            key: ValueKey('${item.studyKey}:$blank'),
+            attempt: item.attempt,
+            inputKey: _inputKey(blank),
+            fieldKey: fieldKey,
+            value: item.input(blank),
+            correctValues: item.correctValues(blank),
+            onChanged: (value) => _onChanged(blank, value),
+            autofocus: _autofocus,
+          ),
+        ],
+      ),
+    );
+  }
+}
