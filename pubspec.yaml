@@ -42,6 +42,7 @@ flutter:
     - assets/case-motifs/
     - assets/genitive/
     - assets/home/
+    - assets/verbs/
     - lib/i18n/
 
 flutter_intl:

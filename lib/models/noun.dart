@@ -18,6 +18,10 @@ class Noun {
 
   String? extraInfo;
 
+  /// Key of the English word, plus `_plural` for its plural; null for nouns
+  /// no screen translates on their own.
+  final String? translationKey;
+
   Noun({
     required this.tags,
     required this.dictionary,
@@ -30,6 +34,7 @@ class Noun {
     required this.genitiv,
     required this.vokativ,
     this.dativ,
+    this.translationKey,
     this.extraInfo = "",
   }) {
     if (this.dativ == null) {

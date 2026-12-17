@@ -1,4 +1,6 @@
+import 'package:navika/models/enums.dart';
 import 'package:navika/models/verb.dart';
+import 'package:navika/state/content_generators/verb_generators.dart';
 import 'package:navika/utilities/cyrillic_script.dart';
 import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
@@ -129,3 +131,13 @@ class VerbDrillItem {
     ];
   }
 }
+
+/// Every verb of [dialect], to drill in [tense].
+List<VerbDrillItem> verbDrillPool({
+  required VerbTenses tense,
+  required DialectType dialect,
+}) =>
+    VerbGenerators(dialect: dialect)
+        .createExercises(ExerciseTypes.unspecified, dialect)
+        .map((state) => VerbDrillItem(verb: state.verb, tense: tense))
+        .toList();

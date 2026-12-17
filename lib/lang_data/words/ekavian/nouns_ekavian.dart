@@ -125,6 +125,7 @@ class NounsEkavian {
   );
 
   static final Noun mesec = Noun(
+    translationKey: 'noun_mjesec',
     dictionary: 'mesec',
     tags: [Tags.Time, Tags.Concept],
     gender: Genders.Masculine,

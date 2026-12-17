@@ -1,0 +1,62 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:navika/nav_themes.dart';
+import 'package:navika/state/study/study_store.dart';
+import 'package:navika/widgets/exercises/case_drill/answer_page.dart';
+import 'package:navika/widgets/exercises/case_drill/case_drill.dart';
+import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Opens a counting sentence in a window wide enough for the test font.
+Future<StudyStore> _openDrill(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(1400, 2400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  SharedPreferences.setMockInitialValues({});
+  final store = await StudyStore.load();
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: navikaLightTheme,
+      home: CaseDrill.counting(title: 'Numbers', store: store),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return store;
+}
+
+CUniversalTextInput _input(WidgetTester tester, int index) =>
+    tester.widget(find.byType(CUniversalTextInput).at(index));
+
+void main() {
+  testWidgets('a finished number moves the keyboard to the noun',
+      (tester) async {
+    await _openDrill(tester);
+    expect(find.byType(CUniversalTextInput), findsNWidgets(2));
+
+    await tester.enterText(
+      find.byType(TextField).first,
+      _input(tester, 0).correctValues.first,
+    );
+    await tester.pump();
+
+    final noun = tester.state<CUniversalTextInputState>(
+      find.byType(CUniversalTextInput).last,
+    );
+    expect(noun.hasFocus, isTrue);
+    expect(_input(tester, 1).usedHint, isFalse);
+  });
+
+  testWidgets('opening the answer counts as a hint', (tester) async {
+    await _openDrill(tester);
+
+    await tester.tap(find.byTooltip('showAnswer').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(AnswerPage), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+    expect(find.byType(AnswerPage), findsNothing);
+    expect(_input(tester, 0).usedHint, isTrue);
+    expect(_input(tester, 1).usedHint, isTrue);
+  });
+}

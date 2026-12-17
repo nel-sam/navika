@@ -23,6 +23,10 @@ class NavUniversalTextInputWrapper extends StatelessWidget {
     this.showProgressDots = true,
     this.autofocus = false,
     this.scrollPadding = const EdgeInsets.all(20),
+    this.placeholder,
+    this.dotsBelow = false,
+    this.trailing,
+    this.borderColor,
   });
 
   /// [scrollPadding] for an input with the exercise's button row right under
@@ -50,6 +54,18 @@ class NavUniversalTextInputWrapper extends StatelessWidget {
   final bool autofocus;
   final EdgeInsets scrollPadding;
 
+  /// Shown while the field is empty.
+  final String? placeholder;
+
+  /// Puts the progress dots under the text, for a narrow field.
+  final bool dotsBelow;
+
+  /// Shown at the end of the field, in place of the completion badge.
+  final Widget? trailing;
+
+  /// Border while the field is empty; the primary color when null.
+  final Color? borderColor;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -76,6 +92,10 @@ class NavUniversalTextInputWrapper extends StatelessWidget {
       readOnly: attempt.completionHandled,
       autofocus: autofocus,
       scrollPadding: scrollPadding,
+      placeholder: placeholder,
+      dotsBelow: dotsBelow,
+      trailing: trailing,
+      borderColor: borderColor,
       correctColor: colorScheme.tertiary,
       hintedCorrectColor: navikaColors?.hintedCorrect ?? colorScheme.secondary,
       onCorrectColor: colorScheme.onTertiary,

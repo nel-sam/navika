@@ -5,61 +5,40 @@ import 'package:navika/lang_data/case_info.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/models/settings.dart';
 import 'package:navika/state/cases/case_drill_item.dart';
-import 'package:navika/state/settings/settings_consumer_wrapper.dart';
 import 'package:navika/state/study/study_store.dart';
-import 'package:navika/utilities/bold_markup.dart';
 import 'package:navika/utilities/navika_helpers.dart';
 import 'package:navika/widgets/exercises/case_drill/case_drill.dart';
 import 'package:navika/widgets/menus/cards/exercise_row_card.dart';
+import 'package:navika/widgets/menus/cards/menu_hero_card.dart';
+import 'package:navika/widgets/menus/study_store_builder.dart';
 import 'package:navika/widgets/sbc_labels.dart';
 import 'package:navika/widgets/settings/account_page.dart';
 import 'package:navika/widgets/shared/nav_page_header.dart';
-import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 
 /// One case: what it is for, and its exercises with how many of each are
 /// mastered.
-class CaseTypeMenu extends StatefulWidget {
+class CaseTypeMenu extends StatelessWidget {
   const CaseTypeMenu({super.key, required this.info});
 
   final CaseInfo info;
-
-  @override
-  State<CaseTypeMenu> createState() => _CaseTypeMenuState();
-}
-
-class _CaseTypeMenuState extends State<CaseTypeMenu> {
-  late Future<StudyStore> _storeFuture = StudyStore.load();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: SafeArea(
-        child: SettingsConsumerWrapper(
-          getChildWidget: (settings) => FutureBuilder<StudyStore>(
-            future: _storeFuture,
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return _LoadError(
-                  onRetry: () =>
-                      setState(() => _storeFuture = StudyStore.load()),
-                );
-              }
-              final store = snapshot.data;
-              if (store == null) return const Center(child: NSpinner());
-              return ListenableBuilder(
-                listenable: store,
-                builder: (context, _) => _buildContent(settings, store),
-              );
-            },
-          ),
+        child: StudyStoreBuilder(
+          builder: (settings, store) => _buildContent(context, settings, store),
         ),
       ),
     );
   }
 
-  Widget _buildContent(Settings settings, StudyStore store) {
-    final info = widget.info;
+  Widget _buildContent(
+    BuildContext context,
+    Settings settings,
+    StudyStore store,
+  ) {
     final rows = <Widget>[];
     for (final exerciseType in info.exerciseTypes) {
       final isPremiumOnly =
@@ -107,6 +86,7 @@ class _CaseTypeMenuState extends State<CaseTypeMenu> {
       rows.add(const SizedBox(height: 14));
     }
 
+    final pattern = info.headerPatternAsset;
     return Column(
       children: [
         Padding(
@@ -117,7 +97,18 @@ class _CaseTypeMenuState extends State<CaseTypeMenu> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
             children: [
-              _CaseHero(info: info, dialect: settings.dialectType),
+              MenuHeroCard(
+                header: pattern != null
+                    ? SvgPicture.asset(
+                        pattern,
+                        fit: BoxFit.cover,
+                        excludeFromSemantics: true,
+                      )
+                    : _RepeatedMotif(asset: info.motifAsset),
+                headerAspectRatio: 342 / 111,
+                title: info.question(settings.dialectType),
+                summary: info.summary,
+              ),
               const SizedBox(height: 18),
               if (rows.isEmpty)
                 Center(child: Text(N.t('noExercises')))
@@ -146,74 +137,6 @@ class _CaseTypeMenuState extends State<CaseTypeMenu> {
           ),
         _ => (N.t('nouns'), SbcLabels.nouns),
       };
-}
-
-/// The dark card at the top: the case's textile, its questions and what it
-/// is for.
-class _CaseHero extends StatelessWidget {
-  const _CaseHero({required this.info, required this.dialect});
-
-  final CaseInfo info;
-  final DialectType dialect;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textColor = colorScheme.onInverseSurface;
-    final pattern = info.headerPatternAsset;
-
-    return Material(
-      color: colorScheme.inverseSurface,
-      borderRadius: BorderRadius.circular(32),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AspectRatio(
-            aspectRatio: 342 / 111,
-            child: pattern != null
-                ? SvgPicture.asset(
-                    pattern,
-                    fit: BoxFit.cover,
-                    excludeFromSemantics: true,
-                  )
-                : _RepeatedMotif(asset: info.motifAsset),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(22, 18, 22, 22),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  info.question(dialect),
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.6,
-                    color: textColor,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text.rich(
-                  TextSpan(
-                    children: boldMarkup(
-                      info.summary,
-                      boldStyle: const TextStyle(fontWeight: FontWeight.w900),
-                    ),
-                  ),
-                  style: TextStyle(
-                    fontSize: 16,
-                    height: 1.35,
-                    color: textColor.withValues(alpha: 0.85),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 /// A case motif repeated across the hero, for cases without their own
@@ -250,29 +173,6 @@ class _RepeatedMotif extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-class _LoadError extends StatelessWidget {
-  const _LoadError({required this.onRetry});
-
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(N.t('progressLoadError'), textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            FilledButton(onPressed: onRetry, child: Text(N.t('retry'))),
-          ],
-        ),
-      ),
     );
   }
 }

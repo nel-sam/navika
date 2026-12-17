@@ -38,6 +38,14 @@ class SbcLabels {
     return 'Vježbaj svaki dan';
   }
 
+  String get presentTense => 'Sadašnje $_tense';
+
+  String get pastTense => 'Prošlo $_tense';
+
+  String get futureTense => 'Buduće $_tense';
+
+  String get _tense => dialect == DialectType.Serbia ? 'vreme' : 'vrijeme';
+
   String get personalPronouns {
     if (dialect == DialectType.Serbia) return 'Lične zamenice';
 

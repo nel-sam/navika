@@ -14,6 +14,8 @@ import 'package:navika/state/cases/case_drill_item.dart';
 import 'package:navika/state/study/study_store.dart';
 import 'package:navika/state/verbs/verb_drill_item.dart';
 import 'package:navika/utilities/cyrillic_script.dart';
+import 'package:navika/utilities/ending_span.dart';
+import 'package:navika/widgets/exercises/case_drill/answer_page.dart';
 import 'package:navika/widgets/exercises/cyrillic/cyrillic_drill.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -170,6 +172,102 @@ void main() {
     });
   });
 
+  group('counting answers', () {
+    for (final dialect in DialectType.values) {
+      test('match the declension tables in $dialect', () {
+        for (final combo in countingDrillPool(dialect: dialect)) {
+          final item = CaseDrillItem(combo);
+          final reason = item.studyKey;
+          expect(item.count, isNotNull, reason: reason);
+          expect(item.noun?.translationKey, isNotNull, reason: reason);
+          expect(
+            item.numberTagKey,
+            switch (item.count!) {
+              1 || 21 => 'singular',
+              < 5 => isNull,
+              _ => 'plural',
+            },
+            reason: reason,
+          );
+          expect(
+            item.countingRuleKey,
+            switch (item.count!) {
+              1 || 21 => contains('single_thing'),
+              < 5 => contains('2_to_4'),
+              _ => contains('5_and_above'),
+            },
+            reason: reason,
+          );
+
+          for (var blank = 0; blank < item.blankIndexes.length; blank++) {
+            final declension = WordDeclension.of(item, blank, dialect);
+            final answer = item.part(blank).correctValues.first;
+            if (declension == null) {
+              // A number that never changes.
+              expect(answer, item.dictionary(blank), reason: reason);
+              continue;
+            }
+            final row = declension.rows.singleWhere(
+              (row) => row.info.caseType == declension.usedCase,
+            );
+            expect(
+              declension.usesPlural ? row.plural : row.singular,
+              contains(answer.split(' ').last),
+              reason: '$reason blank $blank',
+            );
+          }
+        }
+      });
+    }
+
+    test('nouns after 1 to 4 are singular, except after the teens', () {
+      expect(
+        [1, 2, 4, 5, 11, 12, 14, 20, 21, 24, 25]
+            .where(CardinalNumbersBank.takesSingularNoun),
+        [1, 2, 4, 21, 24],
+      );
+    });
+  });
+
+  test('both translations have the guide, noun and ordinal strings', () {
+    final translations = [
+      for (final name in ['en_US', 'es_MX'])
+        jsonDecode(File('lib/i18n/$name.json').readAsStringSync())
+            as Map<String, dynamic>,
+    ];
+    final dart = Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.dart'))
+        .map((file) => file.readAsStringSync())
+        .join('\n');
+    final guideKeys = RegExp(r"translation: '(\w+)'\)")
+        .allMatches(dart)
+        .map((match) => 'guideEx_${match[1]}')
+        .toSet();
+    expect(guideKeys, hasLength(greaterThan(20)));
+    final nounKeys = [
+      for (final dialect in DialectType.values)
+        for (final combo in countingDrillPool(dialect: dialect))
+          CaseDrillItem(combo).noun!.translationKey!,
+    ];
+    for (final strings in translations) {
+      for (final key in [
+        ...guideKeys,
+        for (final key in nounKeys) ...[key, '${key}_plural'],
+        for (var number = 1; number <= 10; number++) 'ordinal_$number',
+      ]) {
+        expect(strings, contains(key));
+      }
+    }
+  });
+
+  test('sharedStem and endings', () {
+    expect(sharedStem(['dam', 'daš', 'da', 'damo']), 'da');
+    expect(sharedStem(['sam', 'je']), '');
+    expect(sharedLength('grad', 'gradovi'), 4);
+  });
+
   group('CyrillicDrillItem', () {
     test('every sentence converts fully in every dialect', () {
       final latinLetter = RegExp(r'[a-zA-ZčćđšžČĆĐŠŽ]');
@@ -215,6 +313,16 @@ void main() {
   });
 
   group('word bank', () {
+    test('iznaći has its own forms, not those of izaći', () {
+      final verb = verbWordBankGeneral
+          .singleWhere((verb) => verb.infinitive == 'iznaći');
+      for (final tense in [VerbTenses.Present, VerbTenses.PastPerfect]) {
+        for (final form in VerbDrillItem(verb: verb, tense: tense).forms) {
+          expect(form.answer, startsWith('izna'));
+        }
+      }
+    });
+
     test('jedan and grad use the right masculine forms', () {
       final jedan = CardinalNumbersBank.jedan;
       expect(jedan.nominativ!.masculine.singular, ['jedan']);

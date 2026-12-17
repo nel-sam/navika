@@ -7,15 +7,16 @@ import 'package:navika/widgets/shared/nav_coach_tip_sheet.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/models/settings.dart';
 import 'package:navika/models/verb.dart';
-import 'package:navika/state/content_generators/verb_generators.dart';
+import 'package:navika/nav_themes.dart';
 import 'package:navika/state/settings/exercise_display_settings.dart';
 import 'package:navika/state/settings/settings_notifier.dart';
 import 'package:navika/state/study/study_store.dart';
 import 'package:navika/state/verbs/verb_drill_item.dart';
 import 'package:navika/utilities/cyrillic_script.dart';
 import 'package:navika/utilities/navika_helpers.dart';
+import 'package:navika/widgets/exercises/verb_drill/aspect_sheet.dart';
 import 'package:navika/widgets/exercises/verb_drill/verb_answer_cell.dart';
-import 'package:navika/widgets/exercises/verbs/shared/verb_help_guide.dart';
+import 'package:navika/widgets/exercises/verb_drill/verb_chart.dart';
 import 'package:navika/widgets/shared/exercise_actions.dart';
 import 'package:navika/widgets/shared/exercise_header_toggle.dart';
 import 'package:navika/widgets/shared/nav_universal_text_input_wrapper.dart';
@@ -32,10 +33,13 @@ import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 
 /// A session of verbs to conjugate in [tense], one verb at a time.
 class VerbDrill extends StatefulWidget {
-  const VerbDrill({super.key, required this.tense});
+  const VerbDrill({super.key, required this.tense, this.store});
 
   /// [VerbTenses.Present] or [VerbTenses.PastPerfect].
   final VerbTenses tense;
+
+  /// The menu's store, so its mastery counts update; loaded when null.
+  final StudyStore? store;
 
   @override
   State<VerbDrill> createState() => _VerbDrillState();
@@ -51,7 +55,7 @@ class _VerbDrillState extends State<VerbDrill> {
   late Future<_Loaded> _loading = _load();
 
   Future<_Loaded> _load() async {
-    final store = await StudyStore.load();
+    final store = widget.store ?? await StudyStore.load();
     final settings = await SettingsNotifier().getAllSettings();
     final display = await ExerciseDisplaySettings.load();
     return (store: store, settings: settings, display: display);
@@ -130,17 +134,19 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
   // over to the next form instead of replacing it.
   final Map<String, GlobalKey<CUniversalTextInputState>> _inputKeys = {};
 
+  String get _tenseKey =>
+      widget.tense == VerbTenses.PastPerfect ? 'pastTense' : 'presentTense';
+
   VerbDrillItem get _item => _items[_index];
   bool get _isLast => _index == _items.length - 1;
 
   @override
   void initState() {
     super.initState();
-    final dialect = widget.settings.dialectType;
-    final pool = VerbGenerators(dialect: dialect)
-        .createExercises(ExerciseTypes.unspecified, dialect)
-        .map((state) => VerbDrillItem(verb: state.verb, tense: widget.tense))
-        .toList();
+    final pool = verbDrillPool(
+      tense: widget.tense,
+      dialect: widget.settings.dialectType,
+    );
     _items = widget.store.session(pool, (item) => item.studyKey, size: 10);
     if (_items.isNotEmpty) unawaited(_markSeen());
   }
@@ -296,7 +302,7 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
 
   @override
   Widget build(BuildContext context) {
-    final title = N.t('verbs');
+    final title = N.t(_tenseKey);
     if (_items.isEmpty) {
       return Scaffold(
         body: SafeArea(
@@ -337,6 +343,11 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
                 ),
               ),
             ),
+            if (!keyboardOpen)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: NavChartButton(text: N.t('verbChart'), chart: _chart),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
               child: ExerciseActions(
@@ -352,35 +363,25 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
                 nextLabel: N.t(_isLast ? 'finishSession' : 'nextVerb'),
               ),
             ),
-            if (!keyboardOpen)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: NavChartButton(
-                  text: N.t('verbChart'),
-                  chart: (_) => VerbHelpGuide(
-                    verb: _item.verb,
-                    perfectiveness: _aspectLabel(_item.verb),
-                  ),
-                ),
-              ),
           ],
         ),
       ),
     );
   }
 
+  Widget _chart(BuildContext context) => VerbChart(
+        verb: _item.verb,
+        dialect: widget.settings.dialectType,
+      );
+
   void _showCoachTip() {
     final isPast = widget.tense == VerbTenses.PastPerfect;
-    final item = _item;
     showNavCoachTipSheet(
       context: context,
-      title: N.t(isPast ? 'past' : 'present'),
+      title: N.t(_tenseKey),
       description: N.t(isPast ? 'pastTenseDesc' : 'presentTenseDesc'),
       linkText: N.t('verbChart'),
-      linkDestination: (_) => VerbHelpGuide(
-        verb: item.verb,
-        perfectiveness: _aspectLabel(item.verb),
-      ),
+      linkDestination: _chart,
     );
   }
 
@@ -416,9 +417,7 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
   Widget _buildHero() {
     final colorScheme = Theme.of(context).colorScheme;
     final textColor = colorScheme.onInverseSurface;
-    final stitchColor = colorScheme.brightness == Brightness.dark
-        ? colorScheme.primary
-        : colorScheme.inversePrimary;
+    final stitchColor = NavikaThemeColors.of(context).verbsStitch;
 
     return NavHeroCard(
       child: Column(
@@ -444,7 +443,7 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
                 ),
                 if (_display.showTranslations)
                   Text(
-                    _item.verb.getTranslation(context).toString(),
+                    _item.verb.getTranslation(context).toString().toLowerCase(),
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
@@ -491,44 +490,53 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
     final item = _item;
     final form = item.activeForm;
     final aspect = _aspectLabel(item.verb);
-    final tenseLabel =
-        N.t(widget.tense == VerbTenses.PastPerfect ? 'past' : 'present');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
-            if (aspect.isNotEmpty) ...[
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  aspect,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    color: colorScheme.onPrimaryContainer,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 14),
-            ],
             Expanded(
               child: Text(
-                '$tenseLabel, ${_script(form.pronoun)}',
+                _script(form.pronoun),
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: 22,
                   fontWeight: FontWeight.w900,
+                  letterSpacing: -0.4,
                   color: colorScheme.onSurface,
                 ),
               ),
             ),
+            if (aspect.isNotEmpty)
+              FilledButton(
+                onPressed: () {
+                  FocusManager.instance.primaryFocus?.unfocus();
+                  showAspectSheet(
+                    context: context,
+                    verb: _script(item.verb.infinitive),
+                    aspect: item.verb.verbPerfectiveType,
+                  );
+                },
+                style: FilledButton.styleFrom(
+                  backgroundColor: colorScheme.primaryContainer,
+                  foregroundColor: colorScheme.onPrimaryContainer,
+                  minimumSize: const Size(0, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  textStyle: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(aspect),
+                    const SizedBox(width: 8),
+                    const Icon(Icons.info_outline, size: 20),
+                  ],
+                ),
+              ),
           ],
         ),
         const SizedBox(height: 10),

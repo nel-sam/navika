@@ -45,6 +45,34 @@ class VerbAnswerCell extends StatelessWidget {
             ? (isHinted ? navikaColors.hintedCorrect : colorScheme.onSurface)
             : colorScheme.onSurfaceVariant;
 
+    final isLongPronoun = pronoun.contains(' ');
+    final pronounText = Text(
+      pronoun,
+      maxLines: 1,
+      style: TextStyle(
+        fontSize: isLongPronoun ? 13 : 16,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0,
+        color: colorScheme.onSurfaceVariant,
+      ),
+    );
+    final answerText = Text(
+      answer.isEmpty ? '?' : answer,
+      maxLines: 1,
+      style: TextStyle(
+        fontSize: isLongPronoun ? 18 : 20,
+        height: 1.2,
+        fontWeight: FontWeight.w800,
+        letterSpacing: 0,
+        color: answerColor,
+      ),
+    );
+    Widget shrinking(Widget text) => FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: text,
+        );
+
     return Semantics(
       button: true,
       selected: isSelected,
@@ -66,34 +94,28 @@ class VerbAnswerCell extends StatelessWidget {
             child: InkWell(
               onTap: onTap,
               child: SizedBox(
+                width: double.infinity,
                 height: 56,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    children: [
-                      Text(
-                        pronoun,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: colorScheme.onSurfaceVariant,
+                  // "ja sam (m)" leaves no room beside it, so the answer goes
+                  // under it; a bare pronoun keeps its answer on the line.
+                  child: isLongPronoun
+                      ? Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Flexible(child: shrinking(pronounText)),
+                            Flexible(flex: 2, child: shrinking(answerText)),
+                          ],
+                        )
+                      : Row(
+                          children: [
+                            pronounText,
+                            const SizedBox(width: 12),
+                            Expanded(child: shrinking(answerText)),
+                          ],
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          answer.isEmpty ? '?' : answer,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                            color: answerColor,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
                 ),
               ),
             ),

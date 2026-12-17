@@ -86,5 +86,39 @@ class CardinalNumbersBank {
   static final Adjective osamnaest = Adjective(dictionary: 'osamnaest');
   static final Adjective devetnaest = Adjective(dictionary: 'devetnaest');
   static final Adjective dvadeset = Adjective(dictionary: 'dvadeset');
-  static final Adjective dvadesetijedan = Adjective(dictionary: 'dvadeset i jedan');
+  static final Adjective dvadesetijedan =
+      Adjective(dictionary: 'dvadeset i jedan');
+
+  /// What each number above counts, by its dictionary form.
+  static const values = {
+    'jedan': 1,
+    'dva': 2,
+    'tri': 3,
+    'četiri': 4,
+    'pet': 5,
+    'šest': 6,
+    'sedam': 7,
+    'osam': 8,
+    'devet': 9,
+    'deset': 10,
+    'jedanaest': 11,
+    'dvanaest': 12,
+    'trinaest': 13,
+    'četrnaest': 14,
+    'petnaest': 15,
+    'šesnaest': 16,
+    'sedamnaest': 17,
+    'osamnaest': 18,
+    'devetnaest': 19,
+    'dvadeset': 20,
+    'dvadeset i jedan': 21,
+  };
+
+  /// Whether the noun after [count] is singular: the same case as the number
+  /// after 1, 21, 31…, and the genitive singular after 2 to 4, 22 to 24…
+  static bool takesSingularNoun(int count) {
+    final lastDigit = count % 10;
+    final isTeen = count % 100 >= 11 && count % 100 <= 14;
+    return !isTeen && lastDigit >= 1 && lastDigit <= 4;
+  }
 }

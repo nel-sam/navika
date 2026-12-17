@@ -196,6 +196,7 @@ class NounBankGeneral {
   );
 
   static final Noun selo = Noun(
+    translationKey: 'noun_selo',
     dictionary: 'selo',
     tags: [Tags.Location, Tags.NaturalFeature],
     gender: Genders.Neuter,
@@ -258,6 +259,7 @@ class NounBankGeneral {
   );
 
   static final Noun jezero = Noun(
+    translationKey: 'noun_jezero',
     dictionary: 'jezero',
     tags: [Tags.Location, Tags.NaturalFeature],
     gender: Genders.Neuter,
@@ -319,6 +321,7 @@ class NounBankGeneral {
   );
 
   static final Noun grad = Noun(
+    translationKey: 'noun_grad',
     dictionary: 'grad',
     tags: [Tags.Location],
     gender: Genders.Masculine,
@@ -394,6 +397,7 @@ class NounBankGeneral {
   );
 
   static final Noun torta = Noun(
+    translationKey: 'noun_torta',
     dictionary: 'torta',
     tags: [Tags.Food, Tags.Portable],
     gender: Genders.Feminine,
@@ -483,6 +487,7 @@ class NounBankGeneral {
   );
 
   static final Noun zena = Noun(
+    translationKey: 'noun_zena',
     dictionary: 'žena',
     tags: [Tags.Human, Tags.Adult],
     gender: Genders.Feminine,
@@ -729,6 +734,7 @@ class NounBankGeneral {
   );
 
   static final Noun pas = Noun(
+    translationKey: 'noun_pas',
     dictionary: 'pas',
     tags: [Tags.Animal, Tags.Pet, Tags.Portable],
     gender: Genders.Masculine,
@@ -805,6 +811,7 @@ class NounBankGeneral {
   );
 
   static final Noun godina = Noun(
+    translationKey: 'noun_godina',
     dictionary: 'godina',
     tags: [Tags.Time],
     gender: Genders.Feminine,
@@ -820,6 +827,7 @@ class NounBankGeneral {
   );
 
   static final Noun kuca = Noun(
+    translationKey: 'noun_kuca',
     dictionary: 'kuća',
     tags: [Tags.Thing, Tags.Location, Tags.Building],
     gender: Genders.Feminine,
@@ -835,6 +843,7 @@ class NounBankGeneral {
   );
 
   static final Noun macka = Noun(
+    translationKey: 'noun_macka',
     dictionary: 'mačka',
     tags: [Tags.Pet, Tags.Animal],
     gender: Genders.Feminine,
@@ -865,6 +874,7 @@ class NounBankGeneral {
   );
 
   static final Noun razlog = Noun(
+    translationKey: 'noun_razlog',
     dictionary: 'razlog',
     tags: [Tags.Concept],
     gender: Genders.Masculine,

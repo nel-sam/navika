@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:navika/widgets/shared/exercise_header_info_button.dart';
@@ -6,6 +7,7 @@ import 'package:navika/widgets/shared/nav_coach_tip_sheet.dart';
 import 'package:navika/lang_data/case_info.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/models/models.dart';
+import 'package:navika/models/noun.dart';
 import 'package:navika/models/settings.dart';
 import 'package:navika/nav_themes.dart';
 import 'package:navika/state/cases/case_drill_item.dart';
@@ -13,7 +15,9 @@ import 'package:navika/state/settings/exercise_display_settings.dart';
 import 'package:navika/state/settings/settings_notifier.dart';
 import 'package:navika/state/study/study_store.dart';
 import 'package:navika/utilities/cyrillic_script.dart';
+import 'package:navika/utilities/ending_span.dart';
 import 'package:navika/utilities/navika_helpers.dart';
+import 'package:navika/widgets/exercises/case_drill/answer_page.dart';
 import 'package:navika/widgets/grammar-guides/declension-guide/declension_guide.dart';
 import 'package:navika/widgets/grammar-guides/number_guide/number_guide.dart';
 import 'package:navika/widgets/shared/exercise_actions.dart';
@@ -190,9 +194,15 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
           ? _item.combo.caseType
           : widget.caseType;
 
-  Color get _accent => NavikaThemeColors.of(context)
-      .caseColors(_caseOf(_item.activePart))
-      .accent;
+  Color get _accent => widget.isCounting
+      ? NavikaThemeColors.of(context).numbersProgress
+      : NavikaThemeColors.of(context)
+          .caseColors(_caseOf(_item.activePart))
+          .accent;
+
+  /// [_accent] for the dark hero card.
+  Color get _heroAccent =>
+      widget.isCounting ? NavikaThemeColors.of(context).numbersAccent : _accent;
 
   String _script(String text) =>
       _display.showCyrillic ? toCyrillic(text) : text;
@@ -250,7 +260,13 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
         if (next != null) {
           _item.activeBlank = next;
           // A hint can finish a blank with the keyboard closed; keep it so.
-          _autofocus = _inputKey(blank).currentState?.hasFocus ?? false;
+          final hasFocus = _inputKey(blank).currentState?.hasFocus ?? false;
+          if (widget.isCounting) {
+            // Every blank has its own field on screen already.
+            if (hasFocus) _inputKey(next).currentState?.requestFocus();
+          } else {
+            _autofocus = hasFocus;
+          }
         } else {
           _autofocus = false;
         }
@@ -382,6 +398,7 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
                     _buildTags(),
                     const SizedBox(height: 14),
                     _buildQuestion(),
+                    if (widget.isCounting) _buildCountingRule(),
                   ],
                 ),
               ),
@@ -393,7 +410,10 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
                   text: N.t(widget.isCounting ? 'numberGuide' : 'caseChart'),
                   chart: (_) {
                     if (widget.isCounting) {
-                      return NumberGuide(dialect: widget.settings.dialectType);
+                      return NumberGuide(
+                        dialect: widget.settings.dialectType,
+                        initialTab: NumberGuideTab.counting,
+                      );
                     }
                     final caseType = _caseOf(_item.activePart);
                     return DeclensionGuide(
@@ -440,7 +460,10 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
           CCoachTipExample(number: '5', reading: 'gradova'),
         ],
         linkText: N.t('numberGuide'),
-        linkDestination: (_) => NumberGuide(dialect: dialect),
+        linkDestination: (_) => NumberGuide(
+          dialect: dialect,
+          initialTab: NumberGuideTab.counting,
+        ),
       );
       return;
     }
@@ -484,37 +507,22 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
 
   Widget _buildHero() {
     final colorScheme = Theme.of(context).colorScheme;
-    final blank = _item.activeBlank;
-    final isSolved = _item.isSolved(blank);
     final textColor = colorScheme.onInverseSurface;
-    final wordStyle = TextStyle(
-      fontSize: 52,
-      height: 1.1,
-      fontWeight: FontWeight.w900,
-      letterSpacing: -1.5,
-      color: textColor,
-    );
-    final dictionary = _script(_item.dictionary(blank));
-    final word = isSolved
-        ? _withEnding(
-            dictionary: dictionary,
-            answer: _script(_item.input(blank)),
-            style: wordStyle,
-            endingColor: _accent,
-          )
-        : TextSpan(text: dictionary, style: wordStyle);
 
     return NavHeroCard(
       child: Column(
         children: [
-          StitchBorder(color: _accent),
+          StitchBorder(color: _heroAccent),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Column(
               children: [
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text.rich(word, maxLines: 1),
+                  child: Text.rich(
+                    widget.isCounting ? _countedThing() : _heroWord(),
+                    maxLines: 1,
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Row(
@@ -537,7 +545,7 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
                       segmentWidth: 18,
                       segmentHeight: 8,
                       spacing: 4,
-                      filledColor: _accent,
+                      filledColor: _heroAccent,
                       emptyColor: textColor.withValues(alpha: 0.25),
                     ),
                   ],
@@ -545,48 +553,73 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
               ],
             ),
           ),
-          StitchBorder(color: _accent, pointsDown: false),
+          StitchBorder(color: _heroAccent, pointsDown: false),
         ],
       ),
     );
   }
 
-  /// [answer], with the letters after its shared beginning with [dictionary]
-  /// in [endingColor].
-  TextSpan _withEnding({
-    required String dictionary,
-    required String answer,
-    required TextStyle style,
-    required Color endingColor,
-  }) {
-    var shared = 0;
-    final lowerAnswer = answer.toLowerCase();
-    final lowerDictionary = dictionary.toLowerCase();
-    while (shared < lowerAnswer.length &&
-        shared < lowerDictionary.length &&
-        lowerAnswer[shared] == lowerDictionary[shared]) {
-      shared++;
-    }
+  /// The word to decline, and its ending once it is solved.
+  TextSpan _heroWord() {
+    final blank = _item.activeBlank;
+    final isSolved = _item.isSolved(blank);
+    final wordStyle = TextStyle(
+      fontSize: 52,
+      height: 1.1,
+      fontWeight: FontWeight.w900,
+      letterSpacing: -1.5,
+      color: Theme.of(context).colorScheme.onInverseSurface,
+    );
+    final dictionary = _script(_item.dictionary(blank));
+    return isSolved
+        ? endingSpan(
+            stem: dictionary,
+            form: _script(_item.input(blank)),
+            style: wordStyle,
+            endingColor: _heroAccent,
+          )
+        : TextSpan(text: dictionary, style: wordStyle);
+  }
+
+  /// What a counting sentence counts, e.g. "1 city", or "1 grad" without
+  /// translations.
+  TextSpan _countedThing() {
+    final count = _item.count;
+    final noun = _item.noun;
+    final key = noun?.translationKey;
+    final word = noun == null
+        ? _script(_item.dictionary(_item.activeBlank))
+        : key != null && _display.showTranslations
+            ? N.t(count == 1 ? key : '${key}_plural')
+            : _script(noun.dictionary);
     return TextSpan(
-      style: style,
+      style: TextStyle(
+        fontSize: 46,
+        height: 1.1,
+        fontWeight: FontWeight.w900,
+        letterSpacing: -1.4,
+        color: Theme.of(context).colorScheme.onInverseSurface,
+      ),
       children: [
-        TextSpan(text: answer.substring(0, shared)),
-        TextSpan(
-          text: answer.substring(shared),
-          style: TextStyle(color: endingColor),
-        ),
+        if (count != null)
+          TextSpan(
+            text: '$count ',
+            style: TextStyle(fontSize: 64, color: _heroAccent),
+          ),
+        TextSpan(text: word),
       ],
     );
   }
 
   Widget _buildTags() {
     final combo = _item.combo;
+    final numberTag = _item.numberTagKey;
     final tags = [
-      N.t(combo.isPlural ? 'plural' : 'singular'),
+      if (numberTag != null) N.t(numberTag),
       if (combo.gender == Genders.Masculine) N.t('masculine'),
       if (combo.gender == Genders.Feminine) N.t('feminine'),
       if (combo.gender == Genders.Neuter) N.t('neuter'),
-      N.t(combo.isAnimate ? 'animate' : 'inanimate'),
+      if (!widget.isCounting) N.t(combo.isAnimate ? 'animate' : 'inanimate'),
     ];
     final colorScheme = Theme.of(context).colorScheme;
     return Wrap(
@@ -638,9 +671,9 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
         spans.add(TextSpan(text: _script(part.displayValue.trim())));
       } else if (item.isSolved(partBlank)) {
         spans.add(
-          _withEnding(
-            dictionary: _script(item.dictionary(partBlank)),
-            answer: _script(item.input(partBlank)),
+          endingSpan(
+            stem: _script(item.dictionary(partBlank)),
+            form: _script(item.input(partBlank)),
             style: TextStyle(color: colorScheme.tertiary),
             endingColor: _accent,
           ),
@@ -652,7 +685,7 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
             alignment: PlaceholderAlignment.baseline,
             baseline: TextBaseline.alphabetic,
             child: Container(
-              width: 120,
+              width: widget.isCounting ? 64 : 120,
               height: 4,
               decoration: BoxDecoration(
                 color: !isActive
@@ -696,15 +729,117 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
             ),
           ],
           const SizedBox(height: 16),
-          NavUniversalTextInputWrapper(
-            key: ValueKey('${item.studyKey}:$blank'),
-            attempt: item.attempt,
-            inputKey: _inputKey(blank),
-            fieldKey: fieldKey,
-            value: item.input(blank),
-            correctValues: item.correctValues(blank),
-            onChanged: (value) => _onChanged(blank, value),
-            autofocus: _autofocus,
+          if (widget.isCounting)
+            _buildCountingInputs()
+          else
+            NavUniversalTextInputWrapper(
+              key: ValueKey('${item.studyKey}:$blank'),
+              attempt: item.attempt,
+              inputKey: _inputKey(blank),
+              fieldKey: fieldKey,
+              value: item.input(blank),
+              correctValues: item.correctValues(blank),
+              onChanged: (value) => _onChanged(blank, value),
+              autofocus: _autofocus,
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// A field for the number and one for the noun, side by side when both
+  /// answers are short enough.
+  Widget _buildCountingInputs() {
+    final item = _item;
+    final colorScheme = Theme.of(context).colorScheme;
+    final blanks = [for (var b = 0; b < item.blankIndexes.length; b++) b];
+    final longest = blanks
+        .expand(item.correctValues)
+        .fold<int>(0, (length, answer) => max(length, answer.length));
+    final fields = [
+      for (final blank in blanks)
+        NavUniversalTextInputWrapper(
+          key: ValueKey('${item.studyKey}:$blank'),
+          attempt: item.attempt,
+          inputKey: _inputKey(blank),
+          fieldKey: item.answerField(blank).key,
+          value: item.input(blank),
+          correctValues: item.correctValues(blank),
+          onChanged: (value) => _onChanged(blank, value),
+          onFocused: () {
+            if (!item.isSolved(blank)) {
+              setState(() => item.activeBlank = blank);
+            }
+          },
+          placeholder: N.t(
+            item.part(blank).actualObject is Noun ? 'noun' : 'number',
+          ),
+          dotsBelow: true,
+          borderColor: blank == item.activeBlank ? null : colorScheme.outline,
+          trailing: IconButton(
+            onPressed: () => _openAnswer(blank),
+            tooltip: N.t('showAnswer'),
+            icon: const Icon(Icons.info_outline, size: 22),
+            color: colorScheme.primary,
+          ),
+        ),
+    ];
+
+    if (longest > 10 || MediaQuery.textScalerOf(context).scale(10) > 13) {
+      return Column(spacing: 10, children: fields);
+    }
+    return Row(
+      spacing: 10,
+      children: [for (final field in fields) Expanded(child: field)],
+    );
+  }
+
+  /// Shows the answer with the declension of the word in [blank]. It gives
+  /// the whole sentence away, so every open blank counts as hinted.
+  void _openAnswer(int blank) {
+    final item = _item;
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (!item.attempt.completionHandled) {
+      setState(() {
+        for (var b = 0; b < item.blankIndexes.length; b++) {
+          if (!item.isSolved(b)) item.attempt.useHint(item.answerField(b).key);
+        }
+      });
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AnswerPage(
+          item: item,
+          blank: blank,
+          dialect: widget.settings.dialectType,
+          display: _display,
+        ),
+      ),
+    );
+  }
+
+  /// The rule behind a counting sentence, under its card.
+  Widget _buildCountingRule() {
+    final extraInfo = _item.combo.extraInfo.trim();
+    final rule = extraInfo.isNotEmpty ? extraInfo : N.t(_item.countingRuleKey);
+    final colorScheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(6, 14, 6, 0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.lightbulb_outline, size: 22, color: _accent),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              rule,
+              style: TextStyle(
+                fontSize: 16,
+                height: 1.35,
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onPrimaryContainer,
+              ),
+            ),
           ),
         ],
       ),

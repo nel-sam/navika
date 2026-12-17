@@ -31,6 +31,11 @@ class NavikaThemeColors extends ThemeExtension<NavikaThemeColors> {
     required this.heroLedge,
     required this.numbersContainer,
     required this.onNumbersContainer,
+    required this.numbersLedge,
+    required this.numbersAccent,
+    required this.numbersProgress,
+    required this.tensTile,
+    required this.verbsStitch,
     required this.cases,
   });
 
@@ -52,15 +57,32 @@ class NavikaThemeColors extends ThemeExtension<NavikaThemeColors> {
   /// The slab under the dark hero cards.
   final Color heroLedge;
 
-  /// The Numbers tile on the main menu.
+  /// The Numbers tile on the main menu and the number tiles in the guide,
+  /// with the slab under them.
   final Color numbersContainer;
   final Color onNumbersContainer;
+  final Color numbersLedge;
+
+  /// Numbers on the dark hero cards and tiles.
+  final Color numbersAccent;
+
+  /// Number accents on the page itself, like the session progress.
+  final Color numbersProgress;
+
+  /// The tiles of 20, 30, 40… in the number guide; holds white text.
+  final Color tensTile;
+
+  /// The stitching on the verb hero cards.
+  final Color verbsStitch;
 
   /// One entry per case, [Cases.All] included.
   final Map<Cases, CaseColors> cases;
 
   static NavikaThemeColors of(BuildContext context) =>
       Theme.of(context).extension<NavikaThemeColors>()!;
+
+  /// The ending that a form adds to its stem, in charts and examples.
+  Color get ending => caseColors(Cases.Gen).accent;
 
   /// The colors of [caseType]; the all-cases colors for anything unknown.
   CaseColors caseColors(Cases caseType) => cases[caseType] ?? cases[Cases.All]!;
@@ -77,6 +99,11 @@ class NavikaThemeColors extends ThemeExtension<NavikaThemeColors> {
     Color? heroLedge,
     Color? numbersContainer,
     Color? onNumbersContainer,
+    Color? numbersLedge,
+    Color? numbersAccent,
+    Color? numbersProgress,
+    Color? tensTile,
+    Color? verbsStitch,
     Map<Cases, CaseColors>? cases,
   }) =>
       NavikaThemeColors(
@@ -90,6 +117,11 @@ class NavikaThemeColors extends ThemeExtension<NavikaThemeColors> {
         heroLedge: heroLedge ?? this.heroLedge,
         numbersContainer: numbersContainer ?? this.numbersContainer,
         onNumbersContainer: onNumbersContainer ?? this.onNumbersContainer,
+        numbersLedge: numbersLedge ?? this.numbersLedge,
+        numbersAccent: numbersAccent ?? this.numbersAccent,
+        numbersProgress: numbersProgress ?? this.numbersProgress,
+        tensTile: tensTile ?? this.tensTile,
+        verbsStitch: verbsStitch ?? this.verbsStitch,
         cases: cases ?? this.cases,
       );
 
@@ -108,6 +140,11 @@ class NavikaThemeColors extends ThemeExtension<NavikaThemeColors> {
       heroLedge: mix(heroLedge, other.heroLedge),
       numbersContainer: mix(numbersContainer, other.numbersContainer),
       onNumbersContainer: mix(onNumbersContainer, other.onNumbersContainer),
+      numbersLedge: mix(numbersLedge, other.numbersLedge),
+      numbersAccent: mix(numbersAccent, other.numbersAccent),
+      numbersProgress: mix(numbersProgress, other.numbersProgress),
+      tensTile: mix(tensTile, other.tensTile),
+      verbsStitch: mix(verbsStitch, other.verbsStitch),
       cases: {
         for (final entry in cases.entries)
           entry.key: CaseColors.lerp(
@@ -149,6 +186,10 @@ const _equalItem = Color(0xFFFFC107);
 const _secondEqualItem = Color(0xFFF44336);
 const _numbers = Color(0xFFFFE3A6);
 const _onNumbers = Color(0xFF6B4400);
+const _numbersLedge = Color(0xFFE3B04B);
+const _marigold = Color(0xFFF5B83D);
+const _darkMarigold = Color(0xFFB87300);
+const _verbsStitch = Color(0xFF2F8FAE);
 
 // Dark theme: near-black neutral surfaces, a sky blue primary with dark text
 // and a deep teal hero card.
@@ -181,6 +222,7 @@ const _darkEqualItem = Color(0xFFFFD54F);
 const _darkSecondEqualItem = Color(0xFFFF8A80);
 const _darkNumbers = Color(0xFF3A2E12);
 const _darkOnNumbers = Color(0xFFFFD98A);
+const _darkNumbersLedge = Color(0xFF1E1707);
 
 // Case colors, from the case motif art.
 const _lightCases = {
@@ -263,6 +305,11 @@ final navikaLightTheme = ThemeData(
       heroLedge: _heroLedge,
       numbersContainer: _numbers,
       onNumbersContainer: _onNumbers,
+      numbersLedge: _numbersLedge,
+      numbersAccent: _marigold,
+      numbersProgress: _darkMarigold,
+      tensTile: _teal,
+      verbsStitch: _verbsStitch,
       cases: _lightCases,
     ),
   ],
@@ -323,6 +370,11 @@ final navikaDarkTheme = ThemeData(
       heroLedge: _darkHeroLedge,
       numbersContainer: _darkNumbers,
       onNumbersContainer: _darkOnNumbers,
+      numbersLedge: _darkNumbersLedge,
+      numbersAccent: _marigold,
+      numbersProgress: _marigold,
+      tensTile: _teal,
+      verbsStitch: _verbsStitch,
       cases: _darkCases,
     ),
   ],

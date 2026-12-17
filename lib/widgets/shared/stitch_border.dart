@@ -55,7 +55,10 @@ class _StitchBorderPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..color = color;
-    final columns = (size.width / stitch).floor();
+    // An odd number, with a triangle in the middle one, mirrors both halves.
+    final fitting = (size.width / stitch).floor();
+    final columns = fitting.isOdd ? fitting : fitting - 1;
+    final center = columns ~/ 2;
     // Center the pattern, so both ends of the band match.
     final offsetX = (size.width - columns * stitch) / 2;
     final gap = stitch * 0.18;
@@ -64,7 +67,8 @@ class _StitchBorderPainter extends CustomPainter {
       final y = pointsDown ? row * stitch : (rows - 1 - row) * stitch;
       for (var column = 0; column < columns; column++) {
         final filled = row == 0 ||
-            (column % _period - _period ~/ 2).abs() <= _rowWidths[row] ~/ 2;
+            ((column - center + _period ~/ 2) % _period - _period ~/ 2).abs() <=
+                _rowWidths[row] ~/ 2;
         if (!filled) continue;
         canvas.drawRRect(
           RRect.fromRectAndRadius(

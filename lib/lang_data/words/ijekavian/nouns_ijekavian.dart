@@ -154,6 +154,7 @@ class NounsIjekavian {
   );
 
   static final Noun mjesec = Noun(
+    translationKey: 'noun_mjesec',
     dictionary: 'mjesec',
     tags: [Tags.Time, Tags.Concept],
     gender: Genders.Masculine,
@@ -162,7 +163,8 @@ class NounsIjekavian {
     genitiv: new DeclensionByCount(singular: ['mjeseca'], plural: ['mjeseci']),
     dativ: new DeclensionByCount(singular: ['mjesecu'], plural: ['mjesecima']),
     akuzativ: new DeclensionByCount(singular: ['mjesec'], plural: ['mjeseci']),
-    lokativ: new DeclensionByCount(singular: ['mjesecu'], plural: ['mjesecima']),
+    lokativ:
+        new DeclensionByCount(singular: ['mjesecu'], plural: ['mjesecima']),
     vokativ: new DeclensionByCount(singular: ['mjesecu'], plural: ['mjeseci']),
     instrumental:
         new DeclensionByCount(singular: ['mjesecom'], plural: ['mjesecima']),

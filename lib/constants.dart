@@ -33,12 +33,3 @@ const RECOMMENDED_VIDEO_PRESENT_SIMPLE =
 const RECOMMENDED_VIDEO_VOK = '';
 const SINGULAR_ICON = Icons.looks_one_outlined;
 const TABLE_CELL_WIDTH = 87.0;
-
-class NavIcons {
-  static IconData grammarGuides = Icons.menu_book;
-  static IconData verbs = Icons.nordic_walking;
-  static IconData cases = Icons.change_circle;
-  static IconData numbers = Icons.widgets_outlined;
-  static IconData premium = Icons.workspace_premium_outlined;
-  static String cyrillic = 'аБ';
-}

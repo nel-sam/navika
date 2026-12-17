@@ -18,6 +18,10 @@ class CaseInfo {
   final String name;
   final String motifAsset;
 
+  /// The motif drawn with fewer stitches, for 32 px and below.
+  String get smallMotifAsset =>
+      motifAsset.replaceFirst('-motif.svg', '-motif-small.svg');
+
   /// The case questions, e.g. "koga? čega?". Croatian and Serbian/Bosnian
   /// spell some of them differently.
   final String croatianQuestion;

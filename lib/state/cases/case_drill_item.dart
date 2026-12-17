@@ -1,5 +1,6 @@
 import 'package:navika/lang_data/cases_exercises/mixed_exercises.dart';
 import 'package:navika/lang_data/cases_exercises/number_counting_exercises.dart';
+import 'package:navika/lang_data/words/numbers.dart';
 import 'package:navika/models/adjective.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/models/models.dart';
@@ -48,8 +49,7 @@ class CaseDrillItem {
                 : part.displayValue,
           ).join(' ')}';
 
-  CaseSentencePart part(int blank) =>
-      combo.sentenceParts[blankIndexes[blank]];
+  CaseSentencePart part(int blank) => combo.sentenceParts[blankIndexes[blank]];
 
   CaseSentencePart get activePart => part(activeBlank);
 
@@ -64,6 +64,48 @@ class CaseDrillItem {
       PersonalPronoun pronoun => pronoun.dictionary,
       _ => '',
     };
+  }
+
+  /// How many things a counting sentence counts; null in other sentences.
+  int? get count {
+    for (var blank = 0; blank < blankIndexes.length; blank++) {
+      final object = part(blank).actualObject;
+      if (object is Adjective) {
+        final value = CardinalNumbersBank.values[object.dictionary];
+        if (value != null) return value;
+      }
+    }
+    return null;
+  }
+
+  /// The key of the singular or plural tag. Null after 2, 3 and 4: several
+  /// things, but their noun is in the genitive singular, so neither fits.
+  String? get numberTagKey {
+    if (!combo.isPlural) return 'singular';
+    final count = this.count;
+    return count != null && CardinalNumbersBank.takesSingularNoun(count)
+        ? null
+        : 'plural';
+  }
+
+  /// The key of the rule behind a counting sentence without its own note.
+  String get countingRuleKey {
+    final count = this.count ?? 1;
+    if (!CardinalNumbersBank.takesSingularNoun(count)) {
+      return 'extrainfo_nouns_for_numbers_5_and_above_decline_in_genitive_plural';
+    }
+    return count % 10 == 1
+        ? 'extrainfo_both_number_and_noun_decline_when_counting_a_single_thing'
+        : 'extrainfo_nouns_for_numbers_2_to_4';
+  }
+
+  /// The first noun to decline, e.g. the one a counting sentence counts.
+  Noun? get noun {
+    for (var blank = 0; blank < blankIndexes.length; blank++) {
+      final object = part(blank).actualObject;
+      if (object is Noun) return object;
+    }
+    return null;
   }
 
   String input(int blank) => _userInput[blank] ?? '';
@@ -120,20 +162,34 @@ List<PANCombo> caseDrillPool({
 }) {
   final List<PANCombo> combos = switch (caseType) {
     Cases.All => MixedExercises(dialect).all,
-    Cases.Nom => NominativGenerators.createExercise(
-        exerciseType, dialect, isPremium).map((state) => state.combos).toList(),
-    Cases.Gen => GenitivGenerators.createExercise(
-        exerciseType, dialect, isPremium).map((state) => state.combos).toList(),
-    Cases.Dat => DativGenerators.createExercise(
-        exerciseType, dialect, isPremium).map((state) => state.combos).toList(),
-    Cases.Aku => AkuzativGenerators.createExercise(
-        exerciseType, dialect, isPremium).map((state) => state.combos).toList(),
-    Cases.Vok => VokativGenerators.createExercise(
-        exerciseType, dialect, isPremium).map((state) => state.combos).toList(),
-    Cases.Lok => LokativGenerators.createExercise(
-        exerciseType, dialect, isPremium).map((state) => state.combos).toList(),
-    Cases.Ins => InstrumentalGenerators.createExercise(
-        exerciseType, dialect, isPremium).map((state) => state.combos).toList(),
+    Cases.Nom =>
+      NominativGenerators.createExercise(exerciseType, dialect, isPremium)
+          .map((state) => state.combos)
+          .toList(),
+    Cases.Gen =>
+      GenitivGenerators.createExercise(exerciseType, dialect, isPremium)
+          .map((state) => state.combos)
+          .toList(),
+    Cases.Dat =>
+      DativGenerators.createExercise(exerciseType, dialect, isPremium)
+          .map((state) => state.combos)
+          .toList(),
+    Cases.Aku =>
+      AkuzativGenerators.createExercise(exerciseType, dialect, isPremium)
+          .map((state) => state.combos)
+          .toList(),
+    Cases.Vok =>
+      VokativGenerators.createExercise(exerciseType, dialect, isPremium)
+          .map((state) => state.combos)
+          .toList(),
+    Cases.Lok =>
+      LokativGenerators.createExercise(exerciseType, dialect, isPremium)
+          .map((state) => state.combos)
+          .toList(),
+    Cases.Ins =>
+      InstrumentalGenerators.createExercise(exerciseType, dialect, isPremium)
+          .map((state) => state.combos)
+          .toList(),
     Cases.Unspecified => const <PANCombo>[],
   };
   return combos

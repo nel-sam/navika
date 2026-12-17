@@ -1,138 +1,115 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/utilities/navika_helpers.dart';
-import 'package:navika/widgets/grammar-guides/shared/content_section.dart';
-import 'package:navika/widgets/sbc_labels.dart';
-import 'package:nrs_flutter_lib/constants.dart';
-import 'package:nrs_flutter_lib/widgets/n_progress_bar.dart';
-import 'package:nrs_flutter_lib/widgets/n_text_span.dart';
+import 'package:navika/widgets/grammar-guides/number_guide/counting_tab.dart';
+import 'package:navika/widgets/grammar-guides/number_guide/numbers_tab.dart';
+import 'package:navika/widgets/shared/nav_page_header.dart';
 
-class CountingContent extends StatelessWidget {
-  const CountingContent({
-    Key? key,
-  }) : super(key: key);
+enum NumberGuideTab { numbers, counting }
 
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        NTextSpan(N.t('countingDescription')),
-      ],
-    );
-  }
-}
-
+/// How the numbers are built, and what they do to the noun they count.
 class NumberGuide extends StatefulWidget {
-  final DialectType dialect;
-
   const NumberGuide({
-    Key? key,
+    super.key,
     required this.dialect,
-  }) : super(key: key);
+    this.initialTab = NumberGuideTab.numbers,
+  });
+
+  final DialectType dialect;
+  final NumberGuideTab initialTab;
 
   @override
   State<NumberGuide> createState() => _NumberGuideState();
 }
 
-class NumbersContent extends StatelessWidget {
-  const NumbersContent({
-    Key? key,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        NTextSpan(N.t('numbersDescription')),
-      ],
-    );
-  }
-}
-
-class OrdinalContent extends StatelessWidget {
-  const OrdinalContent({
-    Key? key,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        NTextSpan(N.t('ordinalDescription')),
-      ],
-    );
-  }
-}
-
 class _NumberGuideState extends State<NumberGuide> {
-  final numbersGlobalKey = GlobalKey();
-  final countingGlobalKey = GlobalKey();
-  final ordinalGlobalKey = GlobalKey();
-  late ScrollController controller = ScrollController();
-  late int startingIndex = 0;
-  // TODO: Show progress in UI
-  late double progressPercentage = (startingIndex / 2) * 100;
+  late NumberGuideTab _tab = widget.initialTab;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: N.navAppBar(
-        title: SbcLabels.numbers,
-        transTitle: N.t('numbers'),
-        context: context,
-      ),
-      body: Center(
+      body: SafeArea(
         child: Column(
           children: [
-            NProgressBar(progressPercentage: this.progressPercentage),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 20, 8),
+              child: NavPageHeader(title: N.t('numberGuide')),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: _Tabs(
+                selected: _tab,
+                onSelected: (tab) => setState(() => _tab = tab),
+              ),
+            ),
             Expanded(
-              child: SingleChildScrollView(
-                  controller: controller,
-                  padding: EdgeInsets.fromLTRB(FONT_SIZE, 0, FONT_SIZE, 0),
-                  child: Column(
-                    children: [
-                      ContentSection(
-                          text: N.t('numbers'),
-                          key: numbersGlobalKey,
-                          content: NumbersContent()),
-                      ContentSection(
-                        text: N.t('counting'),
-                        key: countingGlobalKey,
-                        content: CountingContent(),
-                      ),
-                      ContentSection(
-                        text: N.t('ordinals'),
-                        key: ordinalGlobalKey,
-                        content: OrdinalContent(),
-                      ),
-                    ],
-                  )),
+              // Keeps each tab's scroll position and open sections.
+              child: IndexedStack(
+                index: _tab.index,
+                children: [
+                  NumbersTab(dialect: widget.dialect),
+                  CountingTab(dialect: widget.dialect),
+                ],
+              ),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+class _Tabs extends StatelessWidget {
+  const _Tabs({required this.selected, required this.onSelected});
+
+  final NumberGuideTab selected;
+  final ValueChanged<NumberGuideTab> onSelected;
 
   @override
-  void initState() {
-    // addPostFrameCallback gets called after the build method is finished
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      // final startingPoint = widget.startingCase == Cases.All
-      //     ? _getScrollPoint(Cases.Nom)
-      //     : _getScrollPoint(widget.startingCase);
-
-      controller.addListener(scrollListener);
-      //_scrollTo(startingPoint, controller);
-    });
-
-    super.initState();
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Row(
+        children: [
+          for (final tab in NumberGuideTab.values)
+            Expanded(
+              child: Semantics(
+                selected: tab == selected,
+                button: true,
+                child: Material(
+                  color: tab == selected
+                      ? colorScheme.primary
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(24),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => onSelected(tab),
+                    child: SizedBox(
+                      height: 44,
+                      child: Center(
+                        child: Text(
+                          N.t(tab.name),
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: tab == selected
+                                ? colorScheme.onPrimary
+                                : colorScheme.onPrimaryContainer,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
   }
-
-  scrollListener() => setState(() {
-        double percentage =
-            controller.position.pixels / controller.position.maxScrollExtent;
-        percentage = percentage < 0 ? 0 : percentage;
-        this.progressPercentage = percentage * 100;
-      });
 }
