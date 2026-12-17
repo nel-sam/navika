@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:navika/main.dart';
 import 'package:navika/models/enums.dart';
+import 'package:navika/widgets/keyboard_message/keyboard_message_page.dart';
 import 'package:navika/widgets/menus/main_menu.dart';
-import 'package:navika/widgets/settings/dialect_setting_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -41,7 +41,7 @@ void main() {
             ConnectionState.done,
             true,
           )),
-      isA<DialectSettingPage>(),
+      isA<KeyboardMessagePage>(),
     );
     expect(
       builder.builder(
@@ -84,13 +84,13 @@ void main() {
       find.text('Unable to load your settings. Please try again.'),
       findsOneWidget,
     );
-    expect(find.byType(DialectSettingPage), findsNothing);
+    expect(find.byType(KeyboardMessagePage), findsNothing);
     expect(find.byType(MainMenu), findsNothing);
 
     SharedPreferences.setMockInitialValues({});
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
-    expect(find.byType(DialectSettingPage), findsOneWidget);
+    expect(find.byType(KeyboardMessagePage), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

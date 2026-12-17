@@ -8,7 +8,15 @@ class StitchBorder extends StatelessWidget {
     required this.color,
     this.pointsDown = true,
     this.stitch = 7,
-  });
+  }) : _rowWidths = const [11, 9, 5, 3, 1];
+
+  /// Smaller triangles, closer together, as on the first-run pages.
+  const StitchBorder.small({
+    super.key,
+    required this.color,
+    this.pointsDown = true,
+    this.stitch = 6,
+  }) : _rowWidths = const [7, 7, 5, 3, 1];
 
   final Color color;
 
@@ -18,17 +26,21 @@ class StitchBorder extends StatelessWidget {
   /// The size of one stitch, gap included.
   final double stitch;
 
+  /// Stitches per triangle row, from the edge inward.
+  final List<int> _rowWidths;
+
   @override
   Widget build(BuildContext context) {
     return ExcludeSemantics(
       child: SizedBox(
-        height: stitch * _StitchBorderPainter.rows,
+        height: stitch * _rowWidths.length,
         width: double.infinity,
         child: CustomPaint(
           painter: _StitchBorderPainter(
             color: color,
             pointsDown: pointsDown,
             stitch: stitch,
+            rowWidths: _rowWidths,
           ),
         ),
       ),
@@ -41,19 +53,19 @@ class _StitchBorderPainter extends CustomPainter {
     required this.color,
     required this.pointsDown,
     required this.stitch,
+    required this.rowWidths,
   });
-
-  /// Stitches per triangle row, from the edge inward.
-  static const _rowWidths = [11, 9, 5, 3, 1];
-  static const rows = 5;
-  static const _period = 12;
 
   final Color color;
   final bool pointsDown;
   final double stitch;
+  final List<int> rowWidths;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final rows = rowWidths.length;
+    // One stitch between the widest rows of two triangles.
+    final period = rowWidths.first + 1;
     final paint = Paint()..color = color;
     // An odd number, with a triangle in the middle one, mirrors both halves.
     final fitting = (size.width / stitch).floor();
@@ -67,8 +79,8 @@ class _StitchBorderPainter extends CustomPainter {
       final y = pointsDown ? row * stitch : (rows - 1 - row) * stitch;
       for (var column = 0; column < columns; column++) {
         final filled = row == 0 ||
-            ((column - center + _period ~/ 2) % _period - _period ~/ 2).abs() <=
-                _rowWidths[row] ~/ 2;
+            ((column - center + period ~/ 2) % period - period ~/ 2).abs() <=
+                rowWidths[row] ~/ 2;
         if (!filled) continue;
         canvas.drawRRect(
           RRect.fromRectAndRadius(
@@ -90,5 +102,6 @@ class _StitchBorderPainter extends CustomPainter {
   bool shouldRepaint(_StitchBorderPainter oldDelegate) =>
       oldDelegate.color != color ||
       oldDelegate.pointsDown != pointsDown ||
-      oldDelegate.stitch != stitch;
+      oldDelegate.stitch != stitch ||
+      oldDelegate.rowWidths != rowWidths;
 }

@@ -1,7 +1,4 @@
-import 'dart:io';
-
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
@@ -22,18 +19,7 @@ import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
 import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The default test font is much wider than a real one, so it reports
-/// overflows no phone has.
-Future<void> _loadRoboto() async {
-  final fonts = '${Platform.environment['FLUTTER_ROOT']}'
-      '/bin/cache/artifacts/material_fonts';
-  final loader = FontLoader('Roboto');
-  for (final weight in ['Regular', 'Medium', 'Bold', 'Black']) {
-    final bytes = File('$fonts/Roboto-$weight.ttf').readAsBytesSync();
-    loader.addFont(Future.value(ByteData.sublistView(bytes)));
-  }
-  await loader.load();
-}
+import 'utilities/load_roboto.dart';
 
 final _drills = <String, Widget Function()>{
   'case drill': () => const CaseDrill(
@@ -151,7 +137,7 @@ Future<void> _closeKeyboard(WidgetTester tester, _Phone phone) async {
 void main() {
   // A tap that misses its button would make a test pass without testing it.
   WidgetController.hitTestWarningShouldBeFatal = true;
-  setUpAll(_loadRoboto);
+  setUpAll(loadRoboto);
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   for (final MapEntry(key: phoneName, value: phone) in _phones.entries) {

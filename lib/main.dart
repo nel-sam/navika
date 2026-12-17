@@ -7,6 +7,7 @@ import 'package:localization/localization.dart';
 import 'package:navika/constants.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/nav_themes.dart';
+import 'package:navika/widgets/keyboard_message/keyboard_message_page.dart';
 import 'package:navika/widgets/menus/main_menu.dart';
 import 'package:navika/widgets/settings/dialect_setting_page.dart';
 import 'package:navika/widgets/shared/ad_card.dart';
@@ -135,7 +136,14 @@ class _NHomePageState extends State<NHomePage> {
               ),
             );
           }
-          return snapshot.requireData ? DialectSettingPage() : MainMenu();
+          if (!snapshot.requireData) return MainMenu();
+          return KeyboardMessagePage(
+            onContinue: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const DialectSettingPage(),
+              ),
+            ),
+          );
         });
   }
 }
