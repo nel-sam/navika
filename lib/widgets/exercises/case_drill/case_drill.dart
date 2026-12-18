@@ -738,7 +738,8 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
               inputKey: _inputKey(blank),
               fieldKey: fieldKey,
               value: item.input(blank),
-              correctValues: item.correctValues(blank),
+              correctValues: item.correctValues(blank,
+                  cyrillicFirst: _display.showCyrillic),
               onChanged: (value) => _onChanged(blank, value),
               autofocus: _autofocus,
             ),
@@ -764,7 +765,8 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
           inputKey: _inputKey(blank),
           fieldKey: item.answerField(blank).key,
           value: item.input(blank),
-          correctValues: item.correctValues(blank),
+          correctValues: item.correctValues(blank,
+              cyrillicFirst: _display.showCyrillic),
           onChanged: (value) => _onChanged(blank, value),
           onFocused: () {
             if (!item.isSolved(blank)) {

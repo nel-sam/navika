@@ -114,9 +114,10 @@ class CaseDrillItem {
 
   void clearInput() => _userInput.clear();
 
-  /// Accepted answers for [blank], in either script.
-  List<String> correctValues(int blank) =>
-      withCyrillic(part(blank).correctValues);
+  /// Accepted answers for [blank], in either script. [cyrillicFirst] puts
+  /// the Cyrillic ones first, so a hint fills in Cyrillic.
+  List<String> correctValues(int blank, {bool cyrillicFirst = false}) =>
+      withCyrillic(part(blank).correctValues, cyrillicFirst: cyrillicFirst);
 
   bool isSolved(int blank) =>
       universalTextInputStatus(

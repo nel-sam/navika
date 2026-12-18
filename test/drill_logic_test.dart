@@ -44,6 +44,7 @@ void main() {
 
     test('withCyrillic accepts both scripts', () {
       expect(withCyrillic(['kuća']), ['kuća', 'кућа']);
+      expect(withCyrillic(['kuća'], cyrillicFirst: true), ['кућа', 'kuća']);
     });
   });
 

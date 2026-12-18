@@ -23,11 +23,16 @@ String toCyrillic(String latin) {
 }
 
 /// [values] plus their Cyrillic spellings, so either script is accepted.
-List<String> withCyrillic(List<String> values) => [
-      ...values,
-      for (final value in values)
-        if (toCyrillic(value) != value) toCyrillic(value),
-    ];
+///
+/// A hint fills in the first answer, so pass [cyrillicFirst] when the
+/// exercise is showing Cyrillic.
+List<String> withCyrillic(List<String> values, {bool cyrillicFirst = false}) {
+  final cyrillic = [
+    for (final value in values)
+      if (toCyrillic(value) != value) toCyrillic(value),
+  ];
+  return cyrillicFirst ? [...cyrillic, ...values] : [...values, ...cyrillic];
+}
 
 const _digraphs = {
   'lj': 'љ',

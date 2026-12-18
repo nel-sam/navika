@@ -59,4 +59,27 @@ void main() {
     expect(_input(tester, 0).usedHint, isTrue);
     expect(_input(tester, 1).usedHint, isTrue);
   });
+
+  for (final cyrillic in [false, true]) {
+    testWidgets('a hint fills in ${cyrillic ? 'Cyrillic' : 'Latin'}',
+        (tester) async {
+      await _openDrill(tester);
+      if (cyrillic) {
+        await tester.tap(find.byTooltip('cyrillicScript'));
+        await tester.pumpAndSettle();
+      }
+
+      for (var index = 0; index < 2; index++) {
+        tester
+            .state<CUniversalTextInputState>(
+                find.byType(CUniversalTextInput).at(index))
+            .giveHint();
+        await tester.pump();
+        final letter = _input(tester, index).value;
+        expect(letter, isNotEmpty);
+        expect(RegExp(r'[\u0400-\u04FF]').hasMatch(letter), cyrillic,
+            reason: 'field $index got "$letter"');
+      }
+    });
+  }
 }
