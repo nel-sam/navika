@@ -68,9 +68,9 @@ class HeroMenuCard extends StatelessWidget {
                                 Text(
                                   label,
                                   style: TextStyle(
-                                    fontSize: 20 * scale,
+                                    fontSize: 16 * scale,
                                     color: colorScheme.inversePrimary,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w900,
                                   ),
                                 ),
                               ],
