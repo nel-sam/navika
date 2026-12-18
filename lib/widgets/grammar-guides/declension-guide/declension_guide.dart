@@ -1,273 +1,380 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:navika/lang_data/case_info.dart';
+import 'package:navika/lang_data/declension_guide_content.dart';
 import 'package:navika/models/enums.dart';
+import 'package:navika/nav_themes.dart';
+import 'package:navika/utilities/bold_markup.dart';
 import 'package:navika/utilities/navika_helpers.dart';
-import 'package:navika/widgets/grammar-guides/declension-guide/content/akuzativ_content.dart';
-import 'package:navika/widgets/grammar-guides/declension-guide/content/dativ_content.dart';
-import 'package:navika/widgets/grammar-guides/declension-guide/content/genitiv_content.dart';
-import 'package:navika/widgets/grammar-guides/declension-guide/content/instrumental_content.dart';
-import 'package:navika/widgets/grammar-guides/declension-guide/content/lokativ_content.dart';
-import 'package:navika/widgets/grammar-guides/declension-guide/content/nominativ_content.dart';
-import 'package:navika/widgets/grammar-guides/declension-guide/content/vokativ_content.dart';
-import 'package:navika/widgets/grammar-guides/shared/content_section.dart';
-import 'package:navika/widgets/sbc_labels.dart';
-import 'package:nrs_flutter_lib/constants.dart';
-import 'package:nrs_flutter_lib/widgets/n_footer_button.dart';
-import 'package:nrs_flutter_lib/widgets/n_footer_menu.dart';
-import 'package:nrs_flutter_lib/widgets/n_progress_bar.dart';
+import 'package:navika/widgets/grammar-guides/declension-guide/child_widgets/declension_example_card.dart';
+import 'package:navika/widgets/grammar-guides/declension-guide/child_widgets/declension_hero.dart';
+import 'package:navika/widgets/grammar-guides/declension-guide/child_widgets/declension_pronoun_card.dart';
+import 'package:navika/widgets/grammar-guides/declension-guide/child_widgets/declension_table_card.dart';
+import 'package:navika/widgets/shared/nav_page_header.dart';
 
-List<CaseKey> caseKeys = [];
-
-class CaseKey {
-  final GlobalKey key;
-  late Cases caseType;
-  late double startPixel = 0;
-  late double endPixel = 0;
-  late double height = 0;
-
-  CaseKey({required this.caseType, required this.key});
-}
-
+/// One case at a time: what it is for, examples, its endings and its
+/// pronouns. The chips and the buttons at the bottom move between cases.
 class DeclensionGuide extends StatefulWidget {
+  const DeclensionGuide({
+    super.key,
+    this.startingCase = Cases.Nom,
+    required this.dialect,
+  });
+
   final Cases startingCase;
   final DialectType dialect;
 
-  DeclensionGuide({
-    Key? key,
-    this.startingCase = Cases.Nom,
-    required this.dialect,
-  }) : super(key: key);
-
   @override
-  _DeclensionGuideState createState() => _DeclensionGuideState();
+  State<DeclensionGuide> createState() => _DeclensionGuideState();
 }
 
 class _DeclensionGuideState extends State<DeclensionGuide> {
-  final casesInOrder = [
-    Cases.Nom,
-    Cases.Gen,
-    Cases.Dat,
-    Cases.Aku,
-    Cases.Vok,
-    Cases.Ins,
-    Cases.Lok,
-  ];
+  static const _cases = DeclensionGuideContent.order;
 
-  late ScrollController controller = ScrollController();
-  late bool isAtTop = true;
-  late bool isAtBottom = false;
-  late int startingIndex = getStartingIndex();
+  late int _index = _cases.contains(widget.startingCase)
+      ? _cases.indexOf(widget.startingCase)
+      : 0;
+  final _scroll = ScrollController();
+  final _chipKeys = [for (final _ in _cases) GlobalKey()];
 
-  late double progressPercentage = (startingIndex / casesInOrder.length) * 100;
-  late int activeIndex = startingIndex;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _showChip(animate: false));
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _select(int index) {
+    if (index == _index) return;
+    setState(() => _index = index);
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showChip());
+  }
+
+  /// Scrolls the chip row so the selected case is in view.
+  void _showChip({bool animate = true}) {
+    final chip = _chipKeys[_index].currentContext;
+    if (chip == null || !chip.mounted) return;
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    final duration = animate && !reduceMotion
+        ? const Duration(milliseconds: 250)
+        : Duration.zero;
+    // Each call scrolls only when that edge of the chip is cut off.
+    for (final policy in const [
+      ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+    ]) {
+      Scrollable.ensureVisible(
+        chip,
+        alignmentPolicy: policy,
+        duration: duration,
+        curve: Curves.easeOut,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final caseType = _cases[_index];
+    final info = CaseInfo.of(caseType);
+    final content = DeclensionGuideContent.of(caseType, widget.dialect);
+    final colors = NavikaThemeColors.of(context);
+    final accent = colors.caseColors(caseType).accent;
+
     return Scaffold(
-      appBar: N.navAppBar(
-        title: SbcLabels.cases,
-        transTitle: N.t('cases'),
-        context: context,
-      ),
-      body: Center(
+      body: SafeArea(
         child: Column(
           children: [
-            NProgressBar(progressPercentage: this.progressPercentage),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 20, 8),
+              child: NavPageHeader(title: N.t('declensionGuide')),
+            ),
+            SizedBox(
+              height: 48,
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    for (final (index, other) in _cases.indexed) ...[
+                      if (index > 0) const SizedBox(width: 8),
+                      _CaseChip(
+                        key: _chipKeys[index],
+                        info: CaseInfo.of(other),
+                        selected: index == _index,
+                        onPressed: () => _select(index),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
             Expanded(
               child: SingleChildScrollView(
-                controller: controller,
-                padding: EdgeInsets.fromLTRB(FONT_SIZE, 0, FONT_SIZE, 0),
+                controller: _scroll,
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    ContentSection(
-                      text: N.getCaseLabel(Cases.Nom),
-                      key: _getCaseKey(Cases.Nom),
-                      content: NominativGrammarGuideContent(
-                        dialect: widget.dialect,
+                    DeclensionHero(
+                      info: info,
+                      dialect: widget.dialect,
+                      intro: N.t(content.introKey),
+                      accent: colors.heroCaseAccent(caseType),
+                      videoUrl: content.videoUrl,
+                    ),
+                    _Heading(N.t('exampleSentences')),
+                    DeclensionExampleCard(
+                      examples: content.examples,
+                      accent: accent,
+                    ),
+                    _Heading(N.t('declension')),
+                    DeclensionTableCard(table: content.table),
+                    _Heading(N.t('guidePersonalPronouns')),
+                    if (content.pronounNote != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text.rich(
+                          TextSpan(
+                            children: guideMarkup(
+                              N.t(content.pronounNote!),
+                              boldStyle:
+                                  const TextStyle(fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                          style: TextStyle(
+                            fontSize: 16,
+                            height: 1.4,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
                       ),
-                    ),
-                    ContentSection(
-                      text: N.getCaseLabel(Cases.Gen),
-                      key: _getCaseKey(Cases.Gen),
-                      content: GenitivGrammarGuideContent(),
-                    ),
-                    ContentSection(
-                      text: N.getCaseLabel(Cases.Dat),
-                      key: _getCaseKey(Cases.Dat),
-                      content:
-                          DativGrammarGuideContent(dialect: widget.dialect),
-                    ),
-                    ContentSection(
-                      text: N.getCaseLabel(Cases.Aku),
-                      key: _getCaseKey(Cases.Aku),
-                      content:
-                          AkuzativGrammarGuideContent(dialect: widget.dialect),
-                    ),
-                    ContentSection(
-                      text: N.getCaseLabel(Cases.Vok),
-                      key: _getCaseKey(Cases.Vok),
-                      content:
-                          VokativGrammarGuideContent(dialect: widget.dialect),
-                    ),
-                    ContentSection(
-                      text: N.getCaseLabel(Cases.Ins),
-                      key: _getCaseKey(Cases.Ins),
-                      content: InstrumentalGrammarGuideContent(),
-                    ),
-                    ContentSection(
-                      text: N.getCaseLabel(Cases.Lok),
-                      key: _getCaseKey(Cases.Lok),
-                      content: LokativGrammarGuideContent(),
+                    DeclensionPronounCard(
+                      pronouns: content.pronouns,
+                      accent: accent,
                     ),
                   ],
                 ),
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _index > 0
+                        ? _PagerButton(
+                            label: N.t('previous'),
+                            caseName: CaseInfo.of(_cases[_index - 1]).name,
+                            isNext: false,
+                            onPressed: () => _select(_index - 1),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _index < _cases.length - 1
+                        ? _PagerButton(
+                            label: N.t('next'),
+                            caseName: CaseInfo.of(_cases[_index + 1]).name,
+                            isNext: true,
+                            onPressed: () => _select(_index + 1),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
-      persistentFooterButtons: [
-        NFooterMenu(
-          buttons: [
-            NFooterButton(
-              active: !isAtTop,
-              icon: Icons.arrow_upward,
-              text: N.t('previous'),
-              onPressed: () => _moveToPrev(),
-            ),
-            NFooterButton(
-              active: !isAtBottom,
-              onPressed: () => _moveToNext(),
-              icon: Icons.arrow_downward,
-              text: N.t('next'),
-            ),
-          ],
-        ),
-      ],
     );
   }
+}
 
-  int getStartingIndex() {
-    if (widget.startingCase == Cases.All)
-      return casesInOrder.indexOf(Cases.Nom);
+class _Heading extends StatelessWidget {
+  const _Heading(this.text);
 
-    return casesInOrder.indexOf(widget.startingCase);
-  }
+  final String text;
 
   @override
-  void initState() {
-    caseKeys = casesInOrder.map((caseType) {
-      return CaseKey(caseType: caseType, key: GlobalKey());
-    }).toList();
-
-    // addPostFrameCallback gets called after the build method is finished
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final startingPoint = widget.startingCase == Cases.All
-          ? _getScrollPoint(Cases.Nom)
-          : _getScrollPoint(widget.startingCase);
-
-      controller.addListener(scrollListener);
-      _scrollTo(startingPoint, controller);
-    });
-
-    super.initState();
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 28, 4, 12),
+      child: Semantics(
+        header: true,
+        child: Text(
+          text,
+          style: TextStyle(
+            fontSize: 21,
+            fontWeight: FontWeight.w900,
+            letterSpacing: -0.5,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+      ),
+    );
   }
+}
 
-  scrollListener() => setState(() {
-        if (controller.position.atEdge) {
-          bool atTop = controller.position.pixels == 0;
-          isAtTop = atTop;
-          isAtBottom = !atTop;
-        } else if (activeIndex == caseKeys.length - 1) {
-          isAtTop = false;
-          isAtBottom = true;
-        } else {
-          isAtTop = isAtBottom = false;
-        }
+class _CaseChip extends StatelessWidget {
+  const _CaseChip({
+    super.key,
+    required this.info,
+    required this.selected,
+    required this.onPressed,
+  });
 
-        double percentage =
-            controller.position.pixels / controller.position.maxScrollExtent;
-        percentage = percentage < 0 ? 0 : percentage;
-        this.progressPercentage = percentage * 100;
+  final CaseInfo info;
+  final bool selected;
+  final VoidCallback onPressed;
 
-        activeIndex = _getCaseTypeIndexFromCurrentPosition();
-      });
-
-  GlobalKey<State<StatefulWidget>> _getCaseKey(Cases caseType) {
-    final caseKey =
-        caseKeys.firstWhere((caseKey) => caseKey.caseType == caseType);
-    return caseKey.key;
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        color: selected
+            ? colorScheme.inverseSurface
+            : colorScheme.surfaceContainerLow,
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: selected
+                ? colorScheme.inverseSurface
+                : colorScheme.outlineVariant,
+            width: 1.5,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 16, 0),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SvgPicture.asset(
+                  info.smallMotifAsset,
+                  width: 24,
+                  height: 24,
+                  excludeFromSemantics: true,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  info.name,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: selected
+                        ? colorScheme.onInverseSurface
+                        : colorScheme.onSurface,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
+}
 
-  int _getCaseTypeIndexFromCurrentPosition() {
-    _setIndicesAndHeight();
-    double currentPoint = controller.position.pixels;
-    double scrollPoint = 0;
+/// "Previous" or "Next" over the name of the case it goes to.
+class _PagerButton extends StatelessWidget {
+  const _PagerButton({
+    required this.label,
+    required this.caseName,
+    required this.isNext,
+    required this.onPressed,
+  });
 
-    for (var i = 0; i < caseKeys.length; i++) {
-      final caseHeight = caseKeys[i].height;
+  final String label;
+  final String caseName;
+  final bool isNext;
+  final VoidCallback onPressed;
 
-      scrollPoint += caseHeight;
-      if (currentPoint < scrollPoint) return i;
-    }
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final background =
+        isNext ? colorScheme.primary : colorScheme.primaryContainer;
+    final foreground =
+        isNext ? colorScheme.onPrimary : colorScheme.onPrimaryContainer;
+    final alignment =
+        isNext ? CrossAxisAlignment.end : CrossAxisAlignment.start;
+    final icon = Icon(
+      isNext ? Icons.arrow_forward : Icons.arrow_back,
+      color: foreground,
+      size: 22,
+    );
 
-    return casesInOrder.length - 1;
+    return Semantics(
+      button: true,
+      label: '$label: $caseName',
+      excludeSemantics: true,
+      child: Material(
+        color: background,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          child: SizedBox(
+            height: 62,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: Row(
+                children: [
+                  if (!isNext) ...[icon, const SizedBox(width: 10)],
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: alignment,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            label.toUpperCase(),
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 0.8,
+                              color: foreground.withValues(alpha: 0.8),
+                            ),
+                          ),
+                        ),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            caseName,
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w900,
+                              color: foreground,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (isNext) ...[const SizedBox(width: 10), icon],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
-
-  double _getHeightFromCaseKey(Cases caseType) {
-    final caseKey = _getCaseKey(caseType);
-    return caseKey.currentContext!.size!.height;
-  }
-
-  double _getScrollPoint(Cases caseType) {
-    double scrollPoint = 0;
-
-    _setIndicesAndHeight();
-
-    for (var i = 0; i < casesInOrder.length; i++) {
-      if (casesInOrder[i] == caseType) return scrollPoint;
-      scrollPoint += _getHeightFromCaseKey(casesInOrder[i]);
-    }
-
-    return scrollPoint;
-  }
-
-  _moveToNext() => setState(() {
-        if (isAtBottom) return;
-
-        _scrollPrevOrNext(toNext: true);
-      });
-
-  _moveToPrev() => setState(() {
-        if (isAtTop) return;
-
-        _scrollPrevOrNext(toNext: false);
-      });
-
-  _scrollPrevOrNext({required bool toNext}) {
-    _setIndicesAndHeight();
-
-    activeIndex = toNext ? activeIndex + 1 : activeIndex - 1;
-    activeIndex = activeIndex < 0 ? 0 : activeIndex;
-    final scrollPoint = caseKeys[activeIndex].startPixel;
-    _scrollTo(scrollPoint, controller);
-  }
-
-  void _setIndicesAndHeight() {
-    double scrollPoint = 0;
-
-    for (var i = 0; i < caseKeys.length; i++) {
-      // Set startPixel, endPixel, and height on each caseKey object as we loop
-      final caseHeight = caseKeys[i].height == 0
-          ? _getHeightFromCaseKey(casesInOrder[i])
-          : caseKeys[i].height;
-
-      caseKeys[i].startPixel = scrollPoint;
-      caseKeys[i].endPixel = scrollPoint + caseHeight;
-      caseKeys[i].height = caseHeight;
-      scrollPoint += caseHeight;
-    }
-  }
-
-  static _scrollTo(double point, ScrollController controller) =>
-      controller.jumpTo(point);
 }

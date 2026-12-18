@@ -25,7 +25,6 @@ class NavikaThemeColors extends ThemeExtension<NavikaThemeColors> {
     required this.feminine,
     required this.neuter,
     required this.equalItem,
-    required this.secondEqualItem,
     required this.hintedCorrect,
     required this.onHintedCorrect,
     required this.heroLedge,
@@ -44,11 +43,8 @@ class NavikaThemeColors extends ThemeExtension<NavikaThemeColors> {
   final Color feminine;
   final Color neuter;
 
-  /// Border of declension table cells that match another case.
+  /// Declension table cells whose forms are the same as another cell's.
   final Color equalItem;
-
-  /// Border of cells that match a second case, as in the instrumental table.
-  final Color secondEqualItem;
 
   /// An answer finished with the help of a hint.
   final Color hintedCorrect;
@@ -87,13 +83,17 @@ class NavikaThemeColors extends ThemeExtension<NavikaThemeColors> {
   /// The colors of [caseType]; the all-cases colors for anything unknown.
   CaseColors caseColors(Cases caseType) => cases[caseType] ?? cases[Cases.All]!;
 
+  /// A case's accent for text on the dark hero cards, which are dark in both
+  /// themes: the dark theme's accent.
+  Color heroCaseAccent(Cases caseType) =>
+      (_darkCases[caseType] ?? _darkCases[Cases.All]!).accent;
+
   @override
   NavikaThemeColors copyWith({
     Color? masculine,
     Color? feminine,
     Color? neuter,
     Color? equalItem,
-    Color? secondEqualItem,
     Color? hintedCorrect,
     Color? onHintedCorrect,
     Color? heroLedge,
@@ -111,7 +111,6 @@ class NavikaThemeColors extends ThemeExtension<NavikaThemeColors> {
         feminine: feminine ?? this.feminine,
         neuter: neuter ?? this.neuter,
         equalItem: equalItem ?? this.equalItem,
-        secondEqualItem: secondEqualItem ?? this.secondEqualItem,
         hintedCorrect: hintedCorrect ?? this.hintedCorrect,
         onHintedCorrect: onHintedCorrect ?? this.onHintedCorrect,
         heroLedge: heroLedge ?? this.heroLedge,
@@ -134,7 +133,6 @@ class NavikaThemeColors extends ThemeExtension<NavikaThemeColors> {
       feminine: mix(feminine, other.feminine),
       neuter: mix(neuter, other.neuter),
       equalItem: mix(equalItem, other.equalItem),
-      secondEqualItem: mix(secondEqualItem, other.secondEqualItem),
       hintedCorrect: mix(hintedCorrect, other.hintedCorrect),
       onHintedCorrect: mix(onHintedCorrect, other.onHintedCorrect),
       heroLedge: mix(heroLedge, other.heroLedge),
@@ -183,7 +181,6 @@ const _masculine = Color(0xFF6C5CE7);
 const _feminine = Color(0xFFD6308A);
 const _neuter = Color(0xFF46A10D);
 const _equalItem = Color(0xFFFFC107);
-const _secondEqualItem = Color(0xFFF44336);
 const _numbers = Color(0xFFFFE3A6);
 const _onNumbers = Color(0xFF6B4400);
 const _numbersLedge = Color(0xFFE3B04B);
@@ -219,7 +216,6 @@ const _darkMasculine = Color(0xFFA79BFF);
 const _darkFeminine = Color(0xFFF07AB8);
 const _darkNeuter = Color(0xFF7BC94A);
 const _darkEqualItem = Color(0xFFFFD54F);
-const _darkSecondEqualItem = Color(0xFFFF8A80);
 const _darkNumbers = Color(0xFF3A2E12);
 const _darkOnNumbers = Color(0xFFFFD98A);
 const _darkNumbersLedge = Color(0xFF1E1707);
@@ -299,7 +295,6 @@ final navikaLightTheme = ThemeData(
       feminine: _feminine,
       neuter: _neuter,
       equalItem: _equalItem,
-      secondEqualItem: _secondEqualItem,
       hintedCorrect: _amber,
       onHintedCorrect: Colors.white,
       heroLedge: _heroLedge,
@@ -364,7 +359,6 @@ final navikaDarkTheme = ThemeData(
       feminine: _darkFeminine,
       neuter: _darkNeuter,
       equalItem: _darkEqualItem,
-      secondEqualItem: _darkSecondEqualItem,
       hintedCorrect: _darkAmber,
       onHintedCorrect: _darkOnAmber,
       heroLedge: _darkHeroLedge,

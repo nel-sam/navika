@@ -6,7 +6,6 @@ import 'package:localization/localization.dart';
 import 'package:navika/constants.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/models/models.dart';
-import 'package:nrs_flutter_lib/constants.dart';
 import 'package:nrs_flutter_lib/enums.dart';
 import 'package:nrs_flutter_lib/nrs_flutter_lib.dart';
 
@@ -32,24 +31,6 @@ class N {
     } else if (exerciseType == ExerciseTypes.case_personal_pronouns) {
       _convertNonMatchingTypes(combo, [GrammarTypes.personalPronoun]);
     }
-  }
-
-  static TextSpan declensionExampleTextSpan(
-    String text, {
-    Color? color,
-  }) {
-    final fontSize = FONT_SIZE - 1;
-
-    if (color != null) {
-      return TextSpan(
-          text: text,
-          style: TextStyle(
-            fontSize: fontSize,
-            color: color,
-          ));
-    }
-
-    return TextSpan(text: text, style: TextStyle(fontSize: fontSize));
   }
 
   static DialectType dialectTypeStrToEnum(String strVal) {

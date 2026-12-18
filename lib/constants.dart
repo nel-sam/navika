@@ -4,13 +4,10 @@ const String APP_NAME = 'navika';
 const String BUFFER_CHARS = '-';
 
 const CARD_PADDING = 10.0;
-const DECLINED_LETTER_STYLE =
-    TextStyle(fontStyle: FontStyle.italic, fontWeight: FontWeight.bold);
-
 const EdgeInsets EXERCISE_LIST_PADDING = const EdgeInsets.only(bottom: 10);
 
 const FEMININE_ICON = Icons.female;
-const FLAG_PREMIUM_FEATURE = true;
+const FLAG_PREMIUM_FEATURE = false;
 
 const MASCULINE_ICON = Icons.male;
 
@@ -32,4 +29,3 @@ const RECOMMENDED_VIDEO_PRESENT_SIMPLE =
     'https://www.youtube.com/watch?v=9m4sMQ_qnjs';
 const RECOMMENDED_VIDEO_VOK = '';
 const SINGULAR_ICON = Icons.looks_one_outlined;
-const TABLE_CELL_WIDTH = 87.0;

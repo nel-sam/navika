@@ -7,6 +7,7 @@ class MenuRowCard extends StatelessWidget {
     super.key,
     required this.onTap,
     this.padding = const EdgeInsets.fromLTRB(22, 18, 16, 18),
+    this.compact = false,
     required this.child,
   });
 
@@ -14,12 +15,16 @@ class MenuRowCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final Widget child;
 
+  /// A plain chevron and a smaller corner, for short rows like the
+  /// settings.
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return Material(
       color: colorScheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(32),
+      borderRadius: BorderRadius.circular(compact ? 24 : 32),
       elevation: 1,
       shadowColor: colorScheme.shadow.withValues(alpha: 0.2),
       clipBehavior: Clip.antiAlias,
@@ -31,11 +36,14 @@ class MenuRowCard extends StatelessWidget {
             children: [
               Expanded(child: child),
               const SizedBox(width: 14),
-              MenuArrowCircle(
-                size: 48,
-                backgroundColor: colorScheme.primaryContainer,
-                iconColor: colorScheme.primary,
-              ),
+              if (compact)
+                Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant)
+              else
+                MenuArrowCircle(
+                  size: 48,
+                  backgroundColor: colorScheme.primaryContainer,
+                  iconColor: colorScheme.primary,
+                ),
             ],
           ),
         ),

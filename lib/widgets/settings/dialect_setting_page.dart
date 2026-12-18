@@ -5,6 +5,7 @@ import 'package:navika/state/settings/settings_notifier.dart';
 import 'package:navika/utilities/navika_helpers.dart';
 import 'package:navika/widgets/menus/cards/menu_row_card.dart';
 import 'package:navika/widgets/menus/main_menu.dart';
+import 'package:navika/widgets/settings/dialect_examples.dart';
 import 'package:navika/widgets/shared/nav_hero_card.dart';
 import 'package:navika/widgets/shared/nav_page_header.dart';
 import 'package:navika/widgets/shared/nav_pill_button.dart';
@@ -13,13 +14,6 @@ import 'package:navika/widgets/shared/stitch_border.dart';
 /// First-run page: pick the variety to practice, by how two words differ.
 class DialectSettingPage extends StatelessWidget {
   const DialectSettingPage({super.key});
-
-  /// "beautiful", split around the letters that change, and "airplane".
-  static const _regions = [
-    (DialectType.Serbia, ('l', 'e', 'po'), 'avion'),
-    (DialectType.Croatia, ('l', 'ije', 'po'), 'zrakoplov'),
-    (DialectType.Bosnia, ('l', 'ije', 'po'), 'avion'),
-  ];
 
   /// Saves the choice, ends the first run and opens the main menu.
   Future<void> _choose(BuildContext context, DialectType dialect) async {
@@ -51,16 +45,11 @@ class DialectSettingPage extends StatelessWidget {
                 children: [
                   _buildHero(context),
                   const SizedBox(height: 16),
-                  for (final (dialect, beautiful, airplane) in _regions) ...[
+                  for (final dialect in DialectExamples.order) ...[
                     MenuRowCard(
                       onTap: () => _choose(context, dialect),
                       padding: const EdgeInsets.fromLTRB(20, 12, 16, 12),
-                      child: _buildRegion(
-                        context,
-                        dialect,
-                        beautiful,
-                        airplane,
-                      ),
+                      child: _buildRegion(context, dialect),
                     ),
                     const SizedBox(height: 10),
                   ],
@@ -133,13 +122,7 @@ class DialectSettingPage extends StatelessWidget {
     );
   }
 
-  Widget _buildRegion(
-    BuildContext context,
-    DialectType dialect,
-    (String, String, String) beautiful,
-    String airplane,
-  ) {
-    final (start, changing, end) = beautiful;
+  Widget _buildRegion(BuildContext context, DialectType dialect) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -153,65 +136,8 @@ class DialectSettingPage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 2),
-        Row(
-          spacing: 8,
-          children: [
-            _buildExample(
-              context,
-              TextSpan(
-                children: [
-                  TextSpan(text: start),
-                  TextSpan(
-                    text: changing,
-                    style: TextStyle(
-                      color: NavikaThemeColors.of(context).ending,
-                    ),
-                  ),
-                  TextSpan(text: end),
-                ],
-              ),
-              N.t('beautiful'),
-            ),
-            _buildExample(context, TextSpan(text: airplane), N.t('airplane')),
-          ],
-        ),
+        DialectExamples(dialect: dialect),
       ],
-    );
-  }
-
-  Widget _buildExample(BuildContext context, TextSpan word, String meaning) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Expanded(
-      // Shrinks on a narrow phone instead of wrapping.
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: AlignmentDirectional.centerStart,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text.rich(
-              word,
-              style: TextStyle(
-                fontSize: 20,
-                height: 1.25,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
-                color: colorScheme.onSurface,
-              ),
-            ),
-            Text(
-              meaning,
-              style: TextStyle(
-                fontSize: 14,
-                height: 1.3,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0,
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
