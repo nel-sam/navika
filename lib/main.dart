@@ -42,6 +42,7 @@ class NavikaApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       title: APP_NAME,
       localizationsDelegates: [
         LocalJsonLocalization.delegate,
