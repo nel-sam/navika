@@ -1,6 +1,7 @@
 import 'package:navika/models/enums.dart';
 import 'package:navika/models/models.dart';
 import 'package:navika/models/noun.dart';
+import 'package:navika/utilities/navika_helpers.dart';
 
 class NounsIjekavian {
   static final Noun mjesto = Noun(
@@ -49,17 +50,20 @@ class NounsIjekavian {
   );
 
   static final Noun covjek = Noun(
-    dictionary: 'čovjek',
+    translationKey: 'noun_covjek',
+    dictionary: 'čovjek/ljudi',
+    extraInfo: N.t('extrainfo_covjek_plural_is_ljudi'),
     tags: [Tags.Human],
     gender: Genders.Masculine,
     isAnimate: true,
-    nominativ: new DeclensionByCount(singular: ['čovjeka'], plural: ['']),
-    genitiv: new DeclensionByCount(singular: ['čovjeka'], plural: ['']),
-    dativ: new DeclensionByCount(singular: ['čovjeku'], plural: ['']),
-    akuzativ: new DeclensionByCount(singular: ['čovjeka'], plural: ['']),
-    lokativ: new DeclensionByCount(singular: ['čovjeku'], plural: ['']),
-    vokativ: new DeclensionByCount(singular: ['čovječe'], plural: ['']),
-    instrumental: new DeclensionByCount(singular: ['čovjekom'], plural: ['']),
+    nominativ: new DeclensionByCount(singular: ['čovjek'], plural: ['ljudi']),
+    genitiv: new DeclensionByCount(singular: ['čovjeka'], plural: ['ljudi']),
+    dativ: new DeclensionByCount(singular: ['čovjeku'], plural: ['ljudima']),
+    akuzativ: new DeclensionByCount(singular: ['čovjeka'], plural: ['ljude']),
+    lokativ: new DeclensionByCount(singular: ['čovjeku'], plural: ['ljudima']),
+    vokativ: new DeclensionByCount(singular: ['čovječe'], plural: ['ljudi']),
+    instrumental:
+        new DeclensionByCount(singular: ['čovjekom'], plural: ['ljudima']),
   );
 
   static final Noun stol = Noun(
@@ -150,7 +154,7 @@ class NounsIjekavian {
     vokativ:
         new DeclensionByCount(singular: ['obitelji'], plural: ['obitelji']),
     instrumental: new DeclensionByCount(
-        singular: ['obitelji', 'obitelju'], plural: ['obitelju']),
+        singular: ['obitelji', 'obitelju'], plural: ['obiteljima']),
   );
 
   static final Noun mjesec = Noun(
@@ -168,5 +172,22 @@ class NounsIjekavian {
     vokativ: new DeclensionByCount(singular: ['mjesecu'], plural: ['mjeseci']),
     instrumental:
         new DeclensionByCount(singular: ['mjesecom'], plural: ['mjesecima']),
+  );
+
+  static final Noun djeca = Noun(
+    translationKey: 'noun_dijete',
+    dictionary: 'dijete/djeca',
+    extraInfo: N.t('extrainfo_djeca_declines_like_feminine_singular'),
+    tags: [Tags.Human],
+    gender: Genders.Neuter,
+    isAnimate: true,
+    nominativ: new DeclensionByCount(singular: ['dijete'], plural: ['djeca']),
+    genitiv: new DeclensionByCount(singular: ['djeteta'], plural: ['djece']),
+    dativ: new DeclensionByCount(singular: ['djetetu'], plural: ['djeci']),
+    akuzativ: new DeclensionByCount(singular: ['dijete'], plural: ['djecu']),
+    lokativ: new DeclensionByCount(singular: ['djetetu'], plural: ['djeci']),
+    vokativ: new DeclensionByCount(singular: ['dijete'], plural: ['djeco']),
+    instrumental:
+        new DeclensionByCount(singular: ['djetetom'], plural: ['djecom']),
   );
 }

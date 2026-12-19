@@ -11,7 +11,9 @@ class NavPillButton extends StatelessWidget {
   });
 
   final String label;
-  final VoidCallback onPressed;
+
+  /// Null disables the button.
+  final VoidCallback? onPressed;
 
   /// False for the softer look of a secondary choice.
   final bool isPrimary;

@@ -62,16 +62,17 @@ class PossessivePronounBank {
     instrumental: new Declension(
       masculine:
           new DeclensionByGender(singular: ['tvojim'], plural: ['tvojim']),
-      feminine: new DeclensionByGender(singular: ['tvom'], plural: ['tvojim']),
+      feminine:
+          new DeclensionByGender(singular: ['tvojom'], plural: ['tvojim']),
       neuter: new DeclensionByGender(singular: ['tvojim'], plural: ['tvojim']),
     ),
     lokativ: new Declension(
       masculine: new DeclensionByGender(
-          singular: ['tvojom', 'tvom'], plural: ['tvojim']),
+          singular: ['tvojem', 'tvom'], plural: ['tvojim']),
       feminine:
           new DeclensionByGender(singular: ['tvojoj'], plural: ['tvojim']),
       neuter: new DeclensionByGender(
-          singular: ['tvojom', 'tvom'], plural: ['tvojim']),
+          singular: ['tvojem', 'tvom'], plural: ['tvojim']),
     ),
     dativ: new Declension(
       masculine: new DeclensionByGender(
@@ -164,33 +165,33 @@ class PossessivePronounBank {
       masculine:
           new DeclensionByGender(singular: ['njegovim'], plural: ['njegovim']),
       feminine:
-          new DeclensionByGender(singular: ['njegovim'], plural: ['njegovim']),
+          new DeclensionByGender(singular: ['njegovom'], plural: ['njegovim']),
       neuter:
           new DeclensionByGender(singular: ['njegovim'], plural: ['njegovim']),
     ),
     lokativ: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['njegovim'], plural: ['njegovim']),
+      masculine: new DeclensionByGender(
+          singular: ['njegovom', 'njegovu'], plural: ['njegovim']),
       feminine:
           new DeclensionByGender(singular: ['njegovoj'], plural: ['njegovim']),
-      neuter:
-          new DeclensionByGender(singular: ['njegovu'], plural: ['njegovim']),
+      neuter: new DeclensionByGender(
+          singular: ['njegovom', 'njegovu'], plural: ['njegovim']),
     ),
     dativ: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['njegovim'], plural: ['njegovim']),
+      masculine: new DeclensionByGender(
+          singular: ['njegovom', 'njegovu'], plural: ['njegovim']),
       feminine:
           new DeclensionByGender(singular: ['njegovoj'], plural: ['njegovim']),
-      neuter:
-          new DeclensionByGender(singular: ['njegovu'], plural: ['njegovim']),
+      neuter: new DeclensionByGender(
+          singular: ['njegovom', 'njegovu'], plural: ['njegovim']),
     ),
     genitiv: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['njegovog'], plural: ['njegovih']),
+      masculine: new DeclensionByGender(
+          singular: ['njegovog', 'njegova'], plural: ['njegovih']),
       feminine:
           new DeclensionByGender(singular: ['njegove'], plural: ['njegovih']),
-      neuter:
-          new DeclensionByGender(singular: ['njegova'], plural: ['njegovih']),
+      neuter: new DeclensionByGender(
+          singular: ['njegovog', 'njegova'], plural: ['njegovih']),
     ),
     vokativ: new Declension(
       masculine:
@@ -204,60 +205,66 @@ class PossessivePronounBank {
   static final njezin = Adjective(
     dictionary: 'njezin',
     nominativ: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['njezin'], plural: ['njezini']),
-      feminine:
-          new DeclensionByGender(singular: ['njezina'], plural: ['njezine']),
-      neuter:
-          new DeclensionByGender(singular: ['njezino'], plural: ['njezina']),
+      masculine: new DeclensionByGender(
+          singular: ['njezin', 'njen'], plural: ['njezini', 'njeni']),
+      feminine: new DeclensionByGender(
+          singular: ['njezina', 'njena'], plural: ['njezine', 'njene']),
+      neuter: new DeclensionByGender(
+          singular: ['njezino', 'njeno'], plural: ['njezina', 'njena']),
     ),
     akuzativ: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['njezin'], plural: ['njezine']),
-      feminine:
-          new DeclensionByGender(singular: ['njezinu'], plural: ['njezine']),
-      neuter:
-          new DeclensionByGender(singular: ['njezino'], plural: ['njezina']),
+      masculine: new DeclensionByGender(
+          singular: ['njezin', 'njen'], plural: ['njezine', 'njene']),
+      feminine: new DeclensionByGender(
+          singular: ['njezinu', 'njenu'], plural: ['njezine', 'njene']),
+      neuter: new DeclensionByGender(
+          singular: ['njezino', 'njeno'], plural: ['njezina', 'njena']),
     ),
     instrumental: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['njezinim'], plural: ['njezinim']),
-      feminine:
-          new DeclensionByGender(singular: ['njenom'], plural: ['njezinim']),
-      neuter:
-          new DeclensionByGender(singular: ['njezinim'], plural: ['njezinim']),
+      masculine: new DeclensionByGender(
+          singular: ['njezinim', 'njenim'], plural: ['njezinim', 'njenim']),
+      feminine: new DeclensionByGender(
+          singular: ['njezinom', 'njenom'], plural: ['njezinim', 'njenim']),
+      neuter: new DeclensionByGender(
+          singular: ['njezinim', 'njenim'], plural: ['njezinim', 'njenim']),
     ),
     lokativ: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['njezinom'], plural: ['njezinim']),
-      feminine:
-          new DeclensionByGender(singular: ['njezinoj'], plural: ['njezinim']),
-      neuter:
-          new DeclensionByGender(singular: ['njezinu'], plural: ['njezinim']),
+      masculine: new DeclensionByGender(
+          singular: ['njezinom', 'njezinu', 'njenom', 'njenu'],
+          plural: ['njezinim', 'njenim']),
+      feminine: new DeclensionByGender(
+          singular: ['njezinoj', 'njenoj'], plural: ['njezinim', 'njenim']),
+      neuter: new DeclensionByGender(
+          singular: ['njezinom', 'njezinu', 'njenom', 'njenu'],
+          plural: ['njezinim', 'njenim']),
     ),
     dativ: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['njezinom'], plural: ['njezinim']),
-      feminine:
-          new DeclensionByGender(singular: ['njezinoj'], plural: ['njezinim']),
-      neuter:
-          new DeclensionByGender(singular: ['njezinu'], plural: ['njezinim']),
+      masculine: new DeclensionByGender(
+          singular: ['njezinom', 'njezinu', 'njenom', 'njenu'],
+          plural: ['njezinim', 'njenim']),
+      feminine: new DeclensionByGender(
+          singular: ['njezinoj', 'njenoj'], plural: ['njezinim', 'njenim']),
+      neuter: new DeclensionByGender(
+          singular: ['njezinom', 'njezinu', 'njenom', 'njenu'],
+          plural: ['njezinim', 'njenim']),
     ),
     genitiv: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['njezinog'], plural: ['njezinim']),
-      feminine:
-          new DeclensionByGender(singular: ['njezine'], plural: ['njezinim']),
-      neuter:
-          new DeclensionByGender(singular: ['njezina'], plural: ['njezinim']),
+      masculine: new DeclensionByGender(
+          singular: ['njezinog', 'njezina', 'njenog', 'njena'],
+          plural: ['njezinih', 'njenih']),
+      feminine: new DeclensionByGender(
+          singular: ['njezine', 'njene'], plural: ['njezinih', 'njenih']),
+      neuter: new DeclensionByGender(
+          singular: ['njezinog', 'njezina', 'njenog', 'njena'],
+          plural: ['njezinih', 'njenih']),
     ),
     vokativ: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['njezin'], plural: ['njezini']),
-      feminine:
-          new DeclensionByGender(singular: ['njezina'], plural: ['njezine']),
-      neuter:
-          new DeclensionByGender(singular: ['njezino'], plural: ['njezina']),
+      masculine: new DeclensionByGender(
+          singular: ['njezin', 'njen'], plural: ['njezini', 'njeni']),
+      feminine: new DeclensionByGender(
+          singular: ['njezina', 'njena'], plural: ['njezine', 'njene']),
+      neuter: new DeclensionByGender(
+          singular: ['njezino', 'njeno'], plural: ['njezina', 'njena']),
     ),
   );
   static final njihov = Adjective(
@@ -287,28 +294,28 @@ class PossessivePronounBank {
           new DeclensionByGender(singular: ['njihovim'], plural: ['njihovim']),
     ),
     lokativ: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['njihovom'], plural: ['njihovim']),
+      masculine: new DeclensionByGender(
+          singular: ['njihovom', 'njihovu'], plural: ['njihovim']),
       feminine:
           new DeclensionByGender(singular: ['njihovoj'], plural: ['njihovim']),
-      neuter:
-          new DeclensionByGender(singular: ['njihovu'], plural: ['njihovim']),
+      neuter: new DeclensionByGender(
+          singular: ['njihovom', 'njihovu'], plural: ['njihovim']),
     ),
     dativ: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['njihovom'], plural: ['njihovim']),
+      masculine: new DeclensionByGender(
+          singular: ['njihovom', 'njihovu'], plural: ['njihovim']),
       feminine:
           new DeclensionByGender(singular: ['njihovoj'], plural: ['njihovim']),
-      neuter:
-          new DeclensionByGender(singular: ['njihovu'], plural: ['njihovim']),
+      neuter: new DeclensionByGender(
+          singular: ['njihovom', 'njihovu'], plural: ['njihovim']),
     ),
     genitiv: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['njihovog'], plural: ['njihovih']),
+      masculine: new DeclensionByGender(
+          singular: ['njihovog', 'njihova'], plural: ['njihovih']),
       feminine:
           new DeclensionByGender(singular: ['njihove'], plural: ['njihovih']),
-      neuter:
-          new DeclensionByGender(singular: ['njihova'], plural: ['njihovih']),
+      neuter: new DeclensionByGender(
+          singular: ['njihovog', 'njihova'], plural: ['njihovih']),
     ),
     vokativ: new Declension(
       masculine:
@@ -337,19 +344,25 @@ class PossessivePronounBank {
       neuter: new DeclensionByGender(singular: ['našim'], plural: ['našim']),
     ),
     lokativ: new Declension(
-      masculine: new DeclensionByGender(singular: ['našem'], plural: ['našim']),
+      masculine: new DeclensionByGender(
+          singular: ['našem', 'našemu'], plural: ['našim']),
       feminine: new DeclensionByGender(singular: ['našoj'], plural: ['našim']),
-      neuter: new DeclensionByGender(singular: ['našem'], plural: ['našim']),
+      neuter: new DeclensionByGender(
+          singular: ['našem', 'našemu'], plural: ['našim']),
     ),
     dativ: new Declension(
-      masculine: new DeclensionByGender(singular: ['našem'], plural: ['našim']),
+      masculine: new DeclensionByGender(
+          singular: ['našem', 'našemu'], plural: ['našim']),
       feminine: new DeclensionByGender(singular: ['našoj'], plural: ['našim']),
-      neuter: new DeclensionByGender(singular: ['našem'], plural: ['našim']),
+      neuter: new DeclensionByGender(
+          singular: ['našem', 'našemu'], plural: ['našim']),
     ),
     genitiv: new Declension(
-      masculine: new DeclensionByGender(singular: ['našeg'], plural: ['naših']),
+      masculine: new DeclensionByGender(
+          singular: ['našeg', 'našega'], plural: ['naših']),
       feminine: new DeclensionByGender(singular: ['naše'], plural: ['naših']),
-      neuter: new DeclensionByGender(singular: ['našeg'], plural: ['naših']),
+      neuter: new DeclensionByGender(
+          singular: ['našeg', 'našega'], plural: ['naših']),
     ),
     vokativ: new Declension(
       masculine: new DeclensionByGender(singular: ['naš'], plural: ['naši']),
@@ -375,19 +388,25 @@ class PossessivePronounBank {
       neuter: new DeclensionByGender(singular: ['vašim'], plural: ['vašim']),
     ),
     lokativ: new Declension(
-      masculine: new DeclensionByGender(singular: ['vašem'], plural: ['vašim']),
+      masculine: new DeclensionByGender(
+          singular: ['vašem', 'vašemu'], plural: ['vašim']),
       feminine: new DeclensionByGender(singular: ['vašoj'], plural: ['vašim']),
-      neuter: new DeclensionByGender(singular: ['vašem'], plural: ['vašim']),
+      neuter: new DeclensionByGender(
+          singular: ['vašem', 'vašemu'], plural: ['vašim']),
     ),
     dativ: new Declension(
-      masculine: new DeclensionByGender(singular: ['vašem'], plural: ['vašim']),
+      masculine: new DeclensionByGender(
+          singular: ['vašem', 'vašemu'], plural: ['vašim']),
       feminine: new DeclensionByGender(singular: ['vašoj'], plural: ['vašim']),
-      neuter: new DeclensionByGender(singular: ['vašem'], plural: ['vašim']),
+      neuter: new DeclensionByGender(
+          singular: ['vašem', 'vašemu'], plural: ['vašim']),
     ),
     genitiv: new Declension(
-      masculine: new DeclensionByGender(singular: ['vašeg'], plural: ['vaših']),
+      masculine: new DeclensionByGender(
+          singular: ['vašeg', 'vašega'], plural: ['vaših']),
       feminine: new DeclensionByGender(singular: ['vaše'], plural: ['vaših']),
-      neuter: new DeclensionByGender(singular: ['vašeg'], plural: ['vaših']),
+      neuter: new DeclensionByGender(
+          singular: ['vašeg', 'vašega'], plural: ['vaših']),
     ),
     vokativ: new Declension(
       masculine: new DeclensionByGender(singular: ['vaš'], plural: ['vaši']),
@@ -408,24 +427,32 @@ class PossessivePronounBank {
       neuter: new DeclensionByGender(singular: ['ovo'], plural: ['ova']),
     ),
     instrumental: new Declension(
-      masculine: new DeclensionByGender(singular: ['ovim'], plural: ['ovim']),
+      masculine:
+          new DeclensionByGender(singular: ['ovim', 'ovime'], plural: ['ovim']),
       feminine: new DeclensionByGender(singular: ['ovom'], plural: ['ovim']),
-      neuter: new DeclensionByGender(singular: ['ovim'], plural: ['ovim']),
+      neuter:
+          new DeclensionByGender(singular: ['ovim', 'ovime'], plural: ['ovim']),
     ),
     lokativ: new Declension(
-      masculine: new DeclensionByGender(singular: ['ovom'], plural: ['ovim']),
+      masculine: new DeclensionByGender(
+          singular: ['ovom', 'ovome', 'ovomu'], plural: ['ovim']),
       feminine: new DeclensionByGender(singular: ['ovoj'], plural: ['ovim']),
-      neuter: new DeclensionByGender(singular: ['ovom'], plural: ['ovim']),
+      neuter: new DeclensionByGender(
+          singular: ['ovom', 'ovome', 'ovomu'], plural: ['ovim']),
     ),
     dativ: new Declension(
-      masculine: new DeclensionByGender(singular: ['ovom'], plural: ['ovim']),
+      masculine: new DeclensionByGender(
+          singular: ['ovom', 'ovome', 'ovomu'], plural: ['ovim']),
       feminine: new DeclensionByGender(singular: ['ovoj'], plural: ['ovim']),
-      neuter: new DeclensionByGender(singular: ['ovom'], plural: ['ovim']),
+      neuter: new DeclensionByGender(
+          singular: ['ovom', 'ovome', 'ovomu'], plural: ['ovim']),
     ),
     genitiv: new Declension(
-      masculine: new DeclensionByGender(singular: ['ovog'], plural: ['ovih']),
+      masculine:
+          new DeclensionByGender(singular: ['ovog', 'ovoga'], plural: ['ovih']),
       feminine: new DeclensionByGender(singular: ['ove'], plural: ['ovih']),
-      neuter: new DeclensionByGender(singular: ['ovog'], plural: ['ovih']),
+      neuter:
+          new DeclensionByGender(singular: ['ovog', 'ovoga'], plural: ['ovih']),
     ),
     vokativ: new Declension(
       masculine: new DeclensionByGender(singular: [''], plural: ['']),

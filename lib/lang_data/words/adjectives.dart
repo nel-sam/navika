@@ -1122,7 +1122,7 @@ class AdjectiveBankGeneral {
   );
 
   static final Adjective drug = Adjective(
-    dictionary: 'drug',
+    dictionary: 'drugi',
     nominativ: new Declension(
       masculine: new DeclensionByGender(singular: ['drugi'], plural: ['drugi']),
       feminine: new DeclensionByGender(singular: ['druga'], plural: ['druge']),

@@ -8,12 +8,15 @@ import 'package:navika/utilities/navika_helpers.dart';
 import 'package:navika/widgets/exercises/case_drill/case_drill.dart';
 import 'package:navika/widgets/grammar-guides/declension-guide/declension_guide.dart';
 import 'package:navika/widgets/menus/case_type_menu.dart';
+import 'package:navika/widgets/menus/cards/menu_row_card.dart';
 import 'package:navika/widgets/menus/cards/tile_menu_card.dart';
+import 'package:navika/widgets/menus/specific_words_page.dart';
 import 'package:navika/widgets/sbc_labels.dart';
 import 'package:navika/widgets/shared/nav_chart_button.dart';
 import 'package:navika/widgets/shared/nav_page_header.dart';
 
-/// The seven cases as tiles, plus a mixed drill of all of them.
+/// Practice of chosen words, the seven cases as tiles, and a mixed drill of
+/// all of them.
 class CasesMenu extends StatelessWidget {
   const CasesMenu({super.key});
 
@@ -76,13 +79,32 @@ class CasesMenu extends StatelessWidget {
                   child: NavPageHeader(title: N.t('cases')),
                 ),
                 Expanded(
-                  child: GridView.count(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 14,
-                    crossAxisSpacing: 14,
-                    childAspectRatio: 1.28,
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                    children: tiles,
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+                        sliver: SliverToBoxAdapter(
+                          child: MenuRowCard(
+                            onTap: () =>
+                                _open(context, const SpecificWordsPage()),
+                            child: _SpecificWordsLabel(
+                              label:
+                                  SbcLabels(settings.dialectType).specificWords,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                        sliver: SliverGrid.count(
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 14,
+                          crossAxisSpacing: 14,
+                          childAspectRatio: 1.28,
+                          children: tiles,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 Padding(
@@ -98,6 +120,40 @@ class CasesMenu extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+class _SpecificWordsLabel extends StatelessWidget {
+  const _SpecificWordsLabel({required this.label});
+
+  /// The Serbo-Croatian name.
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          N.t('specificWords'),
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w900,
+            letterSpacing: -0.4,
+            color: colorScheme.onSurface,
+          ),
+        ),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
     );
   }
 }

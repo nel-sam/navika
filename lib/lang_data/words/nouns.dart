@@ -8,7 +8,7 @@ class NounBankGeneral {
     dictionary: 'Srbijanka',
     tags: [Tags.Human],
     gender: Genders.Feminine,
-    isAnimate: false,
+    isAnimate: true,
     nominativ:
         new DeclensionByCount(singular: ['Srbijanka'], plural: ['Srbijanke']),
     genitiv:
@@ -29,11 +29,11 @@ class NounBankGeneral {
     dictionary: 'Srbin',
     tags: [Tags.Human],
     gender: Genders.Masculine,
-    isAnimate: false,
+    isAnimate: true,
     nominativ: new DeclensionByCount(singular: ['Srbin'], plural: ['Srbi']),
     genitiv: new DeclensionByCount(singular: ['Srbina'], plural: ['Srba']),
     dativ: new DeclensionByCount(singular: ['Srbinu'], plural: ['Srbima']),
-    akuzativ: new DeclensionByCount(singular: ['Srbinu'], plural: ['Srbe']),
+    akuzativ: new DeclensionByCount(singular: ['Srbina'], plural: ['Srbe']),
     lokativ: new DeclensionByCount(singular: ['Srbinu'], plural: ['Srbima']),
     vokativ: new DeclensionByCount(singular: ['Srbine'], plural: ['Srbi']),
     instrumental:
@@ -44,7 +44,7 @@ class NounBankGeneral {
     dictionary: 'Hrvatica',
     tags: [Tags.Human],
     gender: Genders.Feminine,
-    isAnimate: false,
+    isAnimate: true,
     nominativ:
         new DeclensionByCount(singular: ['Hrvatica'], plural: ['Hrvatice']),
     genitiv:
@@ -54,7 +54,7 @@ class NounBankGeneral {
     akuzativ:
         new DeclensionByCount(singular: ['Hrvaticu'], plural: ['Hrvatice']),
     lokativ:
-        new DeclensionByCount(singular: ['Hrvaticu'], plural: ['Hrvaticama']),
+        new DeclensionByCount(singular: ['Hrvatici'], plural: ['Hrvaticama']),
     vokativ:
         new DeclensionByCount(singular: ['Hrvatice'], plural: ['Hrvatice']),
     instrumental:
@@ -65,7 +65,7 @@ class NounBankGeneral {
     dictionary: 'Hrvat',
     tags: [Tags.Human],
     gender: Genders.Masculine,
-    isAnimate: false,
+    isAnimate: true,
     nominativ: new DeclensionByCount(singular: ['Hrvat'], plural: ['Hrvati']),
     genitiv: new DeclensionByCount(singular: ['Hrvata'], plural: ['Hrvata']),
     dativ: new DeclensionByCount(singular: ['Hrvatu'], plural: ['Hrvatima']),
@@ -80,7 +80,7 @@ class NounBankGeneral {
     dictionary: 'Balkanac',
     tags: [Tags.Human],
     gender: Genders.Masculine,
-    isAnimate: false,
+    isAnimate: true,
     nominativ:
         new DeclensionByCount(singular: ['Balkanac'], plural: ['Balkanci']),
     genitiv:
@@ -92,7 +92,7 @@ class NounBankGeneral {
     lokativ:
         new DeclensionByCount(singular: ['Balkancu'], plural: ['Balkancima']),
     vokativ:
-        new DeclensionByCount(singular: ['Balkance'], plural: ['Balkanci']),
+        new DeclensionByCount(singular: ['Balkanče'], plural: ['Balkanci']),
     instrumental:
         new DeclensionByCount(singular: ['Balkancem'], plural: ['Balkancima']),
   );

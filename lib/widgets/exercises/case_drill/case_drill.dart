@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:navika/widgets/shared/exercise_header_info_button.dart';
 import 'package:navika/widgets/shared/nav_coach_tip_sheet.dart';
 import 'package:navika/lang_data/case_info.dart';
+import 'package:navika/lang_data/words/case_words.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/models/models.dart';
 import 'package:navika/models/noun.dart';
@@ -45,18 +46,33 @@ class CaseDrill extends StatefulWidget {
     required this.exerciseType,
     required this.title,
     this.store,
-  }) : isCounting = false;
+  })  : isCounting = false,
+        words = null;
 
   /// Counting sentences: a number and the noun it counts, each declined.
   const CaseDrill.counting({super.key, required this.title, this.store})
       : caseType = Cases.Unspecified,
         exerciseType = ExerciseTypes.numbers_counting,
-        isCounting = true;
+        isCounting = true,
+        words = null;
+
+  /// Sentences of every case that decline at least one of [words].
+  const CaseDrill.words({
+    super.key,
+    required List<CaseWord> this.words,
+    required this.title,
+    this.store,
+  })  : caseType = Cases.All,
+        exerciseType = ExerciseTypes.unspecified,
+        isCounting = false;
 
   final Cases caseType;
   final ExerciseTypes exerciseType;
   final String title;
   final bool isCounting;
+
+  /// The words to practice; null for every sentence of the exercise.
+  final List<CaseWord>? words;
 
   /// The menu's store, so its mastery counts update; loaded when null.
   final StudyStore? store;
@@ -115,6 +131,7 @@ class _CaseDrillState extends State<CaseDrill> {
         }
         return _CaseDrillSession(
           isCounting: widget.isCounting,
+          words: widget.words,
           caseType: widget.caseType,
           exerciseType: widget.exerciseType,
           title: widget.title,
@@ -130,6 +147,7 @@ class _CaseDrillState extends State<CaseDrill> {
 class _CaseDrillSession extends StatefulWidget {
   const _CaseDrillSession({
     required this.isCounting,
+    required this.words,
     required this.caseType,
     required this.exerciseType,
     required this.title,
@@ -139,6 +157,7 @@ class _CaseDrillSession extends StatefulWidget {
   });
 
   final bool isCounting;
+  final List<CaseWord>? words;
   final Cases caseType;
   final ExerciseTypes exerciseType;
   final String title;
@@ -170,16 +189,28 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
   void initState() {
     super.initState();
     final dialect = widget.settings.dialectType;
-    final pool = widget.isCounting
-        ? countingDrillPool(dialect: dialect)
-            .map((combo) => CaseDrillItem(combo, keyPrefix: 'count'))
-            .toList()
-        : caseDrillPool(
-            caseType: widget.caseType,
-            exerciseType: widget.exerciseType,
-            dialect: dialect,
-            isPremium: widget.settings.isPremium,
-          ).map(CaseDrillItem.new).toList();
+    final isPremium = widget.settings.isPremium;
+    final words = widget.words;
+    final List<CaseDrillItem> pool;
+    if (widget.isCounting) {
+      pool = countingDrillPool(dialect: dialect)
+          .map((combo) => CaseDrillItem(combo, keyPrefix: 'count'))
+          .toList();
+    } else if (words != null) {
+      // Shuffled, so a session of new sentences isn't all nominative.
+      pool = sentencesWith(
+        words,
+        allWordsPool(dialect: dialect, isPremium: isPremium),
+      ).map(CaseDrillItem.new).toList()
+        ..shuffle();
+    } else {
+      pool = caseDrillPool(
+        caseType: widget.caseType,
+        exerciseType: widget.exerciseType,
+        dialect: dialect,
+        isPremium: isPremium,
+      ).map(CaseDrillItem.new).toList();
+    }
     _items = widget.store.session(pool, (item) => item.studyKey);
     if (_items.isNotEmpty) unawaited(_markSeen());
   }
@@ -513,45 +544,42 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
       child: Column(
         children: [
           StitchBorder(color: _heroAccent),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Column(
-              children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text.rich(
-                    widget.isCounting ? _countedThing() : _heroWord(),
-                    maxLines: 1,
+          Column(
+            children: [
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text.rich(
+                  widget.isCounting ? _countedThing() : _heroWord(),
+                  maxLines: 1,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    N.t('mastery'),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: textColor.withValues(alpha: 0.85),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      N.t('mastery'),
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: textColor.withValues(alpha: 0.85),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    CMasteryDashes(
-                      completedCount: widget.store
-                          .completedPracticeCount(_item.studyKey)
-                          .clamp(0, _mastery),
-                      total: _mastery,
-                      segmentWidth: 18,
-                      segmentHeight: 8,
-                      spacing: 4,
-                      filledColor: _heroAccent,
-                      emptyColor: textColor.withValues(alpha: 0.25),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                  const SizedBox(width: 10),
+                  CMasteryDashes(
+                    completedCount: widget.store
+                        .completedPracticeCount(_item.studyKey)
+                        .clamp(0, _mastery),
+                    total: _mastery,
+                    segmentWidth: 18,
+                    segmentHeight: 8,
+                    spacing: 4,
+                    filledColor: _heroAccent,
+                    emptyColor: textColor.withValues(alpha: 0.25),
+                  ),
+                ],
+              ),
+            ],
           ),
           StitchBorder(color: _heroAccent, pointsDown: false),
         ],
@@ -765,8 +793,8 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
           inputKey: _inputKey(blank),
           fieldKey: item.answerField(blank).key,
           value: item.input(blank),
-          correctValues: item.correctValues(blank,
-              cyrillicFirst: _display.showCyrillic),
+          correctValues:
+              item.correctValues(blank, cyrillicFirst: _display.showCyrillic),
           onChanged: (value) => _onChanged(blank, value),
           onFocused: () {
             if (!item.isSolved(blank)) {

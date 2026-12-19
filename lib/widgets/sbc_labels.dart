@@ -52,6 +52,12 @@ class SbcLabels {
     return 'Osobne zamjenice';
   }
 
+  String get specificWords {
+    if (dialect == DialectType.Serbia) return 'Određene reči';
+
+    return 'Određene riječi';
+  }
+
   String get wordOrder {
     if (dialect == DialectType.Serbia) return 'Red reči';
 

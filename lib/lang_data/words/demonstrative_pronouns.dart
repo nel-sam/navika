@@ -23,22 +23,25 @@ class DemonstrativePronouns {
       neuter: new DeclensionByGender(singular: ['kojim'], plural: ['kojima']),
     ),
     lokativ: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['kojemu'], plural: ['kojima']),
+      masculine: new DeclensionByGender(
+          singular: ['kojem', 'kojemu', 'kom', 'kome'], plural: ['kojima']),
       feminine: new DeclensionByGender(singular: ['kojoj'], plural: ['kojima']),
-      neuter: new DeclensionByGender(singular: ['kojemu'], plural: ['kojima']),
+      neuter: new DeclensionByGender(
+          singular: ['kojem', 'kojemu', 'kom', 'kome'], plural: ['kojima']),
     ),
     dativ: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['kojem'], plural: ['kojima']),
+      masculine: new DeclensionByGender(
+          singular: ['kojem', 'kojemu', 'kom', 'kome'], plural: ['kojima']),
       feminine: new DeclensionByGender(singular: ['kojoj'], plural: ['kojima']),
-      neuter: new DeclensionByGender(singular: ['kojem'], plural: ['kojima']),
+      neuter: new DeclensionByGender(
+          singular: ['kojem', 'kojemu', 'kom', 'kome'], plural: ['kojima']),
     ),
     genitiv: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['kojega'], plural: ['kojih']),
+      masculine: new DeclensionByGender(
+          singular: ['kojeg', 'kojega', 'kog', 'koga'], plural: ['kojih']),
       feminine: new DeclensionByGender(singular: ['koje'], plural: ['kojih']),
-      neuter: new DeclensionByGender(singular: ['kojega'], plural: ['kojih']),
+      neuter: new DeclensionByGender(
+          singular: ['kojeg', 'kojega', 'kog', 'koga'], plural: ['kojih']),
     ),
     vokativ: new Declension(
       masculine: new DeclensionByGender(singular: [''], plural: ['']),
@@ -55,9 +58,9 @@ class DemonstrativePronouns {
       neuter: new DeclensionByGender(singular: ['to'], plural: ['ta']),
     ),
     akuzativ: new Declension(
-      masculine: new DeclensionByGender(singular: ['taj'], plural: ['ta']),
+      masculine: new DeclensionByGender(singular: ['taj'], plural: ['te']),
       feminine: new DeclensionByGender(singular: ['tu'], plural: ['te']),
-      neuter: new DeclensionByGender(singular: ['to'], plural: ['ti']),
+      neuter: new DeclensionByGender(singular: ['to'], plural: ['ta']),
     ),
     instrumental: new Declension(
       masculine:
@@ -155,24 +158,26 @@ class DemonstrativePronouns {
     ),
     instrumental: new Declension(
       masculine:
-          new DeclensionByGender(singular: ['svakim'], plural: ['svakima']),
+          new DeclensionByGender(singular: ['svakim'], plural: ['svakim']),
       feminine:
-          new DeclensionByGender(singular: ['svakom'], plural: ['svakima']),
-      neuter: new DeclensionByGender(singular: ['svakim'], plural: ['svakima']),
+          new DeclensionByGender(singular: ['svakom'], plural: ['svakim']),
+      neuter: new DeclensionByGender(singular: ['svakim'], plural: ['svakim']),
     ),
     lokativ: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['svakim'], plural: ['svakima']),
+      masculine: new DeclensionByGender(
+          singular: ['svakom', 'svakome'], plural: ['svakim']),
       feminine:
-          new DeclensionByGender(singular: ['svakoj'], plural: ['svakima']),
-      neuter: new DeclensionByGender(singular: ['svakim'], plural: ['svakima']),
+          new DeclensionByGender(singular: ['svakoj'], plural: ['svakim']),
+      neuter: new DeclensionByGender(
+          singular: ['svakom', 'svakome'], plural: ['svakim']),
     ),
     dativ: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['svakim'], plural: ['svakima']),
+      masculine: new DeclensionByGender(
+          singular: ['svakom', 'svakome'], plural: ['svakim']),
       feminine:
-          new DeclensionByGender(singular: ['svakoj'], plural: ['svakima']),
-      neuter: new DeclensionByGender(singular: ['svakim'], plural: ['svakima']),
+          new DeclensionByGender(singular: ['svakoj'], plural: ['svakim']),
+      neuter: new DeclensionByGender(
+          singular: ['svakom', 'svakome'], plural: ['svakim']),
     ),
     genitiv: new Declension(
       masculine: new DeclensionByGender(

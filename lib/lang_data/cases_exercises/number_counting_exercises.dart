@@ -6,6 +6,7 @@ import 'package:navika/models/enums.dart';
 import 'package:navika/models/models.dart';
 import 'package:navika/utilities/navika_helpers.dart';
 import 'package:nrs_flutter_lib/enums.dart';
+import 'package:navika/models/noun.dart';
 
 class NumberCountingExercises {
   final DialectType dialect;
@@ -14,6 +15,8 @@ class NumberCountingExercises {
   NumberCountingExercises({required this.dialect}) {
     this.isSerbian = dialect == DialectType.Serbia;
   }
+
+  Noun get _covjek => isSerbian ? NounsEkavian.covek : NounsIjekavian.covjek;
 
   // TODO: Add extraninfos
 
@@ -563,6 +566,92 @@ class NumberCountingExercises {
               caseType: Cases.Gen,
             ),
             CaseSentencePart(displayValue: 'u pekari'),
+          ],
+        ),
+        PANCombo(
+          gender: Genders.Masculine,
+          isPlural: false,
+          isAnimate: true,
+          extraInfo: N.t(
+              'extrainfo_both_number_and_noun_decline_when_counting_a_single_thing'),
+          translation: N.t('ex_Ovdje_zivi_samo_jedan_covjek'),
+          // Ovdje/Ovde živi samo jedan čovjek/čovek
+          sentenceParts: [
+            CaseSentencePart(
+                displayValue: isSerbian ? 'Ovde živi samo' : 'Ovdje živi samo'),
+            CaseSentencePart(
+              isCorrectable: true,
+              showTableInHelpGuide: false,
+              actualObject: CardinalNumbersBank.jedan,
+              displayValue: '',
+              correctValues:
+                  CardinalNumbersBank.jedan.nominativ!.masculine.singular,
+              grammarType: GrammarTypes.adjective,
+              caseType: Cases.Nom,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: _covjek,
+              displayValue: _covjek.dictionary,
+              correctValues: _covjek.nominativ.singular,
+              grammarType: GrammarTypes.noun,
+              caseType: Cases.Nom,
+            ),
+          ],
+        ),
+        PANCombo(
+          gender: Genders.Masculine,
+          isPlural: true,
+          isAnimate: true,
+          translation: N.t('ex_Na_vratima_su_dva_covjeka'),
+          // Na vratima su dva čovjeka/čoveka
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Na vratima su'),
+            CaseSentencePart(
+              isCorrectable: true,
+              showTableInHelpGuide: false,
+              actualObject: CardinalNumbersBank.dva,
+              displayValue: '',
+              correctValues: ['dva'],
+              grammarType: GrammarTypes.adjective,
+              caseType: Cases.Nom,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: _covjek,
+              displayValue: _covjek.dictionary,
+              correctValues: _covjek.genitiv.singular,
+              grammarType: GrammarTypes.noun,
+              caseType: Cases.Gen,
+            ),
+          ],
+        ),
+        PANCombo(
+          gender: Genders.Masculine,
+          isPlural: true,
+          isAnimate: true,
+          extraInfo: N.t('extrainfo_covjek_plural_is_ljudi'),
+          translation: N.t('ex_U_sobi_je_bilo_pet_ljudi'),
+          // U sobi je bilo pet ljudi
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'U sobi je bilo'),
+            CaseSentencePart(
+              isCorrectable: true,
+              showTableInHelpGuide: false,
+              actualObject: CardinalNumbersBank.pet,
+              displayValue: '',
+              correctValues: [CardinalNumbersBank.pet.dictionary],
+              grammarType: GrammarTypes.adjective,
+              caseType: Cases.Nom,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: _covjek,
+              displayValue: _covjek.dictionary,
+              correctValues: _covjek.genitiv.plural,
+              grammarType: GrammarTypes.noun,
+              caseType: Cases.Gen,
+            ),
           ],
         ),
       ];

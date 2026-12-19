@@ -1,11 +1,15 @@
 import 'package:navika/lang_data/words/adjectives.dart';
+import 'package:navika/lang_data/words/demonstrative_pronouns.dart';
+import 'package:navika/lang_data/words/ekavian/adjectives_ekavian.dart';
 import 'package:navika/lang_data/words/ekavian/nouns_ekavian.dart';
 import 'package:navika/lang_data/words/ijekavian/nouns_ijekavian.dart';
 import 'package:navika/lang_data/words/nouns.dart';
 import 'package:navika/lang_data/words/personal_pronouns.dart';
 import 'package:navika/lang_data/words/possessive-pronouns.dart';
+import 'package:navika/models/adjective.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/models/models.dart';
+import 'package:navika/models/noun.dart';
 import 'package:navika/utilities/navika_helpers.dart';
 import 'package:nrs_flutter_lib/enums.dart';
 
@@ -18,6 +22,14 @@ class InstrumentalExercises {
     this.isCroatian = dialect == DialectType.Croatia;
     this.isSerbian = dialect == DialectType.Serbia;
   }
+
+  Noun get _covjek => isSerbian ? NounsEkavian.covek : NounsIjekavian.covjek;
+  Noun get _djeca => isSerbian ? NounsEkavian.deca : NounsIjekavian.djeca;
+  Noun get _djevojka =>
+      isSerbian ? NounsEkavian.devojka : NounsIjekavian.djevojka;
+  Noun get _stol => isSerbian ? NounsEkavian.stol : NounsIjekavian.stol;
+  Adjective get _sretan =>
+      isSerbian ? AdjectivesEkavian.srecan : AdjectiveBankGeneral.sretan;
 
   List<PANCombo> get general => [
         PANCombo(
@@ -421,6 +433,283 @@ class InstrumentalExercises {
               actualObject: NounBankGeneral.krevet,
               displayValue: NounBankGeneral.krevet.dictionary,
               correctValues: NounBankGeneral.krevet.instrumental.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Masculine,
+          isPlural: false,
+          isAnimate: true,
+          translation: N.t('ex_Razgovarao_sam_s_tim_covjekom'),
+          // Razgovarao sam s(a) tim čovjekom/čovekom
+          sentenceParts: [
+            CaseSentencePart(
+                displayValue: isSerbian
+                    ? 'Razgovarao sam sa tim'
+                    : 'Razgovarao sam s tim'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: _covjek,
+              displayValue: _covjek.dictionary,
+              correctValues: _covjek.instrumental.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Masculine,
+          isPlural: true,
+          isAnimate: true,
+          extraInfo: N.t('extrainfo_covjek_plural_is_ljudi'),
+          translation: N.t('ex_Volim_raditi_s_ljudima'),
+          // Volim raditi s ljudima / Volim da radim sa ljudima
+          sentenceParts: [
+            CaseSentencePart(
+                displayValue:
+                    isSerbian ? 'Volim da radim sa' : 'Volim raditi s'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: _covjek,
+              displayValue: _covjek.dictionary,
+              correctValues: _covjek.instrumental.plural,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Neuter,
+          isPlural: true,
+          isAnimate: true,
+          extraInfo: N.t('extrainfo_djeca_declines_like_feminine_singular'),
+          translation: N.t('ex_Idemo_na_more_s_djecom'),
+          // Idemo na more s djecom / sa decom
+          sentenceParts: [
+            CaseSentencePart(
+                displayValue:
+                    isSerbian ? 'Idemo na more sa' : 'Idemo na more s'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: _djeca,
+              displayValue: _djeca.dictionary,
+              correctValues: _djeca.instrumental.plural,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Neuter,
+          isPlural: true,
+          isAnimate: true,
+          extraInfo: N.t('extrainfo_djeca_declines_like_feminine_singular'),
+          translation: N.t('ex_Zadovoljni_smo_nasom_djecom'),
+          // Zadovoljni smo našom djecom/decom
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Zadovoljni smo'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PossessivePronounBank.nas,
+              displayValue: PossessivePronounBank.nas.dictionary,
+              correctValues:
+                  PossessivePronounBank.nas.instrumental!.feminine!.singular,
+              grammarType: GrammarTypes.possessivePronoun,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: _djeca,
+              displayValue: _djeca.dictionary,
+              correctValues: _djeca.instrumental.plural,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType, gender: Genders.Feminine, isPlural: false,
+          isAnimate: true, translation: N.t('ex_Razgovaram_s_onom_djevojkom'),
+// Razgovaram s/sa onom djevojkom/devojkom
+          sentenceParts: [
+            CaseSentencePart(
+                displayValue: isSerbian ? 'Razgovaram sa' : 'Razgovaram s'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: DemonstrativePronouns.onaj,
+              displayValue: DemonstrativePronouns.onaj.dictionary,
+              correctValues:
+                  DemonstrativePronouns.onaj.instrumental!.feminine!.singular,
+              grammarType: GrammarTypes.demonstrativePronoun,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: _djevojka,
+              displayValue: _djevojka.dictionary,
+              correctValues: _djevojka.instrumental.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType, gender: Genders.Masculine, isPlural: false,
+          isAnimate: true, translation: N.t('ex_Radim_s_Hrvatom_i_Srbinom'),
+// Radim s/sa Hrvatom i Srbinom
+          sentenceParts: [
+            CaseSentencePart(displayValue: isSerbian ? 'Radim sa' : 'Radim s'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.hrvat,
+              displayValue: NounBankGeneral.hrvat.dictionary,
+              correctValues: NounBankGeneral.hrvat.instrumental.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+            CaseSentencePart(displayValue: 'i'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.srbin,
+              displayValue: NounBankGeneral.srbin.dictionary,
+              correctValues: NounBankGeneral.srbin.instrumental.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType, gender: Genders.Masculine, isPlural: false,
+          isAnimate: false, translation: N.t('ex_Sjedimo_za_drugim_stolom'),
+// Sjedimo/Sedimo za drugim stolom
+          sentenceParts: [
+            CaseSentencePart(
+                displayValue: isSerbian ? 'Sedimo za' : 'Sjedimo za'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.drug,
+              displayValue: AdjectiveBankGeneral.drug.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.drug.instrumental!.masculine.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: _stol,
+              displayValue: _stol.dictionary,
+              correctValues: _stol.instrumental.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        if (!isSerbian)
+          PANCombo(
+            caseType: caseType, gender: Genders.Feminine, isPlural: false,
+            isAnimate: false, translation: N.t('ex_Rucam_sa_svojom_obitelji'),
+// Ručam sa svojom obitelji
+            sentenceParts: [
+              CaseSentencePart(displayValue: 'Ručam sa'),
+              CaseSentencePart(
+                isCorrectable: true,
+                actualObject: PossessivePronounBank.svoj,
+                displayValue: PossessivePronounBank.svoj.dictionary,
+                correctValues:
+                    PossessivePronounBank.svoj.instrumental!.feminine!.singular,
+                grammarType: GrammarTypes.possessivePronoun,
+              ),
+              CaseSentencePart(
+                isCorrectable: true,
+                actualObject: NounsIjekavian.obitelj,
+                displayValue: NounsIjekavian.obitelj.dictionary,
+                correctValues: NounsIjekavian.obitelj.instrumental.singular,
+                grammarType: GrammarTypes.noun,
+              ),
+            ],
+          ),
+        PANCombo(
+          caseType: caseType, gender: Genders.Masculine, isPlural: true,
+          isAnimate: true, translation: N.t('ex_Putujem_sa_sretnim_Balkancima'),
+// Putujem sa sretnim/srećnim Balkancima
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Putujem sa'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: _sretan,
+              displayValue: _sretan.dictionary,
+              correctValues: _sretan.instrumental!.masculine.plural,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.balkanac,
+              displayValue: NounBankGeneral.balkanac.dictionary,
+              correctValues: NounBankGeneral.balkanac.instrumental.plural,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType, gender: Genders.Masculine, isPlural: false,
+          isAnimate: true, translation: N.t('ex_Pas_trci_za_tim_muskarcem'),
+// Pas trči za tim muškarcem
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Pas trči za'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: DemonstrativePronouns.taj,
+              displayValue: DemonstrativePronouns.taj.dictionary,
+              correctValues:
+                  DemonstrativePronouns.taj.instrumental!.masculine.singular,
+              grammarType: GrammarTypes.demonstrativePronoun,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.muskarac,
+              displayValue: NounBankGeneral.muskarac.dictionary,
+              correctValues: NounBankGeneral.muskarac.instrumental.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType, gender: Genders.Feminine, isPlural: false,
+          isAnimate: true, translation: N.t('ex_Secem_s_tvojom_sestrom'),
+// Šećem s/sa tvojom sestrom
+          sentenceParts: [
+            CaseSentencePart(displayValue: isSerbian ? 'Šetam sa' : 'Šećem s'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PossessivePronounBank.tvoj,
+              displayValue: PossessivePronounBank.tvoj.dictionary,
+              correctValues:
+                  PossessivePronounBank.tvoj.instrumental!.feminine!.singular,
+              grammarType: GrammarTypes.possessivePronoun,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.sestra,
+              displayValue: NounBankGeneral.sestra.dictionary,
+              correctValues: NounBankGeneral.sestra.instrumental.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType, gender: Genders.Feminine, isPlural: false,
+          isAnimate: true, translation: N.t('ex_Igram_se_s_njezinom_mackom'),
+// Igram se s/sa njezinom mačkom
+          sentenceParts: [
+            CaseSentencePart(
+                displayValue: isSerbian ? 'Igram se sa' : 'Igram se s'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PossessivePronounBank.njezin,
+              displayValue: PossessivePronounBank.njezin.dictionary,
+              correctValues:
+                  PossessivePronounBank.njezin.instrumental!.feminine!.singular,
+              grammarType: GrammarTypes.possessivePronoun,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.macka,
+              displayValue: NounBankGeneral.macka.dictionary,
+              correctValues: NounBankGeneral.macka.instrumental.singular,
               grammarType: GrammarTypes.noun,
             ),
           ],

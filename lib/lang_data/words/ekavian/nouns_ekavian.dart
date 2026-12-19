@@ -1,6 +1,7 @@
 import 'package:navika/models/enums.dart';
 import 'package:navika/models/models.dart';
 import 'package:navika/models/noun.dart';
+import 'package:navika/utilities/navika_helpers.dart';
 
 class NounsEkavian {
   static final Noun mesto = Noun(
@@ -49,26 +50,29 @@ class NounsEkavian {
   );
 
   static final Noun covek = Noun(
-    dictionary: 'čovek',
+    translationKey: 'noun_covjek',
+    dictionary: 'čovek/ljudi',
+    extraInfo: N.t('extrainfo_covjek_plural_is_ljudi'),
     tags: [Tags.Human],
     gender: Genders.Masculine,
     isAnimate: true,
-    nominativ: new DeclensionByCount(singular: ['čoveka'], plural: ['']),
-    genitiv: new DeclensionByCount(singular: ['čoveka'], plural: ['']),
-    dativ: new DeclensionByCount(singular: ['čoveku'], plural: ['']),
-    akuzativ: new DeclensionByCount(singular: ['čoveka'], plural: ['']),
-    lokativ: new DeclensionByCount(singular: ['čoveku'], plural: ['']),
-    vokativ: new DeclensionByCount(singular: ['čoveče'], plural: ['']),
-    instrumental: new DeclensionByCount(singular: ['čovekom'], plural: ['']),
+    nominativ: new DeclensionByCount(singular: ['čovek'], plural: ['ljudi']),
+    genitiv: new DeclensionByCount(singular: ['čoveka'], plural: ['ljudi']),
+    dativ: new DeclensionByCount(singular: ['čoveku'], plural: ['ljudima']),
+    akuzativ: new DeclensionByCount(singular: ['čoveka'], plural: ['ljude']),
+    lokativ: new DeclensionByCount(singular: ['čoveku'], plural: ['ljudima']),
+    vokativ: new DeclensionByCount(singular: ['čoveče'], plural: ['ljudi']),
+    instrumental:
+        new DeclensionByCount(singular: ['čovekom'], plural: ['ljudima']),
   );
 
   static final Noun stol = Noun(
-    dictionary: 'stol',
+    dictionary: 'sto',
     tags: [Tags.FlatSurface, Tags.Furniture, Tags.Portable],
     gender: Genders.Masculine,
     isAnimate: false,
-    nominativ: new DeclensionByCount(singular: ['stol'], plural: ['stolovi']),
-    akuzativ: new DeclensionByCount(singular: ['stol'], plural: ['stolove']),
+    nominativ: new DeclensionByCount(singular: ['sto'], plural: ['stolovi']),
+    akuzativ: new DeclensionByCount(singular: ['sto'], plural: ['stolove']),
     instrumental:
         new DeclensionByCount(singular: ['stolom'], plural: ['stolovima']),
     lokativ: new DeclensionByCount(singular: ['stolu'], plural: ['stolovima']),
@@ -138,5 +142,39 @@ class NounsEkavian {
     vokativ: new DeclensionByCount(singular: ['mesecu'], plural: ['meseci']),
     instrumental:
         new DeclensionByCount(singular: ['mesecom'], plural: ['mesecima']),
+  );
+
+  static final Noun deca = Noun(
+    translationKey: 'noun_dijete',
+    dictionary: 'dete/deca',
+    extraInfo: N.t('extrainfo_djeca_declines_like_feminine_singular'),
+    tags: [Tags.Human],
+    gender: Genders.Neuter,
+    isAnimate: true,
+    nominativ: new DeclensionByCount(singular: ['dete'], plural: ['deca']),
+    genitiv: new DeclensionByCount(singular: ['deteta'], plural: ['dece']),
+    dativ: new DeclensionByCount(singular: ['detetu'], plural: ['deci']),
+    akuzativ: new DeclensionByCount(singular: ['dete'], plural: ['decu']),
+    lokativ: new DeclensionByCount(singular: ['detetu'], plural: ['deci']),
+    vokativ: new DeclensionByCount(singular: ['dete'], plural: ['deco']),
+    instrumental:
+        new DeclensionByCount(singular: ['detetom'], plural: ['decom']),
+  );
+
+  static final Noun prolece = Noun(
+    dictionary: 'proleće',
+    tags: [Tags.Season, Tags.Weather],
+    gender: Genders.Neuter,
+    isAnimate: false,
+    nominativ:
+        new DeclensionByCount(singular: ['proleće'], plural: ['proleća']),
+    genitiv: new DeclensionByCount(singular: ['proleća'], plural: ['proleća']),
+    dativ: new DeclensionByCount(singular: ['proleću'], plural: ['prolećima']),
+    akuzativ: new DeclensionByCount(singular: ['proleće'], plural: ['proleća']),
+    lokativ:
+        new DeclensionByCount(singular: ['proleću'], plural: ['prolećima']),
+    vokativ: new DeclensionByCount(singular: ['proleće'], plural: ['proleća']),
+    instrumental:
+        new DeclensionByCount(singular: ['prolećem'], plural: ['prolećima']),
   );
 }

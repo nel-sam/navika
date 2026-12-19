@@ -1,5 +1,13 @@
+import 'package:navika/lang_data/cases_exercises/akuzativ_exercises.dart';
+import 'package:navika/lang_data/cases_exercises/dativ_exercises.dart';
+import 'package:navika/lang_data/cases_exercises/genitiv_exercises.dart';
+import 'package:navika/lang_data/cases_exercises/instrumental_exercises.dart';
+import 'package:navika/lang_data/cases_exercises/locativ_exercises.dart';
 import 'package:navika/lang_data/cases_exercises/mixed_exercises.dart';
+import 'package:navika/lang_data/cases_exercises/nominativ_exercises.dart';
 import 'package:navika/lang_data/cases_exercises/number_counting_exercises.dart';
+import 'package:navika/lang_data/cases_exercises/vokativ_exercises.dart';
+import 'package:navika/lang_data/words/case_words.dart';
 import 'package:navika/lang_data/words/numbers.dart';
 import 'package:navika/models/adjective.dart';
 import 'package:navika/models/enums.dart';
@@ -14,6 +22,7 @@ import 'package:navika/state/content_generators/lokativ_generators.dart';
 import 'package:navika/state/content_generators/nominativ_generators.dart';
 import 'package:navika/state/content_generators/vokativ_generators.dart';
 import 'package:navika/utilities/cyrillic_script.dart';
+import 'package:navika/utilities/navika_helpers.dart';
 import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
 
@@ -68,8 +77,8 @@ class CaseDrillItem {
 
   /// How many things a counting sentence counts; null in other sentences.
   int? get count {
-    for (var blank = 0; blank < blankIndexes.length; blank++) {
-      final object = part(blank).actualObject;
+    for (final part in combo.sentenceParts) {
+      final object = part.actualObject;
       if (object is Adjective) {
         final value = CardinalNumbersBank.values[object.dictionary];
         if (value != null) return value;
@@ -225,3 +234,77 @@ List<String> caseDrillPoolKeys({
       dialect: dialect,
       isPremium: isPremium,
     ).map((combo) => CaseDrillItem(combo).studyKey).toList();
+
+/// Every sentence that can practice a specific word: those of each case, the
+/// mixed ones and the counting ones.
+List<PANCombo> allWordsPool({
+  required DialectType dialect,
+  required bool isPremium,
+}) {
+  final nominativ = NominativExercises(dialect);
+  final genitiv = GenitivExercises(dialect);
+  final dativ = DativExercises(dialect);
+  final akuzativ = AkuzativExercises(dialect);
+  final lokativ = LokativExercises(dialect);
+  final instrumental = InstrumentalExercises(dialect);
+  return [
+    ...nominativ.general,
+    ...nominativ.personalPronouns,
+    ...genitiv.general,
+    ...genitiv.personalPronouns,
+    ...dativ.general,
+    ...dativ.personalPronouns,
+    ...akuzativ.general,
+    ...akuzativ.personalPronouns,
+    ...VokativExercises(dialect).general,
+    ...lokativ.general,
+    ...lokativ.personalPronouns,
+    ...instrumental.general,
+    ...instrumental.personalPronouns,
+    if (isPremium) ...[
+      ...nominativ.premium,
+      ...genitiv.premium,
+      ...dativ.premium,
+      ...akuzativ.premium,
+      ...lokativ.premium,
+      ...instrumental.premium,
+    ],
+    ...MixedExercises(dialect).all,
+    ...countingDrillPool(dialect: dialect).map(_withNumberShown),
+  ];
+}
+
+/// The sentences of [pool] with a blank for at least one of [words].
+List<PANCombo> sentencesWith(Iterable<CaseWord> words, List<PANCombo> pool) =>
+    pool
+        .where((combo) => combo.sentenceParts.any((part) =>
+            part.isCorrectable &&
+            words.any((word) => word.matches(part.actualObject))))
+        .toList();
+
+/// The counting sentence [combo] with its number filled in, leaving only the
+/// noun to decline, and with the rule that decides the noun's form.
+PANCombo _withNumberShown(PANCombo combo) => PANCombo(
+      translation: combo.translation,
+      extraInfo: combo.extraInfo.isNotEmpty
+          ? combo.extraInfo
+          : N.t(CaseDrillItem(combo).countingRuleKey),
+      caseType: combo.caseType,
+      gender: combo.gender,
+      isPlural: combo.isPlural,
+      isAnimate: combo.isAnimate,
+      sentenceParts: [
+        for (final (index, part) in combo.sentenceParts.indexed)
+          if (part.isCorrectable && part.actualObject is Adjective)
+            CaseSentencePart(
+              displayValue: index == 0
+                  ? N.capitalizeFirstLetter(part.correctValues.first)
+                  : part.correctValues.first,
+              grammarType: part.grammarType,
+              actualObject: part.actualObject,
+              caseType: part.caseType,
+            )
+          else
+            part,
+      ],
+    );

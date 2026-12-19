@@ -1,12 +1,15 @@
 import 'package:navika/lang_data/words/adjectives.dart';
 import 'package:navika/lang_data/words/demonstrative_pronouns.dart';
+import 'package:navika/lang_data/words/ekavian/adjectives_ekavian.dart';
 import 'package:navika/lang_data/words/ekavian/nouns_ekavian.dart';
 import 'package:navika/lang_data/words/ijekavian/nouns_ijekavian.dart';
 import 'package:navika/lang_data/words/nouns.dart';
 import 'package:navika/lang_data/words/personal_pronouns.dart';
 import 'package:navika/lang_data/words/possessive-pronouns.dart';
+import 'package:navika/models/adjective.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/models/models.dart';
+import 'package:navika/models/noun.dart';
 import 'package:navika/utilities/navika_helpers.dart';
 import 'package:nrs_flutter_lib/enums.dart';
 
@@ -19,6 +22,17 @@ class GenitivExercises {
     this.isCroatian = dialect == DialectType.Croatia;
     this.isSerbian = dialect == DialectType.Serbia;
   }
+
+  Noun get _covjek => isSerbian ? NounsEkavian.covek : NounsIjekavian.covjek;
+  Noun get _djeca => isSerbian ? NounsEkavian.deca : NounsIjekavian.djeca;
+  Noun get _djevojka =>
+      isSerbian ? NounsEkavian.devojka : NounsIjekavian.djevojka;
+  Noun get _mjesto => isSerbian ? NounsEkavian.mesto : NounsIjekavian.mjesto;
+  Noun get _proljece =>
+      isSerbian ? NounsEkavian.prolece : NounBankGeneral.proljece;
+  Noun get _stol => isSerbian ? NounsEkavian.stol : NounsIjekavian.stol;
+  Adjective get _sretan =>
+      isSerbian ? AdjectivesEkavian.srecan : AdjectiveBankGeneral.sretan;
 
   List<PANCombo> get general => [
         PANCombo(
@@ -425,6 +439,297 @@ class GenitivExercises {
             ),
             CaseSentencePart(
               displayValue: isSerbian ? 'dolazi proleće' : 'dolazi proljeće',
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Masculine,
+          isPlural: false,
+          isAnimate: true,
+          translation: N.t('ex_Ovo_je_kuca_tog_covjeka'),
+          // Ovo je kuća tog čovjeka/čoveka
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Ovo je kuća tog'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: _covjek,
+              displayValue: _covjek.dictionary,
+              correctValues: _covjek.genitiv.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Masculine,
+          isPlural: true,
+          isAnimate: true,
+          extraInfo: N.t('extrainfo_covjek_plural_is_ljudi'),
+          translation: N.t('ex_U_gradu_je_bilo_mnogo_ljudi'),
+          // U gradu je bilo mnogo ljudi
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'U gradu je bilo mnogo'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: _covjek,
+              displayValue: _covjek.dictionary,
+              correctValues: _covjek.genitiv.plural,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Neuter,
+          isPlural: true,
+          isAnimate: true,
+          extraInfo: N.t('extrainfo_djeca_declines_like_feminine_singular'),
+          translation: N.t('ex_Ovo_su_igracke_moje_djece'),
+          // Ovo su igračke moje djece/dece
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Ovo su igračke'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PossessivePronounBank.moj,
+              displayValue: PossessivePronounBank.moj.dictionary,
+              correctValues:
+                  PossessivePronounBank.moj.genitiv!.feminine!.singular,
+              grammarType: GrammarTypes.possessivePronoun,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: _djeca,
+              displayValue: _djeca.dictionary,
+              correctValues: _djeca.genitiv.plural,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Neuter,
+          isPlural: true,
+          isAnimate: true,
+          extraInfo: N.t('extrainfo_djeca_declines_like_feminine_singular'),
+          translation: N.t('ex_Oni_jos_nemaju_djece'),
+          // Oni još nemaju djece/dece
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Oni još nemaju'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: _djeca,
+              displayValue: _djeca.dictionary,
+              correctValues: _djeca.genitiv.plural,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Neuter,
+          isPlural: false,
+          isAnimate: true,
+          translation: N.t('ex_Ime_djeteta_je_Marko'),
+          // Ime djeteta/deteta je Marko
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Ime'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: _djeca,
+              displayValue: _djeca.dictionary,
+              correctValues: _djeca.genitiv.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+            CaseSentencePart(displayValue: 'je Marko'),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType, gender: Genders.Neuter, isPlural: false,
+          isAnimate: false, translation: N.t('ex_U_autobusu_nema_mjesta'),
+// U autobusu nema mjesta/mesta
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'U autobusu nema'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: _mjesto,
+              displayValue: _mjesto.dictionary,
+              correctValues: _mjesto.genitiv.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType, gender: Genders.Feminine, isPlural: false,
+          isAnimate: true, translation: N.t('ex_Ovo_je_auto_njegove_djevojke'),
+// Ovo je auto njegove djevojke/devojke
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Ovo je auto'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PossessivePronounBank.njegov,
+              displayValue: PossessivePronounBank.njegov.dictionary,
+              correctValues:
+                  PossessivePronounBank.njegov.genitiv!.feminine!.singular,
+              grammarType: GrammarTypes.possessivePronoun,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: _djevojka,
+              displayValue: _djevojka.dictionary,
+              correctValues: _djevojka.genitiv.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType, gender: Genders.Masculine, isPlural: false,
+          isAnimate: false, translation: N.t('ex_Pas_spava_ispod_naseg_stola'),
+// Pas spava ispod našeg stola
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Pas spava ispod'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: PossessivePronounBank.nas,
+              displayValue: PossessivePronounBank.nas.dictionary,
+              correctValues:
+                  PossessivePronounBank.nas.genitiv!.masculine.singular,
+              grammarType: GrammarTypes.possessivePronoun,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: _stol,
+              displayValue: _stol.dictionary,
+              correctValues: _stol.genitiv.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        if (!isSerbian)
+          PANCombo(
+            caseType: caseType,
+            gender: Genders.Feminine,
+            isPlural: false,
+            isAnimate: false,
+            translation: N.t('ex_Ona_dolazi_iz_sretne_obitelji'),
+// Ona dolazi iz sretne obitelji
+            sentenceParts: [
+              CaseSentencePart(displayValue: 'Ona dolazi iz'),
+              CaseSentencePart(
+                isCorrectable: true,
+                actualObject: _sretan,
+                displayValue: _sretan.dictionary,
+                correctValues: _sretan.genitiv!.feminine!.singular,
+                grammarType: GrammarTypes.adjective,
+              ),
+              CaseSentencePart(
+                isCorrectable: true,
+                actualObject: NounsIjekavian.obitelj,
+                displayValue: NounsIjekavian.obitelj.dictionary,
+                correctValues: NounsIjekavian.obitelj.genitiv.singular,
+                grammarType: GrammarTypes.noun,
+              ),
+            ],
+          ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Masculine,
+          isPlural: false,
+          isAnimate: false,
+          translation: N.t('ex_Moj_prijatelj_je_iz_drugog_grada'),
+// Moj prijatelj je iz drugog grada
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Moj prijatelj je iz'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.drug,
+              displayValue: AdjectiveBankGeneral.drug.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.drug.genitiv!.masculine.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.grad,
+              displayValue: NounBankGeneral.grad.dictionary,
+              correctValues: NounBankGeneral.grad.genitiv.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Masculine,
+          isPlural: true,
+          isAnimate: true,
+          translation: N.t('ex_Poznajem_nekoliko_Srba_i_Hrvata'),
+// Poznajem nekoliko Srba i Hrvata
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Poznajem nekoliko'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.srbin,
+              displayValue: NounBankGeneral.srbin.dictionary,
+              correctValues: NounBankGeneral.srbin.genitiv.plural,
+              grammarType: GrammarTypes.noun,
+            ),
+            CaseSentencePart(displayValue: 'i'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.hrvat,
+              displayValue: NounBankGeneral.hrvat.dictionary,
+              correctValues: NounBankGeneral.hrvat.genitiv.plural,
+              grammarType: GrammarTypes.noun,
+            ),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType, gender: Genders.Neuter, isPlural: false,
+          isAnimate: false, translation: N.t('ex_Nema_proljeca_bez_kise'),
+// Nema proljeća/proleća bez kiše
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Nema'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: _proljece,
+              displayValue: _proljece.dictionary,
+              correctValues: _proljece.genitiv.singular,
+              grammarType: GrammarTypes.noun,
+            ),
+            CaseSentencePart(displayValue: 'bez kiše'),
+          ],
+        ),
+        PANCombo(
+          caseType: caseType,
+          gender: Genders.Feminine,
+          isPlural: false,
+          isAnimate: false,
+          translation: N.t('ex_Ne_volim_kraj_te_tuzne_knjige'),
+// Ne volim kraj te tužne knjige
+          sentenceParts: [
+            CaseSentencePart(displayValue: 'Ne volim kraj'),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: DemonstrativePronouns.taj,
+              displayValue: DemonstrativePronouns.taj.dictionary,
+              correctValues:
+                  DemonstrativePronouns.taj.genitiv!.feminine!.singular,
+              grammarType: GrammarTypes.demonstrativePronoun,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: AdjectiveBankGeneral.tuzan,
+              displayValue: AdjectiveBankGeneral.tuzan.dictionary,
+              correctValues:
+                  AdjectiveBankGeneral.tuzan.genitiv!.feminine!.singular,
+              grammarType: GrammarTypes.adjective,
+            ),
+            CaseSentencePart(
+              isCorrectable: true,
+              actualObject: NounBankGeneral.knjiga,
+              displayValue: NounBankGeneral.knjiga.dictionary,
+              correctValues: NounBankGeneral.knjiga.genitiv.singular,
+              grammarType: GrammarTypes.noun,
             ),
           ],
         ),

@@ -132,4 +132,46 @@ class AdjectivesEkavian {
       neuter: new DeclensionByGender(singular: [''], plural: ['']),
     ),
   );
+
+  static final Adjective srecan = Adjective(
+    dictionary: 'srećan',
+    nominativ: new Declension(
+      masculine:
+          new DeclensionByGender(singular: ['srećni'], plural: ['srećni']),
+      feminine:
+          new DeclensionByGender(singular: ['srećna'], plural: ['srećne']),
+      neuter: new DeclensionByGender(singular: ['srećno'], plural: ['srećna']),
+    ),
+    akuzativ: new Declension(
+      masculine:
+          new DeclensionByGender(singular: ['srećni'], plural: ['srećne']),
+      feminine:
+          new DeclensionByGender(singular: ['srećnu'], plural: ['srećne']),
+      neuter: new DeclensionByGender(singular: ['srećno'], plural: ['srećna']),
+    ),
+    instrumental: new Declension(
+      masculine:
+          new DeclensionByGender(singular: ['srećnim'], plural: ['srećnim']),
+      feminine:
+          new DeclensionByGender(singular: ['srećnom'], plural: ['srećnim']),
+      neuter:
+          new DeclensionByGender(singular: ['srećnim'], plural: ['srećnim']),
+    ),
+    lokativ: new Declension(
+      masculine:
+          new DeclensionByGender(singular: ['srećnom'], plural: ['srećnim']),
+      feminine:
+          new DeclensionByGender(singular: ['srećnoj'], plural: ['srećnim']),
+      neuter:
+          new DeclensionByGender(singular: ['srećnom'], plural: ['srećnim']),
+    ),
+    genitiv: new Declension(
+      masculine:
+          new DeclensionByGender(singular: ['srećnog'], plural: ['srećnih']),
+      feminine:
+          new DeclensionByGender(singular: ['srećne'], plural: ['srećnih']),
+      neuter:
+          new DeclensionByGender(singular: ['srećnog'], plural: ['srećnih']),
+    ),
+  );
 }
