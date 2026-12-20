@@ -13,6 +13,7 @@ import 'package:navika/utilities/navika_helpers.dart';
 import 'package:navika/widgets/exercises/cyrillic/cyrillic_chart.dart';
 import 'package:navika/widgets/shared/exercise_actions.dart';
 import 'package:navika/widgets/shared/exercise_header_toggle.dart';
+import 'package:navika/widgets/shared/exercise_scaffold.dart';
 import 'package:navika/widgets/shared/nav_chart_button.dart';
 import 'package:navika/widgets/shared/nav_exercise_reward_sheet.dart';
 import 'package:navika/widgets/shared/nav_hero_card.dart';
@@ -314,88 +315,71 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession> {
 
   @override
   Widget build(BuildContext context) {
-    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    return GestureDetector(
-      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-      child: Scaffold(
-        body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 20, 4),
-                child: NavPageHeader(
-                  title: N.t('cyrillic'),
-                  trailing: [
-                    ExerciseHeaderInfoButton(
-                      tooltip: N.t('coachTip'),
-                      onPressed: _showCoachTip,
-                    ),
-                    ExerciseHeaderToggle(
-                      label: 'EN',
-                      tooltip: N.t('translation'),
-                      isSelected: _display.showTranslations,
-                      onPressed: () => _setDisplay(
-                        _display.copyWith(
-                          showTranslations: !_display.showTranslations,
-                        ),
-                      ),
-                    ),
-                  ],
+    return ExerciseScaffold(
+      header: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 8, 20, 4),
+            child: NavPageHeader(
+              title: N.t('cyrillic'),
+              trailing: [
+                ExerciseHeaderInfoButton(
+                  tooltip: N.t('coachTip'),
+                  onPressed: _showCoachTip,
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 14),
-                child: NavSessionProgress(
-                  currentIndex: _index,
-                  total: _items.length,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
-                  child: Column(
-                    children: [
-                      _buildHero(),
-                      const SizedBox(height: 18),
-                      _buildAnswer(),
-                    ],
-                  ),
-                ),
-              ),
-              if (!keyboardOpen)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: NavChartButton(
-                    text: N.t('cyrillicChart'),
-                    chart: (_) => CyrillicChart(
-                      latinString: _item.latin,
-                      cyrillicString: _item.cyrillic,
+                ExerciseHeaderToggle(
+                  label: 'EN',
+                  tooltip: N.t('translation'),
+                  isSelected: _display.showTranslations,
+                  onPressed: () => _setDisplay(
+                    _display.copyWith(
+                      showTranslations: !_display.showTranslations,
                     ),
                   ),
                 ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
-                child: ExerciseActions(
-                  // Going back is free; only Next counts as leaving.
-                  onPrevious: _index == 0 ? null : () => _goTo(_index - 1),
-                  onHint: _item.attempt.completionHandled || _item.isSolved
-                      ? null
-                      : () => _inputKey.currentState?.giveHint(),
-                  onNext: _next,
-                  nextLabel: N.t(_isLast ? 'finishSession' : 'next'),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 14),
+            child: NavSessionProgress(
+              currentIndex: _index,
+              total: _items.length,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ),
+        ],
+      ),
+      bodyBuilder: (context, typing) => Column(
+        children: [
+          _buildHero(typing),
+          SizedBox(height: typing ? 10 : 18),
+          _buildAnswer(),
+        ],
+      ),
+      chartButton: NavChartButton(
+        text: N.t('cyrillicChart'),
+        chart: (_) => CyrillicChart(
+          latinString: _item.latin,
+          cyrillicString: _item.cyrillic,
         ),
+      ),
+      actions: ExerciseActions(
+        // Going back is free; only Next counts as leaving.
+        onPrevious: _index == 0 ? null : () => _goTo(_index - 1),
+        onHint: _item.attempt.completionHandled || _item.isSolved
+            ? null
+            : () => _inputKey.currentState?.giveHint(),
+        onNext: _next,
+        nextLabel: N.t(_isLast ? 'finishSession' : 'next'),
       ),
     );
   }
 
   /// The Latin sentence, with the part already written in Cyrillic in the
-  /// accent color.
-  Widget _buildHero() {
+  /// accent color. Only the sentence is left while [typing], to fit above the
+  /// keyboard.
+  Widget _buildHero(bool typing) {
     final colorScheme = Theme.of(context).colorScheme;
     final textColor = colorScheme.onInverseSurface;
     final latin = _item.latin;
@@ -405,9 +389,11 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession> {
     return NavHeroCard(
       child: Column(
         children: [
-          StitchBorder(color: _accent),
+          if (!typing) StitchBorder(color: _accent),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+            padding: typing
+                ? const EdgeInsets.fromLTRB(16, 10, 16, 10)
+                : const EdgeInsets.fromLTRB(20, 14, 20, 14),
             child: Column(
               children: [
                 Text.rich(
@@ -422,7 +408,7 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession> {
                   ),
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 30,
+                    fontSize: typing ? 22 : 30,
                     height: 1.2,
                     fontWeight: FontWeight.w900,
                     letterSpacing: -0.8,
@@ -430,47 +416,48 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession> {
                   ),
                 ),
                 if (_display.showTranslations && translation.isNotEmpty) ...[
-                  const SizedBox(height: 8),
+                  SizedBox(height: typing ? 4 : 8),
                   Text(
                     translation,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 17,
+                      fontSize: typing ? 15 : 17,
                       fontWeight: FontWeight.w700,
                       color: _accent,
                     ),
                   ),
                 ],
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      N.t('mastery'),
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: textColor.withValues(alpha: 0.85),
+                if (!typing) const SizedBox(height: 12),
+                if (!typing)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        N.t('mastery'),
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: textColor.withValues(alpha: 0.85),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    CMasteryDashes(
-                      completedCount: widget.store
-                          .completedPracticeCount(_item.studyKey)
-                          .clamp(0, _mastery),
-                      total: _mastery,
-                      segmentWidth: 18,
-                      segmentHeight: 8,
-                      spacing: 4,
-                      filledColor: _accent,
-                      emptyColor: textColor.withValues(alpha: 0.25),
-                    ),
-                  ],
-                ),
+                      const SizedBox(width: 10),
+                      CMasteryDashes(
+                        completedCount: widget.store
+                            .completedPracticeCount(_item.studyKey)
+                            .clamp(0, _mastery),
+                        total: _mastery,
+                        segmentWidth: 18,
+                        segmentHeight: 8,
+                        spacing: 4,
+                        filledColor: _accent,
+                        emptyColor: textColor.withValues(alpha: 0.25),
+                      ),
+                    ],
+                  ),
               ],
             ),
           ),
-          StitchBorder(color: _accent, pointsDown: false),
+          if (!typing) StitchBorder(color: _accent, pointsDown: false),
         ],
       ),
     );
@@ -503,7 +490,6 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession> {
           onChanged: _onChanged,
           // Whole sentences have too many letters for a dot each.
           showProgressDots: false,
-          scrollPadding: NavUniversalTextInputWrapper.revealActionsBelow,
         ),
       ],
     );

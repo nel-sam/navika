@@ -4,14 +4,20 @@ import 'package:navika/models/enums.dart';
 import 'package:navika/nav_themes.dart';
 import 'package:navika/utilities/bold_markup.dart';
 import 'package:navika/utilities/navika_helpers.dart';
+import 'package:navika/widgets/grammar-guides/declension-guide/child_widgets/gender_sheet.dart';
 import 'package:navika/widgets/shared/nav_card.dart';
 
 /// The case's endings by gender and number, then what the marked cells and
 /// the asterisks mean.
 class DeclensionTableCard extends StatelessWidget {
-  const DeclensionTableCard({super.key, required this.table});
+  const DeclensionTableCard({
+    super.key,
+    required this.table,
+    required this.dialect,
+  });
 
   final DeclensionTable table;
+  final DialectType dialect;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +32,7 @@ class DeclensionTableCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
           child: Column(
             children: [
-              _HeaderRow(),
+              _HeaderRow(dialect: dialect),
               const SizedBox(height: 6),
               _Row(
                 label: N.t('singular'),
@@ -103,37 +109,62 @@ class DeclensionTableCard extends StatelessWidget {
   }
 }
 
-/// The gender of each column.
+/// The gender of each column. Opens the sheet on how nouns get their gender.
 class _HeaderRow extends StatelessWidget {
+  const _HeaderRow({required this.dialect});
+
+  final DialectType dialect;
+
   @override
   Widget build(BuildContext context) {
     final colors = NavikaThemeColors.of(context);
-    return Row(
-      children: [
-        const SizedBox(width: _labelWidth),
-        for (final (gender, color, key) in [
-          (Genders.Feminine, colors.feminine, 'fem'),
-          (Genders.Masculine, colors.masculine, 'masc'),
-          (Genders.Neuter, colors.neuter, 'neut'),
-        ])
-          Expanded(
-            child: Column(
-              children: [
-                Icon(N.getGenderIcon(gender), color: color, size: 20),
-                const SizedBox(height: 2),
-                Text(
-                  N.t(key).toUpperCase(),
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 0.8,
-                    color: color,
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: () => showGenderSheet(context: context, dialect: dialect),
+        borderRadius: BorderRadius.circular(14),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            children: [
+              SizedBox(
+                width: _labelWidth,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Icon(
+                    Icons.info_outline_rounded,
+                    size: 22,
+                    color: Theme.of(context).colorScheme.primary,
+                    semanticLabel: N.t('genderGuideTitle'),
                   ),
                 ),
-              ],
-            ),
+              ),
+              for (final (gender, color, key) in [
+                (Genders.Feminine, colors.feminine, 'fem'),
+                (Genders.Masculine, colors.masculine, 'masc'),
+                (Genders.Neuter, colors.neuter, 'neut'),
+              ])
+                Expanded(
+                  child: Column(
+                    children: [
+                      Icon(N.getGenderIcon(gender), color: color, size: 20),
+                      const SizedBox(height: 2),
+                      Text(
+                        N.t(key).toUpperCase(),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.8,
+                          color: color,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ),
-      ],
+        ),
+      ),
     );
   }
 }

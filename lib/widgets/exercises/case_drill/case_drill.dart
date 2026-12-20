@@ -23,6 +23,7 @@ import 'package:navika/widgets/grammar-guides/declension-guide/declension_guide.
 import 'package:navika/widgets/grammar-guides/number_guide/number_guide.dart';
 import 'package:navika/widgets/shared/exercise_actions.dart';
 import 'package:navika/widgets/shared/exercise_header_toggle.dart';
+import 'package:navika/widgets/shared/exercise_scaffold.dart';
 import 'package:navika/widgets/shared/nav_universal_text_input_wrapper.dart';
 import 'package:navika/widgets/shared/nav_chart_button.dart';
 import 'package:navika/widgets/shared/nav_exercise_reward_sheet.dart';
@@ -399,80 +400,68 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
       );
     }
 
-    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 20, 4),
-              child: NavPageHeader(
-                title: widget.title,
-                trailing: _headerToggles(),
-              ),
+    return ExerciseScaffold(
+      header: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 8, 20, 4),
+            child: NavPageHeader(
+              title: widget.title,
+              trailing: _headerToggles(),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 14),
-              child: NavSessionProgress(
-                currentIndex: _index,
-                total: _items.length,
-                color: _accent,
-              ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 14),
+            child: NavSessionProgress(
+              currentIndex: _index,
+              total: _items.length,
+              color: _accent,
             ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
-                child: Column(
-                  children: [
-                    _buildHero(),
-                    const SizedBox(height: 14),
-                    _buildTags(),
-                    const SizedBox(height: 14),
-                    _buildQuestion(),
-                    if (widget.isCounting) _buildCountingRule(),
-                  ],
-                ),
-              ),
-            ),
-            if (!keyboardOpen)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: NavChartButton(
-                  text: N.t(widget.isCounting ? 'numberGuide' : 'caseChart'),
-                  chart: (_) {
-                    if (widget.isCounting) {
-                      return NumberGuide(
-                        dialect: widget.settings.dialectType,
-                        initialTab: NumberGuideTab.counting,
-                      );
-                    }
-                    final caseType = _caseOf(_item.activePart);
-                    return DeclensionGuide(
-                      dialect: widget.settings.dialectType,
-                      startingCase:
-                          CaseInfo.all.any((info) => info.caseType == caseType)
-                              ? caseType
-                              : Cases.Nom,
-                    );
-                  },
-                ),
-              ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
-              child: ExerciseActions(
-                // Going back is free; only Next counts as leaving.
-                onPrevious: _index == 0 ? null : () => _goTo(_index - 1),
-                onHint: _item.attempt.completionHandled ||
-                        _item.isSolved(_item.activeBlank)
-                    ? null
-                    : () =>
-                        _inputKey(_item.activeBlank).currentState?.giveHint(),
-                onNext: _next,
-                nextLabel: N.t(_isLast ? 'finishSession' : 'next'),
-              ),
-            ),
+          ),
+        ],
+      ),
+      bodyBuilder: (context, typing) => Column(
+        children: [
+          if (typing) _buildCompactHero() else _buildHero(),
+          SizedBox(height: typing ? 8 : 14),
+          if (!typing) ...[
+            _buildTags(),
+            const SizedBox(height: 14),
           ],
-        ),
+          KeyedSubtree(
+            key: const ValueKey('sentence'),
+            child: _buildQuestion(typing),
+          ),
+          if (widget.isCounting) _buildCountingRule(),
+        ],
+      ),
+      chartButton: NavChartButton(
+        text: N.t(widget.isCounting ? 'numberGuide' : 'caseChart'),
+        chart: (_) {
+          if (widget.isCounting) {
+            return NumberGuide(
+              dialect: widget.settings.dialectType,
+              initialTab: NumberGuideTab.counting,
+            );
+          }
+          final caseType = _caseOf(_item.activePart);
+          return DeclensionGuide(
+            dialect: widget.settings.dialectType,
+            startingCase: CaseInfo.all.any((info) => info.caseType == caseType)
+                ? caseType
+                : Cases.Nom,
+          );
+        },
+      ),
+      actions: ExerciseActions(
+        // Going back is free; only Next counts as leaving.
+        onPrevious: _index == 0 ? null : () => _goTo(_index - 1),
+        onHint:
+            _item.attempt.completionHandled || _item.isSolved(_item.activeBlank)
+                ? null
+                : () => _inputKey(_item.activeBlank).currentState?.giveHint(),
+        onNext: _next,
+        nextLabel: N.t(_isLast ? 'finishSession' : 'next'),
       ),
     );
   }
@@ -587,15 +576,51 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
     );
   }
 
+  /// The word and its tags alone, to fit above the keyboard.
+  Widget _buildCompactHero() {
+    final textColor = Theme.of(context).colorScheme.onInverseSurface;
+    return NavHeroCard(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text.rich(
+                widget.isCounting
+                    ? _countedThing(compact: true)
+                    : _heroWord(compact: true),
+                maxLines: 1,
+              ),
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                _tags().join(' · '),
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: textColor.withValues(alpha: 0.85),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// The word to decline, and its ending once it is solved.
-  TextSpan _heroWord() {
+  TextSpan _heroWord({bool compact = false}) {
     final blank = _item.activeBlank;
     final isSolved = _item.isSolved(blank);
     final wordStyle = TextStyle(
-      fontSize: 52,
+      fontSize: compact ? 30 : 52,
       height: 1.1,
       fontWeight: FontWeight.w900,
-      letterSpacing: -1.5,
+      letterSpacing: compact ? -0.8 : -1.5,
       color: Theme.of(context).colorScheme.onInverseSurface,
     );
     final dictionary = _script(_item.dictionary(blank));
@@ -611,7 +636,7 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
 
   /// What a counting sentence counts, e.g. "1 city", or "1 grad" without
   /// translations.
-  TextSpan _countedThing() {
+  TextSpan _countedThing({bool compact = false}) {
     final count = _item.count;
     final noun = _item.noun;
     final key = noun?.translationKey;
@@ -622,40 +647,47 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
             : _script(noun.dictionary);
     return TextSpan(
       style: TextStyle(
-        fontSize: 46,
+        fontSize: compact ? 28 : 46,
         height: 1.1,
         fontWeight: FontWeight.w900,
-        letterSpacing: -1.4,
+        letterSpacing: compact ? -0.8 : -1.4,
         color: Theme.of(context).colorScheme.onInverseSurface,
       ),
       children: [
         if (count != null)
           TextSpan(
             text: '$count ',
-            style: TextStyle(fontSize: 64, color: _heroAccent),
+            style: TextStyle(
+              fontSize: compact ? 34 : 64,
+              color: _heroAccent,
+            ),
           ),
         TextSpan(text: word),
       ],
     );
   }
 
-  Widget _buildTags() {
+  /// Number, gender and animacy: what the ending depends on.
+  List<String> _tags() {
     final combo = _item.combo;
     final numberTag = _item.numberTagKey;
-    final tags = [
+    return [
       if (numberTag != null) N.t(numberTag),
       if (combo.gender == Genders.Masculine) N.t('masculine'),
       if (combo.gender == Genders.Feminine) N.t('feminine'),
       if (combo.gender == Genders.Neuter) N.t('neuter'),
       if (!widget.isCounting) N.t(combo.isAnimate ? 'animate' : 'inanimate'),
     ];
+  }
+
+  Widget _buildTags() {
     final colorScheme = Theme.of(context).colorScheme;
     return Wrap(
       alignment: WrapAlignment.center,
       spacing: 8,
       runSpacing: 8,
       children: [
-        for (final tag in tags)
+        for (final tag in _tags())
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
@@ -675,15 +707,15 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
     );
   }
 
-  Widget _buildQuestion() {
+  Widget _buildQuestion(bool typing) {
     final colorScheme = Theme.of(context).colorScheme;
     final navikaColors = NavikaThemeColors.of(context);
     final item = _item;
     final blank = item.activeBlank;
     final fieldKey = item.answerField(blank).key;
     final sentenceStyle = TextStyle(
-      fontSize: 24,
-      height: 1.4,
+      fontSize: typing ? 20 : 24,
+      height: typing ? 1.3 : 1.4,
       fontWeight: FontWeight.w800,
       letterSpacing: -0.4,
       color: colorScheme.onSurface,
@@ -731,7 +763,9 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
+      padding: typing
+          ? const EdgeInsets.fromLTRB(16, 12, 16, 14)
+          : const EdgeInsets.fromLTRB(24, 22, 24, 24),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(32),
@@ -750,13 +784,13 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
               item.combo.translation,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 17,
+                fontSize: typing ? 15 : 17,
                 fontWeight: FontWeight.w500,
                 color: colorScheme.onSurfaceVariant,
               ),
             ),
           ],
-          const SizedBox(height: 16),
+          SizedBox(height: typing ? 10 : 16),
           if (widget.isCounting)
             _buildCountingInputs()
           else

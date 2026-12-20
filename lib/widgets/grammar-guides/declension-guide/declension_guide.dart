@@ -136,7 +136,10 @@ class _DeclensionGuideState extends State<DeclensionGuide> {
                       accent: accent,
                     ),
                     _Heading(N.t('declension')),
-                    DeclensionTableCard(table: content.table),
+                    DeclensionTableCard(
+                      table: content.table,
+                      dialect: widget.dialect,
+                    ),
                     _Heading(N.t('guidePersonalPronouns')),
                     if (content.pronounNote != null)
                       Padding(

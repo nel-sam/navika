@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:navika/lang_data/declension_guide_content.dart';
+import 'package:navika/lang_data/gender_guide_content.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/nav_themes.dart';
 import 'package:navika/widgets/grammar-guides/declension-guide/child_widgets/declension_hero.dart';
@@ -51,7 +52,17 @@ void main() {
           if (!strings.containsKey(key)) missing.add(key);
         }
 
+        ['genderGuideTitle', 'genderGuideIntro', 'genderGuideTip']
+            .forEach(check);
         for (final dialect in DialectType.values) {
+          for (final gender in GenderGuideContent.of(dialect)) {
+            check(gender.nameKey);
+            check(gender.ruleKey);
+            if (gender.exceptionKey != null) check(gender.exceptionKey!);
+            for (final example in [...gender.examples, ...gender.exceptions]) {
+              check(example.translationKey);
+            }
+          }
           for (final caseType in DeclensionGuideContent.order) {
             final content = DeclensionGuideContent.of(caseType, dialect);
             check(content.introKey);
@@ -147,6 +158,41 @@ void main() {
     expect(_heroCase(tester), 'Lokativ');
     expect(find.bySemanticsLabel(RegExp('^Next:')), findsNothing);
   });
+
+  for (final (dialect, word) in [
+    (DialectType.Serbia, 'moja devojka'),
+    (DialectType.Croatia, 'moja djevojka'),
+    (DialectType.Bosnia, 'moja djevojka'),
+  ]) {
+    for (final locale in const [Locale('en', 'US'), Locale('es', 'MX')]) {
+      testWidgets(
+          'the gender row opens the gender sheet, ${dialect.name}, $locale',
+          (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          _app(DeclensionGuide(dialect: dialect), locale: locale),
+        );
+        await tester.pumpAndSettle();
+
+        final row = find.text('FEM');
+        await tester.ensureVisible(row);
+        await tester.pumpAndSettle();
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+        expect(find.text(word, findRichText: true), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        final close = find.byType(FilledButton).last;
+        await tester.ensureVisible(close);
+        await tester.pumpAndSettle();
+        await tester.tap(close);
+        await tester.pumpAndSettle();
+        expect(find.text(word, findRichText: true), findsNothing);
+      });
+    }
+  }
 
   testWidgets('opens on the case it is given', (tester) async {
     await tester.pumpWidget(_app(

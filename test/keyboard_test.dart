@@ -13,8 +13,11 @@ import 'package:navika/widgets/exercises/cyrillic/cyrillic_drill.dart';
 import 'package:navika/widgets/exercises/verb_drill/verb_drill.dart';
 import 'package:navika/widgets/menus/cards/exercise_row_card.dart';
 import 'package:navika/widgets/menus/case_type_menu.dart';
+import 'package:navika/widgets/shared/exercise_actions.dart';
+import 'package:navika/widgets/shared/exercise_header_info_button.dart';
 import 'package:navika/widgets/shared/keyboard_inset_above_footer.dart';
 import 'package:navika/widgets/shared/nav_chart_button.dart';
+import 'package:navika/widgets/shared/nav_hero_card.dart';
 import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
 import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -134,6 +137,37 @@ Future<void> _closeKeyboard(WidgetTester tester, _Phone phone) async {
   _expectNoException(tester, 'closed');
 }
 
+/// Fails unless the question, the input and the buttons are all on screen:
+/// above the keyboard, not scrolled away, and not touching each other.
+void _expectQuestionVisible(WidgetTester tester, _Phone phone) {
+  final input = find.byType(CUniversalTextInput).first;
+  final viewport = tester.getRect(
+    find.ancestor(of: input, matching: find.byType(Scrollable)).first,
+  );
+  // No question fits whole above the keyboard of the smallest screen; the
+  // input and the buttons still have to.
+  final fitsQuestion = phone.size.height > 600;
+  for (final finder in [
+    if (fitsQuestion) find.byType(NavHeroCard),
+    input,
+  ]) {
+    final rect = tester.getRect(finder);
+    final reason = '$finder at $rect, visible part $viewport';
+    expect(rect.top, greaterThanOrEqualTo(viewport.top - 0.5), reason: reason);
+    expect(
+      rect.bottom,
+      lessThanOrEqualTo(viewport.bottom + 0.5),
+      reason: reason,
+    );
+  }
+  final actions = tester.getRect(find.byType(ExerciseActions));
+  expect(actions.top - viewport.bottom, greaterThanOrEqualTo(8));
+  expect(
+    actions.bottom,
+    lessThanOrEqualTo(phone.size.height - phone.keys),
+  );
+}
+
 void main() {
   // A tap that misses its button would make a test pass without testing it.
   WidgetController.hitTestWarningShouldBeFatal = true;
@@ -156,6 +190,8 @@ void main() {
             tester.state<CUniversalTextInputState>(input).hasFocus,
             isTrue,
           );
+
+          _expectQuestionVisible(tester, phone);
 
           // Typing the first letter, then the whole answer.
           final answer =
@@ -180,7 +216,13 @@ void main() {
         _expectNoException(tester, 'hint');
 
         // The coach tip opens while the keyboard is still up.
-        await tester.tap(find.byIcon(Icons.info_outline).first);
+        // A short screen has no room for its button while typing.
+        final infoButton = find.byType(ExerciseHeaderInfoButton);
+        if (phone.size.height < 700) {
+          expect(infoButton, findsNothing);
+          await _closeKeyboard(tester, phone);
+        }
+        await tester.tap(infoButton);
         await tester.pumpAndSettle();
         _expectNoException(tester, 'coach tip');
         final sheet = find.byType(CCoachTipSheet);
@@ -192,6 +234,23 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
         _expectNoException(tester, 'next');
         await _closeKeyboard(tester, phone);
+      });
+
+      testWidgets('$name, $phoneName, tapping outside closes the keyboard',
+          (tester) async {
+        await _pumpPage(tester, phone, drill());
+        await _openKeyboard(tester, phone);
+        final input = find.byType(CUniversalTextInput).first;
+        // The page margin, beside the question.
+        await tester.tapAt(Offset(8, phone.top + 100));
+        await tester.pump();
+        expect(
+          tester.state<CUniversalTextInputState>(input).hasFocus,
+          isFalse,
+        );
+        await _closeKeyboard(tester, phone);
+        expect(find.byType(NavChartButton), findsOneWidget);
+        expect(find.byType(ExerciseHeaderInfoButton), findsOneWidget);
       });
     }
 

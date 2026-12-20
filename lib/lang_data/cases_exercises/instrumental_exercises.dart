@@ -137,7 +137,7 @@ class InstrumentalExercises {
           caseType: caseType,
           gender: NounBankGeneral.macka.gender,
           isPlural: true,
-          isAnimate: false,
+          isAnimate: true,
           translation: N.t('ex_Cesto_secem_sa_svojim_crnim_mackama'),
           // Često šećem sa svojim crnim mačkama
           sentenceParts: [

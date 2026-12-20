@@ -19,6 +19,7 @@ import 'package:navika/widgets/exercises/verb_drill/verb_answer_cell.dart';
 import 'package:navika/widgets/exercises/verb_drill/verb_chart.dart';
 import 'package:navika/widgets/shared/exercise_actions.dart';
 import 'package:navika/widgets/shared/exercise_header_toggle.dart';
+import 'package:navika/widgets/shared/exercise_scaffold.dart';
 import 'package:navika/widgets/shared/nav_universal_text_input_wrapper.dart';
 import 'package:navika/widgets/shared/nav_chart_button.dart';
 import 'package:navika/widgets/shared/nav_exercise_reward_sheet.dart';
@@ -319,52 +320,31 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
       );
     }
 
-    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 20, 8),
-              child: NavPageHeader(title: title, trailing: _headerToggles()),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildHero(),
-                    const SizedBox(height: 14),
-                    _buildActiveForm(),
-                    const SizedBox(height: 18),
-                    _buildGrid(),
-                  ],
-                ),
-              ),
-            ),
-            if (!keyboardOpen)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: NavChartButton(text: N.t('verbChart'), chart: _chart),
-              ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
-              child: ExerciseActions(
-                // Going back is free; only Next counts as leaving the verb.
-                onPrevious: _index == 0 ? null : () => _goTo(_index - 1),
-                onHint: _item.attempt.completionHandled ||
-                        _item.isSolved(_item.activeForm)
-                    ? null
-                    : () => _inputKey(_item.activeForm.key)
-                        .currentState
-                        ?.giveHint(),
-                onNext: _next,
-                nextLabel: N.t(_isLast ? 'finishSession' : 'nextVerb'),
-              ),
-            ),
-          ],
-        ),
+    return ExerciseScaffold(
+      header: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 8, 20, 12),
+        child: NavPageHeader(title: title, trailing: _headerToggles()),
+      ),
+      bodyBuilder: (context, typing) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (typing) _buildCompactHero() else _buildHero(),
+          SizedBox(height: typing ? 8 : 14),
+          _buildActiveForm(),
+          const SizedBox(height: 18),
+          _buildGrid(),
+        ],
+      ),
+      chartButton: NavChartButton(text: N.t('verbChart'), chart: _chart),
+      actions: ExerciseActions(
+        // Going back is free; only Next counts as leaving the verb.
+        onPrevious: _index == 0 ? null : () => _goTo(_index - 1),
+        onHint: _item.attempt.completionHandled ||
+                _item.isSolved(_item.activeForm)
+            ? null
+            : () => _inputKey(_item.activeForm.key).currentState?.giveHint(),
+        onNext: _next,
+        nextLabel: N.t(_isLast ? 'finishSession' : 'nextVerb'),
       ),
     );
   }
@@ -485,6 +465,46 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
     );
   }
 
+  /// The verb and its meaning on one line, to fit above the keyboard.
+  Widget _buildCompactHero() {
+    final colorScheme = Theme.of(context).colorScheme;
+    return NavHeroCard(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: SizedBox(
+        width: double.infinity,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: _script(_item.verb.infinitive),
+                  style: TextStyle(
+                    fontSize: 30,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.8,
+                    color: colorScheme.onInverseSurface,
+                  ),
+                ),
+                if (_display.showTranslations)
+                  TextSpan(
+                    text: '  '
+                        '${_item.verb.getTranslation(context).toString().toLowerCase()}',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: colorScheme.inversePrimary,
+                    ),
+                  ),
+              ],
+            ),
+            maxLines: 1,
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildActiveForm() {
     final colorScheme = Theme.of(context).colorScheme;
     final item = _item;
@@ -546,8 +566,8 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
           inputKey: _inputKey(form.key),
           fieldKey: form.key,
           value: item.input(form.key),
-          correctValues: item.correctValues(form,
-              cyrillicFirst: _display.showCyrillic),
+          correctValues:
+              item.correctValues(form, cyrillicFirst: _display.showCyrillic),
           onChanged: (value) => _onChanged(form, value),
           autofocus: _autofocus,
         ),
