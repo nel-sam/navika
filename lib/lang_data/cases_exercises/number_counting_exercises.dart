@@ -6,6 +6,7 @@ import 'package:navika/models/enums.dart';
 import 'package:navika/models/models.dart';
 import 'package:navika/utilities/navika_helpers.dart';
 import 'package:nrs_flutter_lib/enums.dart';
+import 'package:navika/models/adjective.dart';
 import 'package:navika/models/noun.dart';
 
 class NumberCountingExercises {
@@ -17,6 +18,8 @@ class NumberCountingExercises {
   }
 
   Noun get _covjek => isSerbian ? NounsEkavian.covek : NounsIjekavian.covjek;
+
+  Adjective get _dva => CardinalNumbersBank.dva(dialect);
 
   // TODO: Add extraninfos
 
@@ -32,7 +35,7 @@ class NumberCountingExercises {
             CaseSentencePart(
               isCorrectable: true,
               showTableInHelpGuide: false,
-              actualObject: CardinalNumbersBank.dva,
+              actualObject: _dva,
               displayValue: '',
               correctValues: [isSerbian ? 'dve' : 'dvije'],
               grammarType: GrammarTypes.adjective,
@@ -111,7 +114,7 @@ class NumberCountingExercises {
           translation: N.t('ex_Zivim_ovdje_vec_cetiri_godine'),
           // Živim ovdje već četiri godine
           sentenceParts: [
-            CaseSentencePart(displayValue: 'Živim ovdje već'),
+            CaseSentencePart(displayValue: isSerbian ? 'Živim ovde već' : 'Živim ovdje već'),
             CaseSentencePart(
               isCorrectable: true,
               showTableInHelpGuide: false,
@@ -295,7 +298,7 @@ class NumberCountingExercises {
             CaseSentencePart(
               isCorrectable: true,
               showTableInHelpGuide: false,
-              actualObject: CardinalNumbersBank.dva,
+              actualObject: _dva,
               displayValue: '',
               correctValues: ['dva'],
               grammarType: GrammarTypes.adjective,
@@ -322,7 +325,7 @@ class NumberCountingExercises {
             CaseSentencePart(
               isCorrectable: true,
               showTableInHelpGuide: false,
-              actualObject: CardinalNumbersBank.dva,
+              actualObject: _dva,
               displayValue: '',
               correctValues: ['dva'],
               grammarType: GrammarTypes.adjective,
@@ -349,7 +352,7 @@ class NumberCountingExercises {
             CaseSentencePart(
               isCorrectable: true,
               showTableInHelpGuide: false,
-              actualObject: CardinalNumbersBank.dva,
+              actualObject: _dva,
               displayValue: '',
               correctValues: [isSerbian ? 'dve' : 'dvije'],
               grammarType: GrammarTypes.adjective,
@@ -610,7 +613,7 @@ class NumberCountingExercises {
             CaseSentencePart(
               isCorrectable: true,
               showTableInHelpGuide: false,
-              actualObject: CardinalNumbersBank.dva,
+              actualObject: _dva,
               displayValue: '',
               correctValues: ['dva'],
               grammarType: GrammarTypes.adjective,

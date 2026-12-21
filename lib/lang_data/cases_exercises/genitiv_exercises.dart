@@ -29,7 +29,7 @@ class GenitivExercises {
       isSerbian ? NounsEkavian.devojka : NounsIjekavian.djevojka;
   Noun get _mjesto => isSerbian ? NounsEkavian.mesto : NounsIjekavian.mjesto;
   Noun get _proljece =>
-      isSerbian ? NounsEkavian.prolece : NounBankGeneral.proljece;
+      isSerbian ? NounsEkavian.prolece : NounsIjekavian.proljece;
   Noun get _stol => isSerbian ? NounsEkavian.stol : NounsIjekavian.stol;
   Adjective get _sretan =>
       isSerbian ? AdjectivesEkavian.srecan : AdjectiveBankGeneral.sretan;
@@ -800,7 +800,7 @@ class GenitivExercises {
           translation: N.t('ex_Kako_cu_zivjeti_bez_nje'),
           // Kako ću živjeti bez nje?
           sentenceParts: [
-            CaseSentencePart(displayValue: 'Kako ću živjeti bez'),
+            CaseSentencePart(displayValue: 'Kako ću ${isSerbian ? 'živeti' : 'živjeti'} bez'),
             CaseSentencePart(
               isCorrectable: true,
               actualObject: PersonalPronounWordBank.ona,

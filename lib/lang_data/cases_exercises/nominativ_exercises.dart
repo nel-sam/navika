@@ -28,7 +28,7 @@ class NominativExercises {
   Noun get _djevojka =>
       isSerbian ? NounsEkavian.devojka : NounsIjekavian.djevojka;
   Noun get _proljece =>
-      isSerbian ? NounsEkavian.prolece : NounBankGeneral.proljece;
+      isSerbian ? NounsEkavian.prolece : NounsIjekavian.proljece;
   Noun get _stol => isSerbian ? NounsEkavian.stol : NounsIjekavian.stol;
 
   List<PANCombo> get general => [
@@ -53,13 +53,13 @@ class NominativExercises {
               CaseSentencePart(displayValue: 'su'),
               CaseSentencePart(
                 isCorrectable: true,
-                actualObject: isCroatian
-                    ? AdjectivesIjekavian.najljepsi
-                    : AdjectivesEkavian.najlepsi,
+                actualObject: isSerbian
+                    ? AdjectivesEkavian.najlepsi
+                    : AdjectivesIjekavian.najljepsi,
                 displayValue: '',
-                correctValues: isCroatian
-                    ? AdjectivesIjekavian.najljepsi.nominativ!.neuter!.plural
-                    : AdjectivesEkavian.najlepsi.nominativ!.neuter!.plural,
+                correctValues: isSerbian
+                    ? AdjectivesEkavian.najlepsi.nominativ!.neuter!.plural
+                    : AdjectivesIjekavian.najljepsi.nominativ!.neuter!.plural,
                 grammarType: GrammarTypes.adjective,
               ),
               CaseSentencePart(

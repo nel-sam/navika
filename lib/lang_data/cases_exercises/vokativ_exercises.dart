@@ -24,7 +24,7 @@ class VokativExercises {
   Noun get _djevojka =>
       isSerbian ? NounsEkavian.devojka : NounsIjekavian.djevojka;
   Noun get _proljece =>
-      isSerbian ? NounsEkavian.prolece : NounBankGeneral.proljece;
+      isSerbian ? NounsEkavian.prolece : NounsIjekavian.proljece;
 
   List<PANCombo> get general => [
         PANCombo(

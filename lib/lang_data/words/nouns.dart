@@ -649,27 +649,6 @@ class NounBankGeneral {
         new DeclensionByCount(singular: ['knjigom'], plural: ['knjigama']),
   );
 
-  static final Noun proljece = Noun(
-    dictionary: 'proljeće',
-    tags: [Tags.Season, Tags.Weather],
-    gender: Genders.Neuter,
-    isAnimate: false,
-    nominativ:
-        new DeclensionByCount(singular: ['proljeće'], plural: ['proljeća']),
-    genitiv:
-        new DeclensionByCount(singular: ['proljeća'], plural: ['proljeća']),
-    dativ:
-        new DeclensionByCount(singular: ['proljeću'], plural: ['proljećima']),
-    akuzativ:
-        new DeclensionByCount(singular: ['proljeće'], plural: ['proljeća']),
-    lokativ:
-        new DeclensionByCount(singular: ['proljeću'], plural: ['proljećima']),
-    vokativ:
-        new DeclensionByCount(singular: ['proljeće'], plural: ['proljeća']),
-    instrumental:
-        new DeclensionByCount(singular: ['proljećem'], plural: ['proljećima']),
-  );
-
   static final Noun jesen = Noun(
     dictionary: 'jesen',
     tags: [Tags.Season, Tags.Weather, Tags.Time],

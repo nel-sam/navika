@@ -29,7 +29,7 @@ class LokativExercises {
       isSerbian ? NounsEkavian.devojka : NounsIjekavian.djevojka;
   Noun get _mjesto => isSerbian ? NounsEkavian.mesto : NounsIjekavian.mjesto;
   Noun get _proljece =>
-      isSerbian ? NounsEkavian.prolece : NounBankGeneral.proljece;
+      isSerbian ? NounsEkavian.prolece : NounsIjekavian.proljece;
   Noun get _stol => isSerbian ? NounsEkavian.stol : NounsIjekavian.stol;
   Adjective get _sretan =>
       isSerbian ? AdjectivesEkavian.srecan : AdjectiveBankGeneral.sretan;

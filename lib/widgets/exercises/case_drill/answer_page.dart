@@ -73,17 +73,9 @@ class WordDeclension {
             ? CardinalNumbersBank.jedan
             : number;
         if (declined != CardinalNumbersBank.jedan &&
-            declined != CardinalNumbersBank.dva) {
+            declined != CardinalNumbersBank.dva(dialect)) {
           return null;
         }
-        // The bank lists both spellings of the feminine "two".
-        final otherDialect = dialect == DialectType.Serbia
-            ? const {'dvije', 'dvjema'}
-            : const {'dve', 'dvema'};
-        List<String> own(List<String> forms) => [
-              for (final form in forms)
-                if (!otherDialect.contains(form)) form,
-            ];
         return WordDeclension(
           dictionary: declined.dictionary,
           rows: [
@@ -100,8 +92,8 @@ class WordDeclension {
                 };
                 return (
                   info: info,
-                  singular: own(forms.singular),
-                  plural: own(forms.plural),
+                  singular: forms.singular,
+                  plural: forms.plural,
                 );
               }(),
           ],

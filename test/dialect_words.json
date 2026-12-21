@@ -14,7 +14,8 @@
       "kazalište", "kazališta", "kazalištu", "kazalištem",
       "općina", "općine", "općini", "općinu", "općinom",
       "kemija", "kemije", "kemiji", "kemiju", "kemijom",
-      "stol"
+      "stol",
+      "dvije", "dvjema"
     ],
     "Croatia": [
       "mleko", "mleka", "mleku", "mlekom",
@@ -30,14 +31,16 @@
       "pozorište", "pozorišta", "pozorištu", "pozorištem",
       "opština", "opštine", "opštini", "opštinu", "opštinom",
       "hemija", "hemije", "hemiji", "hemiju", "hemijom",
-      "sto"
+      "sto",
+      "dve", "dvema"
     ],
     "Bosnia": [
       "mleko", "mleka", "mleku", "mlekom",
       "dete", "deteta", "detetu", "detetom",
       "deca", "dece", "decu", "decom", "deco",
       "lep", "lepa", "lepo", "lepi", "lepe", "lepu", "lepog",
-      "lepoga", "lepom", "lepoj", "lepih", "lepim", "lepima"
+      "lepoga", "lepom", "lepoj", "lepih", "lepim", "lepima",
+      "dve", "dvema"
     ]
   },
   "allowed": [

@@ -88,7 +88,7 @@ class CaseWord {
     CaseWord._same(NounBankGeneral.ljubav),
     CaseWord._same(NounBankGeneral.telefon),
     CaseWord._same(NounBankGeneral.knjiga),
-    CaseWord._(NounBankGeneral.proljece, NounsEkavian.prolece),
+    CaseWord._(NounsIjekavian.proljece, NounsEkavian.prolece),
     CaseWord._same(NounBankGeneral.jesen),
     CaseWord._same(NounBankGeneral.zima),
     CaseWord._same(NounBankGeneral.bolnica),

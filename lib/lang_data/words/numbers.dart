@@ -1,4 +1,5 @@
 import 'package:navika/models/adjective.dart';
+import 'package:navika/models/enums.dart';
 import 'package:navika/models/models.dart';
 
 class CardinalNumbersBank {
@@ -41,32 +42,41 @@ class CardinalNumbersBank {
         neuter: DeclensionByGender(singular: ['jedno'], plural: ['jedna'])),
   );
 
-  static final Adjective dva = Adjective(
-    dictionary: 'dva',
-    nominativ: Declension(
-      masculine: DeclensionByGender(singular: ['dva'], plural: ['dva']),
-      feminine: DeclensionByGender(
-          singular: ['dve', 'dvije'], plural: ['dve', 'dvije']),
-      neuter: DeclensionByGender(singular: ['dva'], plural: ['dva']),
-    ),
-    akuzativ: Declension(
-      masculine: DeclensionByGender(singular: ['dva'], plural: ['dva']),
-      feminine: DeclensionByGender(
-          singular: ['dve', 'dvije'], plural: ['dve', 'dvije']),
-      neuter: DeclensionByGender(singular: ['dva'], plural: ['dva']),
-    ),
-    instrumental: Declension(
-      masculine: DeclensionByGender(singular: ['dvama'], plural: ['dvama']),
-      feminine: DeclensionByGender(
-          singular: ['dvema', 'dvjema'], plural: ['dvema', 'dvjema']),
-      neuter: DeclensionByGender(singular: ['dvama'], plural: ['dvama']),
-    ),
-    genitiv: Declension(
-      masculine: DeclensionByGender(singular: ['dvaju'], plural: ['dvaju']),
-      feminine: DeclensionByGender(singular: ['dviju'], plural: ['dviju']),
-      neuter: DeclensionByGender(singular: ['dvaju'], plural: ['dvaju']),
-    ),
-  );
+  /// "Two" in [dialect]: its feminine is "dve" in Serbian, "dvije" in
+  /// Croatian and Bosnian.
+  static Adjective dva(DialectType dialect) =>
+      dialect == DialectType.Serbia ? _dvaEkavian : _dvaIjekavian;
+
+  static final Adjective _dvaEkavian = _dva(isSerbian: true);
+  static final Adjective _dvaIjekavian = _dva(isSerbian: false);
+
+  static Adjective _dva({required bool isSerbian}) {
+    final dve = isSerbian ? 'dve' : 'dvije';
+    final dvema = isSerbian ? 'dvema' : 'dvjema';
+    return Adjective(
+      dictionary: 'dva',
+      nominativ: Declension(
+        masculine: DeclensionByGender(singular: ['dva'], plural: ['dva']),
+        feminine: DeclensionByGender(singular: [dve], plural: [dve]),
+        neuter: DeclensionByGender(singular: ['dva'], plural: ['dva']),
+      ),
+      akuzativ: Declension(
+        masculine: DeclensionByGender(singular: ['dva'], plural: ['dva']),
+        feminine: DeclensionByGender(singular: [dve], plural: [dve]),
+        neuter: DeclensionByGender(singular: ['dva'], plural: ['dva']),
+      ),
+      instrumental: Declension(
+        masculine: DeclensionByGender(singular: ['dvama'], plural: ['dvama']),
+        feminine: DeclensionByGender(singular: [dvema], plural: [dvema]),
+        neuter: DeclensionByGender(singular: ['dvama'], plural: ['dvama']),
+      ),
+      genitiv: Declension(
+        masculine: DeclensionByGender(singular: ['dvaju'], plural: ['dvaju']),
+        feminine: DeclensionByGender(singular: ['dviju'], plural: ['dviju']),
+        neuter: DeclensionByGender(singular: ['dvaju'], plural: ['dvaju']),
+      ),
+    );
+  }
 
   static final Adjective tri = Adjective(dictionary: 'tri');
   static final Adjective cetiri = Adjective(dictionary: 'četiri');
