@@ -1133,7 +1133,7 @@ class NominativExercises {
           isPlural: true,
           isAnimate: false,
           translation: N.t('ex_Japanska_sela_su_lijepa'),
-          // Japanska sela su lijepa
+          // Japanska sela su lijepa/lepa
           sentenceParts: [
             CaseSentencePart(
               displayValue: '',
@@ -1150,7 +1150,7 @@ class NominativExercises {
               correctValues: NounBankGeneral.selo.nominativ.plural,
               grammarType: GrammarTypes.noun,
             ),
-            CaseSentencePart(displayValue: 'su lijepa'),
+            CaseSentencePart(displayValue: isSerbian ? 'su lepa' : 'su lijepa'),
           ],
         ),
         PANCombo(

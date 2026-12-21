@@ -280,6 +280,7 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
           : N.t('masteryUp', inserts: ['$count', '$_mastery']),
     };
     final shouldContinue = await showNavExerciseRewardSheet(
+      dialect: widget.settings.dialectType,
       context: context,
       message: [
         N.t(
@@ -570,6 +571,7 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
               item.correctValues(form, cyrillicFirst: _display.showCyrillic),
           onChanged: (value) => _onChanged(form, value),
           autofocus: _autofocus,
+          beckon: true,
         ),
       ],
     );

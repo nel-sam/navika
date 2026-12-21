@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/cute/c_hint_intro.dart';
+import 'package:navika/state/guidance_flags.dart';
 import 'package:navika/utilities/navika_helpers.dart';
 
 /// The button row of every exercise: Previous, Hint and Next.
@@ -19,6 +23,27 @@ class ExerciseActions extends StatelessWidget {
   final bool showHint;
   final VoidCallback? onNext;
   final String nextLabel;
+
+  /// [onHint], except that the first tap ever explains hints and their cost
+  /// first, so a curious tap can back out without using one.
+  VoidCallback? _hintPressed(BuildContext context) {
+    final onHint = this.onHint;
+    if (onHint == null) return null;
+    return () async {
+      if (!GuidanceFlags.hintIntroSeen) {
+        unawaited(GuidanceFlags.markHintIntroSeen());
+        final useHint = await showCHintIntro(
+          context,
+          title: N.t('hintIntroTitle'),
+          message: N.t('hintIntroMessage'),
+          cancelLabel: N.t('hintIntroCancel'),
+          confirmLabel: N.t('hintIntroConfirm'),
+        );
+        if (!useHint) return;
+      }
+      onHint();
+    };
+  }
 
   static const _height = 56.0;
   static const _gap = 10.0;
@@ -98,13 +123,13 @@ class ExerciseActions extends StatelessWidget {
               height: _height,
               child: showHintLabel
                   ? FilledButton.icon(
-                      onPressed: onHint,
+                      onPressed: _hintPressed(context),
                       icon: hintIcon,
                       label: Text(N.t('hint')),
                       style: hintStyle,
                     )
                   : FilledButton(
-                      onPressed: onHint,
+                      onPressed: _hintPressed(context),
                       style: hintStyle,
                       child: Semantics(label: N.t('hint'), child: hintIcon),
                     ),

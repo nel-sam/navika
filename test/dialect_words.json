@@ -1,0 +1,51 @@
+{
+  "forbidden": {
+    "Serbia": [
+      "mlijeko", "mlijeka", "mlijeku", "mlijekom",
+      "dijete", "djeteta", "djetetu", "djetetom",
+      "djeca", "djece", "djeci", "djecu", "djecom", "djeco",
+      "lijep", "lijepa", "lijepo", "lijepi", "lijepe", "lijepu", "lijepog",
+      "lijepoga", "lijepom", "lijepoj", "lijepih", "lijepim", "lijepima",
+      "točno", "točan", "točna", "točni", "točne",
+      "vlak", "vlaka", "vlaku", "vlakom",
+      "vlakovi", "vlakova", "vlakove", "vlakovima",
+      "kruh", "kruha", "kruhu", "kruhom",
+      "tisuća", "tisuće", "tisući", "tisuću", "tisućom",
+      "kazalište", "kazališta", "kazalištu", "kazalištem",
+      "općina", "općine", "općini", "općinu", "općinom",
+      "kemija", "kemije", "kemiji", "kemiju", "kemijom",
+      "stol"
+    ],
+    "Croatia": [
+      "mleko", "mleka", "mleku", "mlekom",
+      "dete", "deteta", "detetu", "detetom",
+      "deca", "dece", "decu", "decom", "deco",
+      "lep", "lepa", "lepo", "lepi", "lepe", "lepu", "lepog",
+      "lepoga", "lepom", "lepoj", "lepih", "lepim", "lepima",
+      "tačno", "tačan", "tačna", "tačni", "tačne",
+      "voz", "voza", "vozu", "vozom",
+      "vozovi", "vozova", "vozove", "vozovima",
+      "hleb", "hleba", "hlebu", "hlebom",
+      "hiljada", "hiljade", "hiljadi", "hiljadu", "hiljadom",
+      "pozorište", "pozorišta", "pozorištu", "pozorištem",
+      "opština", "opštine", "opštini", "opštinu", "opštinom",
+      "hemija", "hemije", "hemiji", "hemiju", "hemijom",
+      "sto"
+    ],
+    "Bosnia": [
+      "mleko", "mleka", "mleku", "mlekom",
+      "dete", "deteta", "detetu", "detetom",
+      "deca", "dece", "decu", "decom", "deco",
+      "lep", "lepa", "lepo", "lepi", "lepe", "lepu", "lepog",
+      "lepoga", "lepom", "lepoj", "lepih", "lepim", "lepima"
+    ]
+  },
+  "allowed": [
+    {
+      "dialect": "Croatia",
+      "word": "sto",
+      "source": "lib/widgets/grammar-guides/number_guide/numbers_tab.dart",
+      "why": "the number 100, which Croatian also writes as sto"
+    }
+  ]
+}

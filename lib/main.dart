@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:navika/state/guidance_flags.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
@@ -17,6 +20,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // One-time guidance counts as seen until this loads, a moment after launch.
+  unawaited(GuidanceFlags.load());
   MobileAds.instance.initialize();
 
   final RequestConfiguration requestConfiguration = RequestConfiguration(

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/cute/c_tap_to_answer.dart';
 
 /// The layout of every drill: a header, the scrolling question, the chart
 /// button, and the pinned Previous, Hint and Next row.
@@ -78,7 +79,10 @@ class _ExerciseScaffoldState extends State<ExerciseScaffold> {
                         24,
                         12,
                       ),
-                      child: widget.bodyBuilder(context, _typing),
+                      // A tap anywhere on the question starts the answer.
+                      child: CTapToAnswer(
+                        child: widget.bodyBuilder(context, _typing),
+                      ),
                     ),
                   ),
                   if (!_typing)

@@ -90,47 +90,6 @@ class N {
     }
   }
 
-  static List<Padding> getCorrectSentence(
-      BuildContext context, List<CaseSentencePart> sentenceParts) {
-    return sentenceParts.map<Padding>((CaseSentencePart e) {
-      if (sentenceParts.first == e) {
-        final displayValue =
-            e.displayValue.length > 0 ? e.displayValue : e.correctValues.first;
-
-        e.displayValue = capitalizeFirstLetter(displayValue);
-      }
-
-      // if (e.isCorrectable) {
-      //   e.displayValue = ' ${e.displayValue}';
-
-      //   // If the next element is not correctable, add a space after
-      //   if (sentenceParts.indexOf(e) < sentenceParts.length - 1 &&
-      //       !sentenceParts[sentenceParts.indexOf(e) + 1].isCorrectable) {
-      //     e.displayValue += ' ';
-      //   }
-      // }
-
-      if (!e.isCorrectable) {
-        return Padding(
-            padding: const EdgeInsets.all(0), child: Text(e.displayValue));
-      }
-
-      final padding = 6.0;
-      var rightPadding = padding;
-
-      // If the next element is correctable, add a space after
-      if (sentenceParts.indexOf(e) < sentenceParts.length - 1 &&
-          sentenceParts[sentenceParts.indexOf(e) + 1].isCorrectable) {
-        rightPadding = 0.0;
-      }
-
-      return Padding(
-          padding: EdgeInsets.only(left: padding, right: rightPadding),
-          child: Text('${e.correctValues.join('/')}',
-              style: Nrs.getTextStyle(context: context, isBold: true)));
-    }).toList();
-  }
-
   static IconData getGenderIcon(Genders gender) {
     if (gender == Genders.Feminine) {
       return FEMININE_ICON;

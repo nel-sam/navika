@@ -426,7 +426,6 @@
   "person_1": "1.ª",
   "person_2": "2.ª",
   "person_3": "3.ª",
-  "correctTitle": "Točno!",
   "masteryUp": "Dominio: %s0 de %s1",
   "masteredMessage": "¡Dominado! Ya te lo sabes.",
   "hintUsedMastery": "Usaste una pista, así que el dominio sigue en %s0 de %s1.",
@@ -742,5 +741,11 @@
   "ex_Muskarac_daje_knjigu_tuznoj_djevojci": "El hombre le da un libro a la chica triste",
   "ex_Hrvat_i_Srbin_sjede_za_nasim_stolom": "Un croata y un serbio están sentados en nuestra mesa",
   "demonstrativePronouns": "Pronombres demostrativos",
-  "ex_Zivim_u_njihovoj_kuci": "Vivo en la casa de ellos"
+  "ex_Zivim_u_njihovoj_kuci": "Vivo en la casa de ellos",
+  "hintIntroTitle": "Cómo funcionan las pistas",
+  "hintIntroMessage": "Cada toque en Pista completa el siguiente carácter de la respuesta. Las respuestas con pista no cuentan para tu progreso, así que primero inténtalo por tu cuenta.",
+  "hintIntroCancel": "Ahora no",
+  "hintIntroConfirm": "Usar pista",
+  "tapToType": "Toca para escribir",
+  "answerTip": "Toca aquí y escribe tu respuesta"
 }

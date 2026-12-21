@@ -42,6 +42,14 @@ class _NumbersTabState extends State<NumbersTab> {
   /// Section titles that are closed; the rarely needed ordinals start so.
   final Set<String> _closed = {'ordinals'};
 
+  /// "A thousand": Serbian says hiljadu, Croatian tisuću, and Bosnian
+  /// both.
+  String get _thousand => switch (widget.dialect) {
+        DialectType.Serbia => 'hiljadu',
+        DialectType.Croatia => 'tisuću',
+        DialectType.Bosnia => 'hiljadu / tisuću',
+      };
+
   /// Dates with the month names of the dialect.
   List<GuideExample> get _dates {
     final isCroatian = widget.dialect == DialectType.Croatia;
@@ -154,7 +162,7 @@ class _NumbersTabState extends State<NumbersTab> {
             _NumberRows(
               rows: [
                 ('100', 'sto', N.t('guide100')),
-                ('1000', 'tisuću / hiljadu', N.t('guide1000')),
+                ('1000', _thousand, N.t('guide1000')),
               ],
             ),
           ],

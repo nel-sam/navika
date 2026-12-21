@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:navika/models/enums.dart';
 import 'package:navika/nav_themes.dart';
-import 'package:navika/utilities/navika_helpers.dart';
 import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
 import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
 
@@ -12,6 +12,7 @@ Future<bool?> showNavExerciseRewardSheet({
   required String message,
   required String actionLabel,
   required bool usedHint,
+  required DialectType dialect,
   List<CRewardAnswer> answers = const [],
 }) {
   final colorScheme = Theme.of(context).colorScheme;
@@ -19,7 +20,7 @@ Future<bool?> showNavExerciseRewardSheet({
 
   return showExerciseRewardSheet(
     context: context,
-    title: N.t('correctTitle'),
+    title: dialect == DialectType.Croatia ? "Točno" : "Tačno",
     message: message,
     actionLabel: actionLabel,
     answers: answers,

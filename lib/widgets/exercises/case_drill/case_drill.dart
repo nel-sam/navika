@@ -367,6 +367,7 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
     ].join('\n');
 
     final shouldContinue = await showNavExerciseRewardSheet(
+      dialect: widget.settings.dialectType,
       context: context,
       message: message,
       actionLabel: N.t(_isLast ? 'finishSession' : 'next'),
@@ -384,6 +385,8 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
 
   @override
   Widget build(BuildContext context) {
+    final dialect = widget.settings.dialectType;
+
     if (_items.isEmpty) {
       return Scaffold(
         body: SafeArea(
@@ -440,13 +443,13 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
         chart: (_) {
           if (widget.isCounting) {
             return NumberGuide(
-              dialect: widget.settings.dialectType,
+              dialect: dialect,
               initialTab: NumberGuideTab.counting,
             );
           }
           final caseType = _caseOf(_item.activePart);
           return DeclensionGuide(
-            dialect: widget.settings.dialectType,
+            dialect: dialect,
             startingCase: CaseInfo.all.any((info) => info.caseType == caseType)
                 ? caseType
                 : Cases.Nom,
@@ -804,6 +807,7 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
                   cyrillicFirst: _display.showCyrillic),
               onChanged: (value) => _onChanged(blank, value),
               autofocus: _autofocus,
+              beckon: true,
             ),
         ],
       ),
@@ -840,6 +844,9 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
           ),
           dotsBelow: true,
           borderColor: blank == item.activeBlank ? null : colorScheme.outline,
+          beckon: blank == item.activeBlank,
+          // The tip on where to type wraps badly under a half-width field.
+          showTip: false,
           trailing: IconButton(
             onPressed: () => _openAnswer(blank),
             tooltip: N.t('showAnswer'),

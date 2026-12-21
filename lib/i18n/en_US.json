@@ -425,7 +425,6 @@
   "person_1": "1st",
   "person_2": "2nd",
   "person_3": "3rd",
-  "correctTitle": "Točno!",
   "masteryUp": "Mastery up: %s0 of %s1",
   "masteredMessage": "Mastered! You know this one.",
   "hintUsedMastery": "You used a hint, so mastery stays at %s0 of %s1.",
@@ -741,5 +740,11 @@
   "ex_Muskarac_daje_knjigu_tuznoj_djevojci": "The man is giving a book to the sad girl",
   "ex_Hrvat_i_Srbin_sjede_za_nasim_stolom": "A Croat and a Serb are sitting at our table",
   "demonstrativePronouns": "Demonstrative Pronouns",
-  "ex_Zivim_u_njihovoj_kuci": "I live in their house"
+  "ex_Zivim_u_njihovoj_kuci": "I live in their house",
+  "hintIntroTitle": "How hints work",
+  "hintIntroMessage": "Each tap on Hint fills in the next character of the answer. Answers that use a hint don’t count toward your progress, so try it on your own first.",
+  "hintIntroCancel": "Not now",
+  "hintIntroConfirm": "Use hint",
+  "tapToType": "Tap to type",
+  "answerTip": "Tap here and type your answer"
 }

@@ -280,6 +280,7 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession> {
     };
 
     final shouldContinue = await showNavExerciseRewardSheet(
+      dialect: widget.dialect,
       context: context,
       message: message,
       actionLabel: N.t(_isLast ? 'finishSession' : 'next'),
@@ -490,6 +491,7 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession> {
           onChanged: _onChanged,
           // Whole sentences have too many letters for a dot each.
           showProgressDots: false,
+          beckon: true,
         ),
       ],
     );
