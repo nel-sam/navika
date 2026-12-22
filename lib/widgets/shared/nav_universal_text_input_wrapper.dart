@@ -1,10 +1,10 @@
 import 'package:navika/nav_themes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:navika/utilities/navika_helpers.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 
-/// The exercise answer input: [CUniversalTextInput] in the navika theme,
+/// The exercise answer input: [NUniversalTextInput] in the navika theme,
 /// wired to [attempt] so every exercise records hints and wrong answers the
 /// same way.
 class NavUniversalTextInputWrapper extends StatelessWidget {
@@ -36,10 +36,10 @@ class NavUniversalTextInputWrapper extends StatelessWidget {
   /// it: focusing it brings the buttons above the keyboard too.
   static const revealActionsBelow = EdgeInsets.fromLTRB(20, 20, 20, 96);
 
-  final CAnswerAttempt attempt;
+  final NAnswerAttempt attempt;
 
   /// Gives the exercise's Hint button access to the input's `giveHint`.
-  final GlobalKey<CUniversalTextInputState>? inputKey;
+  final GlobalKey<NUniversalTextInputState>? inputKey;
 
   /// Identifies this field within [attempt].
   final String fieldKey;
@@ -82,7 +82,7 @@ class NavUniversalTextInputWrapper extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final navikaColors = theme.extension<NavikaThemeColors>();
-    return CUniversalTextInput(
+    return NUniversalTextInput(
       key: inputKey,
       value: value,
       correctValues: correctValues,

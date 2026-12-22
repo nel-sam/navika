@@ -21,11 +21,11 @@ import 'package:navika/widgets/shared/nav_page_header.dart';
 import 'package:navika/widgets/shared/nav_session_progress.dart';
 import 'package:navika/widgets/shared/nav_universal_text_input_wrapper.dart';
 import 'package:navika/widgets/shared/stitch_border.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
-import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
-import 'package:nrs_flutter_lib/cute/c_mastery_dashes.dart';
-import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_mastery_dashes.dart';
+import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 
 /// One sentence of the Cyrillic drill and how the attempt went.
@@ -36,7 +36,7 @@ class CyrillicDrillItem {
 
   final CyrillicBankItem sentence;
   final DialectType dialect;
-  final CAnswerAttempt attempt = CAnswerAttempt();
+  final NAnswerAttempt attempt = NAnswerAttempt();
   String input = '';
 
   /// The sentence in the Latin spelling of [dialect].
@@ -50,9 +50,9 @@ class CyrillicDrillItem {
 
   bool get isSolved =>
       universalTextInputStatus(value: input, correctValues: correctValues) ==
-      CUniversalTextInputStatus.correct;
+      NUniversalTextInputStatus.correct;
 
-  CAnswerField get answerField =>
+  NAnswerField get answerField =>
       (key: answerKey, value: input, correctValues: correctValues);
 
   /// How many letters of the Latin sentence the typed Cyrillic already
@@ -167,12 +167,12 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession> {
   bool _completionWritePending = false;
 
   // One key per sentence: sharing one would carry the input's state over.
-  final Map<int, GlobalKey<CUniversalTextInputState>> _inputKeys = {};
+  final Map<int, GlobalKey<NUniversalTextInputState>> _inputKeys = {};
 
   CyrillicDrillItem get _item => _items[_index];
   bool get _isLast => _index == _items.length - 1;
 
-  GlobalKey<CUniversalTextInputState> get _inputKey =>
+  GlobalKey<NUniversalTextInputState> get _inputKey =>
       _inputKeys.putIfAbsent(_index, GlobalKey.new);
 
   Color get _accent {
@@ -266,15 +266,15 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession> {
     });
 
     final message = switch (attempt.outcome) {
-      CAttemptOutcome.hinted => N.t(
+      NAttemptOutcome.hinted => N.t(
           'hintUsedMastery',
           inserts: ['$count', '$_mastery'],
         ),
-      CAttemptOutcome.corrected => N.t(
+      NAttemptOutcome.corrected => N.t(
           'correctedMastery',
           inserts: ['$count', '$_mastery'],
         ),
-      CAttemptOutcome.perfect => count >= _mastery
+      NAttemptOutcome.perfect => count >= _mastery
           ? N.t('masteredMessage')
           : N.t('masteryUp', inserts: ['$count', '$_mastery']),
     };
@@ -286,7 +286,7 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession> {
       actionLabel: N.t(_isLast ? 'finishSession' : 'next'),
       usedHint: attempt.usedHint,
       answers: [
-        CRewardAnswer(
+        NRewardAnswer(
           label: item.latin,
           answer: item.cyrillic,
         ),
@@ -304,7 +304,7 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession> {
       examplesTitle: N.t('cyrillicDigraphs'),
       examples: [
         for (final pair in const ['Lj', 'Nj', 'Dž'])
-          CCoachTipExample(number: pair, reading: toCyrillic(pair)),
+          NCoachTipExample(number: pair, reading: toCyrillic(pair)),
       ],
       linkText: N.t('cyrillicChart'),
       linkDestination: (_) => CyrillicChart(
@@ -442,7 +442,7 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      CMasteryDashes(
+                      NMasteryDashes(
                         completedCount: widget.store
                             .completedPracticeCount(_item.studyKey)
                             .clamp(0, _mastery),

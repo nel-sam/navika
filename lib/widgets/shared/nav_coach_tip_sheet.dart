@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:navika/utilities/navika_helpers.dart';
-import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
 
-/// Shows [CCoachTipSheet] with the navika coach and labels. Exercises supply
+/// Shows [NCoachTipSheet] with the navika coach and labels. Exercises supply
 /// what the tip says, the examples to show, if any, and the chart to link to.
 Future<void> showNavCoachTipSheet({
   required BuildContext context,
   required String title,
   required String description,
   String examplesTitle = '',
-  List<CCoachTipExample> examples = const [],
+  List<NCoachTipExample> examples = const [],
   required String linkText,
   required WidgetBuilder linkDestination,
 }) {

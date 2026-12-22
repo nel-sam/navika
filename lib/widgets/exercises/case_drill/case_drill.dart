@@ -31,11 +31,11 @@ import 'package:navika/widgets/shared/nav_hero_card.dart';
 import 'package:navika/widgets/shared/nav_page_header.dart';
 import 'package:navika/widgets/shared/nav_session_progress.dart';
 import 'package:navika/widgets/shared/stitch_border.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
-import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
-import 'package:nrs_flutter_lib/cute/c_mastery_dashes.dart';
-import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_mastery_dashes.dart';
+import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 
 /// A session of case sentences, one at a time: type the declined form of the
@@ -181,7 +181,7 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
 
   // One key per blank of each item: sharing one would carry the input's
   // state over to the next blank instead of replacing it.
-  final Map<String, GlobalKey<CUniversalTextInputState>> _inputKeys = {};
+  final Map<String, GlobalKey<NUniversalTextInputState>> _inputKeys = {};
 
   CaseDrillItem get _item => _items[_index];
   bool get _isLast => _index == _items.length - 1;
@@ -216,7 +216,7 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
     if (_items.isNotEmpty) unawaited(_markSeen());
   }
 
-  GlobalKey<CUniversalTextInputState> _inputKey(int blank) =>
+  GlobalKey<NUniversalTextInputState> _inputKey(int blank) =>
       _inputKeys.putIfAbsent('$_index:$blank', GlobalKey.new);
 
   /// The case a blank asks for; mixed sentences name it on the blank.
@@ -340,15 +340,15 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
     });
 
     final masteryLine = switch (attempt.outcome) {
-      CAttemptOutcome.hinted => N.t(
+      NAttemptOutcome.hinted => N.t(
           'hintUsedMastery',
           inserts: ['$count', '$_mastery'],
         ),
-      CAttemptOutcome.corrected => N.t(
+      NAttemptOutcome.corrected => N.t(
           'correctedMastery',
           inserts: ['$count', '$_mastery'],
         ),
-      CAttemptOutcome.perfect => count >= _mastery
+      NAttemptOutcome.perfect => count >= _mastery
           ? N.t('masteredMessage')
           : N.t('masteryUp', inserts: ['$count', '$_mastery']),
     };
@@ -374,7 +374,7 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
       usedHint: attempt.usedHint,
       answers: [
         for (final blank in blanks)
-          CRewardAnswer(
+          NRewardAnswer(
             label: _script(item.dictionary(blank)),
             answer: _script(item.part(blank).correctValues.first),
           ),
@@ -478,9 +478,9 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
         description: N.t('countingDesc'),
         examplesTitle: N.t('countingExamples'),
         examples: const [
-          CCoachTipExample(number: '1', reading: 'grad'),
-          CCoachTipExample(number: '2', reading: 'grada'),
-          CCoachTipExample(number: '5', reading: 'gradova'),
+          NCoachTipExample(number: '1', reading: 'grad'),
+          NCoachTipExample(number: '2', reading: 'grada'),
+          NCoachTipExample(number: '5', reading: 'gradova'),
         ],
         linkText: N.t('numberGuide'),
         linkDestination: (_) => NumberGuide(
@@ -558,7 +558,7 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  CMasteryDashes(
+                  NMasteryDashes(
                     completedCount: widget.store
                         .completedPracticeCount(_item.studyKey)
                         .clamp(0, _mastery),

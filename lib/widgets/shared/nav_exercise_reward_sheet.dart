@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/nav_themes.dart';
-import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
-import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
 
 /// Shows the shared reward sheet with the navika title and correct-answer
 /// colors. [usedHint] switches to the hinted-correct palette. [answers] stay
@@ -13,7 +13,7 @@ Future<bool?> showNavExerciseRewardSheet({
   required String actionLabel,
   required bool usedHint,
   required DialectType dialect,
-  List<CRewardAnswer> answers = const [],
+  List<NRewardAnswer> answers = const [],
 }) {
   final colorScheme = Theme.of(context).colorScheme;
   final navikaColors = NavikaThemeColors.of(context);

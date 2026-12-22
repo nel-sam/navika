@@ -26,10 +26,10 @@ import 'package:navika/widgets/shared/nav_exercise_reward_sheet.dart';
 import 'package:navika/widgets/shared/nav_hero_card.dart';
 import 'package:navika/widgets/shared/nav_page_header.dart';
 import 'package:navika/widgets/shared/stitch_border.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
-import 'package:nrs_flutter_lib/cute/c_mastery_dashes.dart';
-import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_mastery_dashes.dart';
+import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 
 /// A session of verbs to conjugate in [tense], one verb at a time.
@@ -133,7 +133,7 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
 
   // One key per form: sharing one would carry the input's focus and state
   // over to the next form instead of replacing it.
-  final Map<String, GlobalKey<CUniversalTextInputState>> _inputKeys = {};
+  final Map<String, GlobalKey<NUniversalTextInputState>> _inputKeys = {};
 
   String get _tenseKey =>
       widget.tense == VerbTenses.PastPerfect ? 'pastTense' : 'presentTense';
@@ -152,7 +152,7 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
     if (_items.isNotEmpty) unawaited(_markSeen());
   }
 
-  GlobalKey<CUniversalTextInputState> _inputKey(String formKey) =>
+  GlobalKey<NUniversalTextInputState> _inputKey(String formKey) =>
       _inputKeys.putIfAbsent('$_index:$formKey', GlobalKey.new);
 
   String _script(String text) =>
@@ -267,15 +267,15 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
     });
 
     final masteryLine = switch (attempt.outcome) {
-      CAttemptOutcome.hinted => N.t(
+      NAttemptOutcome.hinted => N.t(
           'hintUsedMastery',
           inserts: ['$count', '$_mastery'],
         ),
-      CAttemptOutcome.corrected => N.t(
+      NAttemptOutcome.corrected => N.t(
           'correctedMastery',
           inserts: ['$count', '$_mastery'],
         ),
-      CAttemptOutcome.perfect => count >= _mastery
+      NAttemptOutcome.perfect => count >= _mastery
           ? N.t('masteredMessage')
           : N.t('masteryUp', inserts: ['$count', '$_mastery']),
     };
@@ -293,7 +293,7 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
       usedHint: attempt.usedHint,
       answers: [
         for (final form in item.forms)
-          CRewardAnswer(
+          NRewardAnswer(
             label: _script(form.pronoun),
             answer: _script(form.answer),
           ),
@@ -444,7 +444,7 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    CMasteryDashes(
+                    NMasteryDashes(
                       completedCount: widget.store
                           .completedPracticeCount(_item.studyKey)
                           .clamp(0, _mastery),

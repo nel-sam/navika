@@ -18,8 +18,8 @@ import 'package:navika/widgets/shared/exercise_header_info_button.dart';
 import 'package:navika/widgets/shared/keyboard_inset_above_footer.dart';
 import 'package:navika/widgets/shared/nav_chart_button.dart';
 import 'package:navika/widgets/shared/nav_hero_card.dart';
-import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'utilities/load_roboto.dart';
@@ -140,7 +140,7 @@ Future<void> _closeKeyboard(WidgetTester tester, _Phone phone) async {
 /// Fails unless the question, the input and the buttons are all on screen:
 /// above the keyboard, not scrolled away, and not touching each other.
 void _expectQuestionVisible(WidgetTester tester, _Phone phone) {
-  final input = find.byType(CUniversalTextInput).first;
+  final input = find.byType(NUniversalTextInput).first;
   final viewport = tester.getRect(
     find.ancestor(of: input, matching: find.byType(Scrollable)).first,
   );
@@ -183,11 +183,11 @@ void main() {
 
           await _openKeyboard(tester, phone);
           expect(find.byType(NavChartButton), findsNothing);
-          final input = find.byType(CUniversalTextInput).first;
+          final input = find.byType(NUniversalTextInput).first;
           final keyboardTop = phone.size.height - phone.keys;
           expect(tester.getRect(input).bottom, lessThanOrEqualTo(keyboardTop));
           expect(
-            tester.state<CUniversalTextInputState>(input).hasFocus,
+            tester.state<NUniversalTextInputState>(input).hasFocus,
             isTrue,
           );
 
@@ -195,7 +195,7 @@ void main() {
 
           // Typing the first letter, then the whole answer.
           final answer =
-              tester.widget<CUniversalTextInput>(input).correctValues.first;
+              tester.widget<NUniversalTextInput>(input).correctValues.first;
           for (final text in [answer.substring(0, 1), answer]) {
             await tester.enterText(find.byType(TextField).first, text);
             await tester.pump();
@@ -225,7 +225,7 @@ void main() {
         await tester.tap(infoButton);
         await tester.pumpAndSettle();
         _expectNoException(tester, 'coach tip');
-        final sheet = find.byType(CCoachTipSheet);
+        final sheet = find.byType(NCoachTipSheet);
         expect(sheet, findsOneWidget);
         Navigator.of(tester.element(sheet)).pop();
         await tester.pumpAndSettle();
@@ -240,12 +240,12 @@ void main() {
           (tester) async {
         await _pumpPage(tester, phone, drill());
         await _openKeyboard(tester, phone);
-        final input = find.byType(CUniversalTextInput).first;
+        final input = find.byType(NUniversalTextInput).first;
         // The page margin, beside the question.
         await tester.tapAt(Offset(8, phone.top + 100));
         await tester.pump();
         expect(
-          tester.state<CUniversalTextInputState>(input).hasFocus,
+          tester.state<NUniversalTextInputState>(input).hasFocus,
           isFalse,
         );
         await _closeKeyboard(tester, phone);

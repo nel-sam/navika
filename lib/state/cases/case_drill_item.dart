@@ -23,8 +23,8 @@ import 'package:navika/state/content_generators/nominativ_generators.dart';
 import 'package:navika/state/content_generators/vokativ_generators.dart';
 import 'package:navika/utilities/cyrillic_script.dart';
 import 'package:navika/utilities/navika_helpers.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 
 /// One sentence of a case drill: its blanks, what the user typed in each and
 /// how the attempt went.
@@ -43,7 +43,7 @@ class CaseDrillItem {
   /// Indexes into the combo's sentence parts of the parts to fill in.
   final List<int> blankIndexes;
   final Map<int, String> _userInput = {};
-  final CAnswerAttempt attempt = CAnswerAttempt();
+  final NAnswerAttempt attempt = NAnswerAttempt();
 
   /// The blank being answered, an index into [blankIndexes].
   int activeBlank = 0;
@@ -133,7 +133,7 @@ class CaseDrillItem {
         value: input(blank),
         correctValues: correctValues(blank),
       ) ==
-      CUniversalTextInputStatus.correct;
+      NUniversalTextInputStatus.correct;
 
   bool get isComplete =>
       blankIndexes.isNotEmpty &&
@@ -150,13 +150,13 @@ class CaseDrillItem {
     return null;
   }
 
-  CAnswerField answerField(int blank) => (
+  NAnswerField answerField(int blank) => (
         key: 'blank-$blank',
         value: input(blank),
         correctValues: correctValues(blank),
       );
 
-  List<CAnswerField> get answerFields => [
+  List<NAnswerField> get answerFields => [
         for (var blank = 0; blank < blankIndexes.length; blank++)
           answerField(blank),
       ];

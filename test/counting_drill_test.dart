@@ -4,7 +4,7 @@ import 'package:navika/nav_themes.dart';
 import 'package:navika/state/study/study_store.dart';
 import 'package:navika/widgets/exercises/case_drill/answer_page.dart';
 import 'package:navika/widgets/exercises/case_drill/case_drill.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Opens a counting sentence in a window wide enough for the test font.
@@ -24,14 +24,14 @@ Future<StudyStore> _openDrill(WidgetTester tester) async {
   return store;
 }
 
-CUniversalTextInput _input(WidgetTester tester, int index) =>
-    tester.widget(find.byType(CUniversalTextInput).at(index));
+NUniversalTextInput _input(WidgetTester tester, int index) =>
+    tester.widget(find.byType(NUniversalTextInput).at(index));
 
 void main() {
   testWidgets('a finished number moves the keyboard to the noun',
       (tester) async {
     await _openDrill(tester);
-    expect(find.byType(CUniversalTextInput), findsNWidgets(2));
+    expect(find.byType(NUniversalTextInput), findsNWidgets(2));
 
     await tester.enterText(
       find.byType(TextField).first,
@@ -39,8 +39,8 @@ void main() {
     );
     await tester.pump();
 
-    final noun = tester.state<CUniversalTextInputState>(
-      find.byType(CUniversalTextInput).last,
+    final noun = tester.state<NUniversalTextInputState>(
+      find.byType(NUniversalTextInput).last,
     );
     expect(noun.hasFocus, isTrue);
     expect(_input(tester, 1).usedHint, isFalse);
@@ -71,8 +71,8 @@ void main() {
 
       for (var index = 0; index < 2; index++) {
         tester
-            .state<CUniversalTextInputState>(
-                find.byType(CUniversalTextInput).at(index))
+            .state<NUniversalTextInputState>(
+                find.byType(NUniversalTextInput).at(index))
             .giveHint();
         await tester.pump();
         final letter = _input(tester, index).value;

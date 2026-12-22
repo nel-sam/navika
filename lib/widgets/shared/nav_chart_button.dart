@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_chart_button.dart';
+import 'package:nrs_flutter_lib/widgets/n_chart_button.dart';
 
-/// [CChartButton] opening [chart] on top of the current screen.
+/// [NChartButton] opening [chart] on top of the current screen.
 class NavChartButton extends StatelessWidget {
   const NavChartButton({
     super.key,
@@ -18,7 +18,7 @@ class NavChartButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    return CChartButton(
+    return NChartButton(
       text: text,
       icon: Icons.format_list_bulleted,
       backgroundColor: colorScheme.primaryContainer,

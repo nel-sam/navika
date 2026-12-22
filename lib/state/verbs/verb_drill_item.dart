@@ -2,8 +2,8 @@ import 'package:navika/models/enums.dart';
 import 'package:navika/models/verb.dart';
 import 'package:navika/state/content_generators/verb_generators.dart';
 import 'package:navika/utilities/cyrillic_script.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 
 /// One form of the conjugation grid: [pronoun] is what the cell shows before
 /// the answer, e.g. "ti" or "ona je".
@@ -38,7 +38,7 @@ class VerbDrillItem {
   final VerbTenses tense;
   final List<VerbDrillForm> forms;
   final Map<String, String> _userInput = {};
-  final CAnswerAttempt attempt = CAnswerAttempt();
+  final NAnswerAttempt attempt = NAnswerAttempt();
   late String activeFormKey;
 
   String get studyKey => 'verb:${tense.name}:${verb.infinitive}';
@@ -64,7 +64,7 @@ class VerbDrillItem {
         value: input(form.key),
         correctValues: correctValues(form),
       ) ==
-      CUniversalTextInputStatus.correct;
+      NUniversalTextInputStatus.correct;
 
   int get solvedCount => forms.where(isSolved).length;
 
@@ -81,13 +81,13 @@ class VerbDrillItem {
     return null;
   }
 
-  CAnswerField answerField(VerbDrillForm form) => (
+  NAnswerField answerField(VerbDrillForm form) => (
         key: form.key,
         value: input(form.key),
         correctValues: correctValues(form),
       );
 
-  List<CAnswerField> get answerFields => forms.map(answerField).toList();
+  List<NAnswerField> get answerFields => forms.map(answerField).toList();
 
   static List<VerbDrillForm> _formsFor(Verb verb, VerbTenses tense) {
     VerbDrillForm form(

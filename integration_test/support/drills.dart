@@ -8,7 +8,7 @@ import 'package:navika/widgets/menus/cards/wide_menu_card.dart';
 import 'package:navika/widgets/shared/exercise_actions.dart';
 import 'package:navika/widgets/shared/nav_chart_button.dart';
 import 'package:navika/widgets/shared/nav_hero_card.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 
 import 'app.dart';
 import 'keyboard.dart';
@@ -44,7 +44,7 @@ final drills = <String, Future<void> Function(WidgetTester tester)>{
       tester,
       find.widgetWithText(WideMenuCard, N.t('cyrillic')),
     );
-    await pumpUntilFound(tester, find.byType(CUniversalTextInput));
+    await pumpUntilFound(tester, find.byType(NUniversalTextInput));
   },
 };
 
@@ -55,15 +55,15 @@ Future<void> _openExercise(WidgetTester tester, String title) async {
   final card = find.widgetWithText(ExerciseRowCard, title);
   await pumpUntilFound(tester, card);
   await tapAndSettle(tester, card);
-  await pumpUntilFound(tester, find.byType(CUniversalTextInput));
+  await pumpUntilFound(tester, find.byType(NUniversalTextInput));
 }
 
 /// The [index]th answer input on screen.
 Finder answerInput([int index = 0]) =>
-    find.byType(CUniversalTextInput).at(index);
+    find.byType(NUniversalTextInput).at(index);
 
 bool inputHasFocus(WidgetTester tester, Finder input) =>
-    tester.state<CUniversalTextInputState>(input).hasFocus;
+    tester.state<NUniversalTextInputState>(input).hasFocus;
 
 /// Checks that what the learner answers, [input] and the buttons are all
 /// visible above the open keyboard, and that the chart makes room for them.
@@ -78,7 +78,7 @@ void expectDrillAboveKeyboard(WidgetTester tester, Finder input) {
 /// drill stays above the keyboard after each one but the last, which can open
 /// the next input or the reward sheet.
 Future<void> typeAnswer(WidgetTester tester, Finder input) async {
-  final answer = tester.widget<CUniversalTextInput>(input).correctValues.first;
+  final answer = tester.widget<NUniversalTextInput>(input).correctValues.first;
   final field = find.descendant(of: input, matching: find.byType(TextField));
   final characters = answer.runes.toList();
   for (var length = 1; length <= characters.length; length++) {

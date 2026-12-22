@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:navika/nav_themes.dart';
-import 'package:nrs_flutter_lib/cute/c_hero_card.dart';
+import 'package:nrs_flutter_lib/widgets/n_hero_card.dart';
 
-/// [CHeroCard] in the navika colors: a dark card on a teal ledge. In dark
+/// [NHeroCard] in the navika colors: a dark card on a teal ledge. In dark
 /// mode the ledge is a shadow and a faint outline separates the card from the
 /// dark page.
 class NavHeroCard extends StatelessWidget {
@@ -19,7 +19,7 @@ class NavHeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = colorScheme.brightness == Brightness.dark;
-    return CHeroCard(
+    return NHeroCard(
       color: colorScheme.inverseSurface,
       ledgeColor: NavikaThemeColors.of(context).heroLedge,
       borderColor:

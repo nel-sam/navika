@@ -3,8 +3,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:navika/widgets/shared/nav_chart_button.dart';
 import 'package:navika/widgets/shared/nav_hero_card.dart';
-import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 
 import 'support/app.dart';
 import 'support/drills.dart';
@@ -29,7 +29,7 @@ void main() {
 
         // Solving an input moves the focus to the next one, until the last
         // opens the reward sheet.
-        final sheet = find.byType(CExerciseRewardSheet);
+        final sheet = find.byType(NExerciseRewardSheet);
         for (var answers = 0; sheet.evaluate().isEmpty; answers++) {
           expect(answers, lessThan(20), reason: 'the drill never completed');
           final active = _focusedInput(tester);
@@ -45,7 +45,7 @@ void main() {
         await open(tester);
         // Next on the last question closes the drill.
         var questions = 0;
-        while (find.byType(CUniversalTextInput).evaluate().isNotEmpty) {
+        while (find.byType(NUniversalTextInput).evaluate().isNotEmpty) {
           expect(++questions, lessThanOrEqualTo(12));
           await openKeyboardOn(tester, answerInput());
           expectDrillAboveKeyboard(tester, answerInput());
@@ -74,7 +74,7 @@ void main() {
 
 /// The input being typed in. A counting question shows two at once.
 Finder _focusedInput(WidgetTester tester) {
-  final count = find.byType(CUniversalTextInput).evaluate().length;
+  final count = find.byType(NUniversalTextInput).evaluate().length;
   for (var index = 0; index < count; index++) {
     if (inputHasFocus(tester, answerInput(index))) return answerInput(index);
   }
