@@ -15,6 +15,7 @@ import 'package:navika/state/cases/case_drill_item.dart';
 import 'package:navika/state/settings/exercise_display_settings.dart';
 import 'package:navika/state/settings/settings_notifier.dart';
 import 'package:navika/state/study/study_store.dart';
+import 'package:navika/state/study/study_tuning.dart';
 import 'package:navika/utilities/cyrillic_script.dart';
 import 'package:navika/utilities/ending_span.dart';
 import 'package:navika/utilities/navika_helpers.dart';
@@ -25,13 +26,14 @@ import 'package:navika/widgets/shared/exercise_actions.dart';
 import 'package:navika/widgets/shared/exercise_header_toggle.dart';
 import 'package:navika/widgets/shared/exercise_scaffold.dart';
 import 'package:navika/widgets/shared/nav_universal_text_input_wrapper.dart';
+import 'package:navika/widgets/shared/study_result_recorder.dart';
 import 'package:navika/widgets/shared/nav_chart_button.dart';
 import 'package:navika/widgets/shared/nav_exercise_reward_sheet.dart';
 import 'package:navika/widgets/shared/nav_hero_card.dart';
 import 'package:navika/widgets/shared/nav_page_header.dart';
 import 'package:navika/widgets/shared/nav_session_progress.dart';
 import 'package:navika/widgets/shared/stitch_border.dart';
-import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
+import 'package:nrs_flutter_lib/study/study_mix.dart';
 import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
 import 'package:nrs_flutter_lib/widgets/n_mastery_dashes.dart';
 import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
@@ -170,7 +172,16 @@ class _CaseDrillSession extends StatefulWidget {
   State<_CaseDrillSession> createState() => _CaseDrillSessionState();
 }
 
-class _CaseDrillSessionState extends State<_CaseDrillSession> {
+class _CaseDrillSessionState extends State<_CaseDrillSession>
+    with StudyResultRecorder<_CaseDrillSession> {
+  @override
+  StudyStore get studyStore => widget.store;
+
+  // Read once, so tuning that arrives mid-session waits for the next one.
+  @override
+  late final StudyMix studyMix = studyMixFor(
+      widget.isCounting ? StudyExercise.counting : StudyExercise.cases);
+
   static const _mastery = StudyStore.masteryThreshold;
 
   late final List<CaseDrillItem> _items;
@@ -212,8 +223,14 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
         isPremium: isPremium,
       ).map(CaseDrillItem.new).toList();
     }
-    _items = widget.store.session(pool, (item) => item.studyKey);
-    if (_items.isNotEmpty) unawaited(_markSeen());
+    // Hand-picked words: every sentence with them. A case or exercise type
+    // only sets the pool.
+    _items = widget.store.session(
+      pool,
+      (item) => item.studyKey,
+      mix: studyMix,
+      explicit: words != null,
+    );
   }
 
   GlobalKey<NUniversalTextInputState> _inputKey(int blank) =>
@@ -239,14 +256,6 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
   String _script(String text) =>
       _display.showCyrillic ? toCyrillic(text) : text;
 
-  Future<void> _markSeen() async {
-    try {
-      await widget.store.markSeen(_item.studyKey);
-    } on Exception {
-      if (mounted) _showMessage(N.t('progressSaveError'));
-    }
-  }
-
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
@@ -271,11 +280,15 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
       _autofocus = false;
       _completionWritePending = false;
     });
-    unawaited(_markSeen());
   }
 
   void _next() {
-    setState(() => _item.attempt.leaveQuestion(_item.answerFields));
+    final item = _item;
+    setState(() => item.attempt.leaveQuestion(item.answerFields));
+    // Moving on counts as a result; one being saved on completion is enough.
+    if (!_completionWritePending) {
+      unawaited(saveResult(item.studyKey, item.attempt));
+    }
     if (_isLast) {
       Navigator.of(context).maybePop();
     } else {
@@ -322,15 +335,9 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
 
   Future<void> _recordCompletion(CaseDrillItem item) async {
     final attempt = item.attempt;
-    final before = widget.store.completedPracticeCount(item.studyKey);
-    late int count;
-    try {
-      count = attempt.countsTowardMastery && before < _mastery
-          ? await widget.store.recordCompletedPractice(item.studyKey)
-          : before;
-    } on Exception {
+    final change = await saveResult(item.studyKey, attempt);
+    if (change == null) {
       _completionWritePending = false;
-      if (mounted) _showMessage(N.t('progressSaveError'));
       return;
     }
     if (!mounted || item != _item) return;
@@ -339,19 +346,7 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
       _completionWritePending = false;
     });
 
-    final masteryLine = switch (attempt.outcome) {
-      NAttemptOutcome.hinted => N.t(
-          'hintUsedMastery',
-          inserts: ['$count', '$_mastery'],
-        ),
-      NAttemptOutcome.corrected => N.t(
-          'correctedMastery',
-          inserts: ['$count', '$_mastery'],
-        ),
-      NAttemptOutcome.perfect => count >= _mastery
-          ? N.t('masteredMessage')
-          : N.t('masteryUp', inserts: ['$count', '$_mastery']),
-    };
+    final masteryText = masteryLine(attempt.outcome, change);
     final extraInfo = item.combo.extraInfo.trim();
     final blanks = [for (var b = 0; b < item.blankIndexes.length; b++) b];
     final parts = [for (final blank in blanks) item.part(blank)];
@@ -363,7 +358,7 @@ class _CaseDrillSessionState extends State<_CaseDrillSession> {
     final message = [
       if (extraInfo.isNotEmpty) extraInfo,
       if (caseNames.isNotEmpty) caseNames.join(', '),
-      masteryLine,
+      masteryText,
     ].join('\n');
 
     final shouldContinue = await showNavExerciseRewardSheet(

@@ -51,32 +51,84 @@ void main() {
   group('StudyStore', () {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
-    test('masters an item after three perfect completions', () async {
+    test('an item stays new until it has a result, then masters after three '
+        'perfect completions', () async {
       final store = await StudyStore.load();
       expect(store.statusFor('a'), StudyStatus.newItem);
-      await store.markSeen('a');
+      await store.recordResult('a', StudyResult.hinted);
       expect(store.statusFor('a'), StudyStatus.learning);
+      expect(store.completedPracticeCount('a'), 0);
       for (var i = 0; i < 4; i++) {
-        await store.recordCompletedPractice('a');
+        await store.recordResult('a', StudyResult.perfect);
       }
       expect(store.completedPracticeCount('a'), StudyStore.masteryThreshold);
       expect(store.statusFor('a'), StudyStatus.mastered);
       expect(store.masteredCount(['a', 'b']), 1);
     });
 
-    test('sessions put items being learned before new and mastered ones',
+    test('two imperfect results in a row drop a mastered item to 2 of 3',
         () async {
       final store = await StudyStore.load();
-      await store.markSeen('learning');
       for (var i = 0; i < 3; i++) {
-        await store.recordCompletedPractice('mastered');
+        await store.recordResult('a', StudyResult.perfect);
       }
-      final session = store.session(
-        ['mastered', 'new1', 'learning', 'new2'],
-        (item) => item,
-        size: 2,
-      );
-      expect(session, unorderedEquals(['learning', 'new1']));
+      await store.recordResult('a', StudyResult.hinted);
+      expect(store.statusFor('a'), StudyStatus.mastered);
+      await store.recordResult('a', StudyResult.corrected);
+      expect(store.completedPracticeCount('a'), 2);
+      expect(store.statusFor('a'), StudyStatus.learning);
+    });
+
+    test('saves results and the practice date', () async {
+      final at = DateTime.utc(2026, 12, 1);
+      final store = await StudyStore.load();
+      await store.recordResult('a', StudyResult.perfect, at: at);
+      await store.recordResult('a', StudyResult.corrected, at: at);
+
+      final reloaded = await StudyStore.load();
+      final progress = reloaded.progressOf('a');
+      expect(progress.recentResults,
+          [StudyResult.perfect, StudyResult.corrected]);
+      expect(progress.lastPracticed, at);
+      expect(progress.perfectCount, 1);
+    });
+
+    test('loads progress saved by older versions', () async {
+      SharedPreferences.setMockInitialValues({
+        'studyCompletionCounts': jsonEncode({'done': 3, 'half': 1}),
+        'studySeenItems': ['seen'],
+      });
+      final store = await StudyStore.load();
+      expect(store.statusFor('done'), StudyStatus.mastered);
+      expect(store.statusFor('half'), StudyStatus.learning);
+      expect(store.statusFor('seen'), StudyStatus.learning);
+      expect(store.statusFor('other'), StudyStatus.newItem);
+    });
+
+    test('sessions mix learning, new and mastered items', () async {
+      final store = await StudyStore.load();
+      final items = [
+        for (var i = 0; i < 10; i++) ...['n$i', 'l$i', 'm$i'],
+      ];
+      for (var i = 0; i < 10; i++) {
+        await store.recordResult('l$i', StudyResult.hinted);
+        for (var p = 0; p < 3; p++) {
+          await store.recordResult('m$i', StudyResult.perfect);
+        }
+      }
+      final session = store.session(items, (item) => item);
+      int count(String prefix) =>
+          session.where((item) => item.startsWith(prefix)).length;
+      expect(session, hasLength(10));
+      expect([count('l'), count('n'), count('m')], [6, 2, 2]);
+      expect(session.first, startsWith('m'));
+      expect(session.last, startsWith('m'));
+    });
+
+    test('explicit sessions include every item', () async {
+      final store = await StudyStore.load();
+      final items = [for (var i = 0; i < 23; i++) 'n$i'];
+      expect(store.session(items, (item) => item, explicit: true), items);
     });
   });
 

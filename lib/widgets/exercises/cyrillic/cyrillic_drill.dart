@@ -8,6 +8,7 @@ import 'package:navika/models/enums.dart';
 import 'package:navika/state/settings/settings_notifier.dart';
 import 'package:navika/state/settings/exercise_display_settings.dart';
 import 'package:navika/state/study/study_store.dart';
+import 'package:navika/state/study/study_tuning.dart';
 import 'package:navika/utilities/cyrillic_script.dart';
 import 'package:navika/utilities/navika_helpers.dart';
 import 'package:navika/widgets/exercises/cyrillic/cyrillic_chart.dart';
@@ -20,7 +21,9 @@ import 'package:navika/widgets/shared/nav_hero_card.dart';
 import 'package:navika/widgets/shared/nav_page_header.dart';
 import 'package:navika/widgets/shared/nav_session_progress.dart';
 import 'package:navika/widgets/shared/nav_universal_text_input_wrapper.dart';
+import 'package:navika/widgets/shared/study_result_recorder.dart';
 import 'package:navika/widgets/shared/stitch_border.dart';
+import 'package:nrs_flutter_lib/study/study_mix.dart';
 import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
 import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
 import 'package:nrs_flutter_lib/widgets/n_mastery_dashes.dart';
@@ -152,7 +155,15 @@ class _CyrillicDrillSession extends StatefulWidget {
   State<_CyrillicDrillSession> createState() => _CyrillicDrillSessionState();
 }
 
-class _CyrillicDrillSessionState extends State<_CyrillicDrillSession> {
+class _CyrillicDrillSessionState extends State<_CyrillicDrillSession>
+    with StudyResultRecorder<_CyrillicDrillSession> {
+  @override
+  StudyStore get studyStore => widget.store;
+
+  // Read once, so tuning that arrives mid-session waits for the next one.
+  @override
+  late final StudyMix studyMix = studyMixFor(StudyExercise.cyrillic);
+
   static const _mastery = StudyStore.masteryThreshold;
 
   late final List<CyrillicDrillItem> _items = widget.store.session(
@@ -161,6 +172,7 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession> {
         CyrillicDrillItem(sentence, widget.dialect),
     ],
     (item) => item.studyKey,
+    mix: studyMix,
   );
   late ExerciseDisplaySettings _display = widget.initialDisplay;
   int _index = 0;
@@ -185,16 +197,8 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession> {
   @override
   void initState() {
     super.initState();
-    if (_items.isNotEmpty) unawaited(_markSeen());
   }
 
-  Future<void> _markSeen() async {
-    try {
-      await widget.store.markSeen(_item.studyKey);
-    } on Exception {
-      if (mounted) _showMessage(N.t('progressSaveError'));
-    }
-  }
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -219,11 +223,15 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession> {
       _index = index;
       _completionWritePending = false;
     });
-    unawaited(_markSeen());
   }
 
   void _next() {
-    setState(() => _item.attempt.leaveQuestion([_item.answerField]));
+    final item = _item;
+    setState(() => item.attempt.leaveQuestion([item.answerField]));
+    // Moving on counts as a result; one being saved on completion is enough.
+    if (!_completionWritePending) {
+      unawaited(saveResult(item.studyKey, item.attempt));
+    }
     if (_isLast) {
       Navigator.of(context).maybePop();
     } else {
@@ -248,15 +256,9 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession> {
 
   Future<void> _recordCompletion(CyrillicDrillItem item) async {
     final attempt = item.attempt;
-    final before = widget.store.completedPracticeCount(item.studyKey);
-    late int count;
-    try {
-      count = attempt.countsTowardMastery && before < _mastery
-          ? await widget.store.recordCompletedPractice(item.studyKey)
-          : before;
-    } on Exception {
+    final change = await saveResult(item.studyKey, attempt);
+    if (change == null) {
       _completionWritePending = false;
-      if (mounted) _showMessage(N.t('progressSaveError'));
       return;
     }
     if (!mounted || item != _item) return;
@@ -265,19 +267,7 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession> {
       _completionWritePending = false;
     });
 
-    final message = switch (attempt.outcome) {
-      NAttemptOutcome.hinted => N.t(
-          'hintUsedMastery',
-          inserts: ['$count', '$_mastery'],
-        ),
-      NAttemptOutcome.corrected => N.t(
-          'correctedMastery',
-          inserts: ['$count', '$_mastery'],
-        ),
-      NAttemptOutcome.perfect => count >= _mastery
-          ? N.t('masteredMessage')
-          : N.t('masteryUp', inserts: ['$count', '$_mastery']),
-    };
+    final message = masteryLine(attempt.outcome, change);
 
     final shouldContinue = await showNavExerciseRewardSheet(
       dialect: widget.dialect,

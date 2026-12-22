@@ -11,6 +11,7 @@ import 'package:navika/nav_themes.dart';
 import 'package:navika/state/settings/exercise_display_settings.dart';
 import 'package:navika/state/settings/settings_notifier.dart';
 import 'package:navika/state/study/study_store.dart';
+import 'package:navika/state/study/study_tuning.dart';
 import 'package:navika/state/verbs/verb_drill_item.dart';
 import 'package:navika/utilities/cyrillic_script.dart';
 import 'package:navika/utilities/navika_helpers.dart';
@@ -21,12 +22,13 @@ import 'package:navika/widgets/shared/exercise_actions.dart';
 import 'package:navika/widgets/shared/exercise_header_toggle.dart';
 import 'package:navika/widgets/shared/exercise_scaffold.dart';
 import 'package:navika/widgets/shared/nav_universal_text_input_wrapper.dart';
+import 'package:navika/widgets/shared/study_result_recorder.dart';
 import 'package:navika/widgets/shared/nav_chart_button.dart';
 import 'package:navika/widgets/shared/nav_exercise_reward_sheet.dart';
 import 'package:navika/widgets/shared/nav_hero_card.dart';
 import 'package:navika/widgets/shared/nav_page_header.dart';
 import 'package:navika/widgets/shared/stitch_border.dart';
-import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
+import 'package:nrs_flutter_lib/study/study_mix.dart';
 import 'package:nrs_flutter_lib/widgets/n_mastery_dashes.dart';
 import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
 import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
@@ -122,7 +124,15 @@ class _VerbDrillSession extends StatefulWidget {
   State<_VerbDrillSession> createState() => _VerbDrillSessionState();
 }
 
-class _VerbDrillSessionState extends State<_VerbDrillSession> {
+class _VerbDrillSessionState extends State<_VerbDrillSession>
+    with StudyResultRecorder<_VerbDrillSession> {
+  @override
+  StudyStore get studyStore => widget.store;
+
+  // Read once, so tuning that arrives mid-session waits for the next one.
+  @override
+  late final StudyMix studyMix = studyMixFor(StudyExercise.verbs);
+
   static const _mastery = StudyStore.masteryThreshold;
 
   late final List<VerbDrillItem> _items;
@@ -148,8 +158,7 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
       tense: widget.tense,
       dialect: widget.settings.dialectType,
     );
-    _items = widget.store.session(pool, (item) => item.studyKey, size: 10);
-    if (_items.isNotEmpty) unawaited(_markSeen());
+    _items = widget.store.session(pool, (item) => item.studyKey, mix: studyMix);
   }
 
   GlobalKey<NUniversalTextInputState> _inputKey(String formKey) =>
@@ -158,13 +167,6 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
   String _script(String text) =>
       _display.showCyrillic ? toCyrillic(text) : text;
 
-  Future<void> _markSeen() async {
-    try {
-      await widget.store.markSeen(_item.studyKey);
-    } on Exception {
-      if (mounted) _showMessage(N.t('progressSaveError'));
-    }
-  }
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -190,11 +192,15 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
       _autofocus = false;
       _completionWritePending = false;
     });
-    unawaited(_markSeen());
   }
 
   void _next() {
-    setState(() => _item.attempt.leaveQuestion(_item.answerFields));
+    final item = _item;
+    setState(() => item.attempt.leaveQuestion(item.answerFields));
+    // Moving on counts as a result; one being saved on completion is enough.
+    if (!_completionWritePending) {
+      unawaited(saveResult(item.studyKey, item.attempt));
+    }
     if (_isLast) {
       Navigator.of(context).maybePop();
     } else {
@@ -249,15 +255,9 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
 
   Future<void> _recordCompletion(VerbDrillItem item) async {
     final attempt = item.attempt;
-    final before = widget.store.completedPracticeCount(item.studyKey);
-    late int count;
-    try {
-      count = attempt.countsTowardMastery && before < _mastery
-          ? await widget.store.recordCompletedPractice(item.studyKey)
-          : before;
-    } on Exception {
+    final change = await saveResult(item.studyKey, attempt);
+    if (change == null) {
       _completionWritePending = false;
-      if (mounted) _showMessage(N.t('progressSaveError'));
       return;
     }
     if (!mounted || item != _item) return;
@@ -266,19 +266,7 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
       _completionWritePending = false;
     });
 
-    final masteryLine = switch (attempt.outcome) {
-      NAttemptOutcome.hinted => N.t(
-          'hintUsedMastery',
-          inserts: ['$count', '$_mastery'],
-        ),
-      NAttemptOutcome.corrected => N.t(
-          'correctedMastery',
-          inserts: ['$count', '$_mastery'],
-        ),
-      NAttemptOutcome.perfect => count >= _mastery
-          ? N.t('masteredMessage')
-          : N.t('masteryUp', inserts: ['$count', '$_mastery']),
-    };
+    final masteryText = masteryLine(attempt.outcome, change);
     final shouldContinue = await showNavExerciseRewardSheet(
       dialect: widget.settings.dialectType,
       context: context,
@@ -287,7 +275,7 @@ class _VerbDrillSessionState extends State<_VerbDrillSession> {
           'verbAllForms',
           inserts: ['${item.forms.length}', _script(item.verb.infinitive)],
         ),
-        masteryLine,
+        masteryText,
       ].join('\n'),
       actionLabel: N.t(_isLast ? 'finishSession' : 'nextVerb'),
       usedHint: attempt.usedHint,

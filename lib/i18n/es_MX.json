@@ -430,6 +430,7 @@
   "masteredMessage": "¡Dominado! Ya te lo sabes.",
   "hintUsedMastery": "Usaste una pista, así que el dominio sigue en %s0 de %s1.",
   "correctedMastery": "Lo lograste tras un intento fallido, así que el dominio sigue en %s0 de %s1.",
+  "masteryDropped": "Dos intentos seguidos no fueron perfectos, así que el dominio baja a %s0 de %s1.",
   "caseFormOf": "%s0 de %s1",
   "verbAllForms": "Las %s0 formas de %s1.",
   "progressLoadError": "No se pudo cargar tu progreso. Inténtalo de nuevo.",

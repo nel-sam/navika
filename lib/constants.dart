@@ -3,6 +3,16 @@ import 'package:material_ui/material_ui.dart';
 const String APP_NAME = 'navika';
 const String BUFFER_CHARS = '-';
 
+/// Sent to the API config, which returns this app's study tuning.
+const String CONFIG_APP_ID = 'navika';
+
+// Override with: flutter run --dart-define=LANG_COACH_API_HOST=http://localhost:5030
+const String LANG_COACH_API_HOST = String.fromEnvironment(
+  'LANG_COACH_API_HOST',
+  defaultValue:
+      'https://nrsdev-langapp-api-e9emahf0cefuaegm.westeurope-01.azurewebsites.net/',
+);
+
 const CARD_PADDING = 10.0;
 const EdgeInsets EXERCISE_LIST_PADDING = const EdgeInsets.only(bottom: 10);
 

@@ -429,6 +429,7 @@
   "masteredMessage": "Mastered! You know this one.",
   "hintUsedMastery": "You used a hint, so mastery stays at %s0 of %s1.",
   "correctedMastery": "You got there after a wrong try, so mastery stays at %s0 of %s1.",
+  "masteryDropped": "Two tries in a row weren't perfect, so mastery drops to %s0 of %s1.",
   "caseFormOf": "%s0 of %s1",
   "verbAllForms": "All %s0 forms of %s1.",
   "progressLoadError": "Unable to load your progress. Please try again.",
