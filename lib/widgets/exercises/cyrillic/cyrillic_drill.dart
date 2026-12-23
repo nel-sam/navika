@@ -199,7 +199,6 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession>
     super.initState();
   }
 
-
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),

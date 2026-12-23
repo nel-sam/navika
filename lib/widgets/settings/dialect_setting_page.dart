@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:navika/main.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/nav_themes.dart';
 import 'package:navika/state/settings/settings_notifier.dart';
 import 'package:navika/utilities/navika_helpers.dart';
 import 'package:navika/widgets/menus/cards/menu_row_card.dart';
-import 'package:navika/widgets/menus/main_menu.dart';
 import 'package:navika/widgets/settings/dialect_examples.dart';
 import 'package:navika/widgets/shared/nav_hero_card.dart';
 import 'package:navika/widgets/shared/nav_page_header.dart';
@@ -15,14 +15,15 @@ import 'package:navika/widgets/shared/stitch_border.dart';
 class DialectSettingPage extends StatelessWidget {
   const DialectSettingPage({super.key});
 
-  /// Saves the choice, ends the first run and opens the main menu.
+  /// Saves the choice, ends the first run and opens the home page: the login
+  /// page when logged out, else the main menu.
   Future<void> _choose(BuildContext context, DialectType dialect) async {
     final settings = SettingsNotifier();
     await settings.setDialectType(dialect);
     await settings.setBoolSetting(SettingsKeys.isFirstTime, false);
     if (!context.mounted) return;
     await Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => MainMenu()),
+      MaterialPageRoute<void>(builder: (_) => NHomePage()),
       (_) => false,
     );
   }

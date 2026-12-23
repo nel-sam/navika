@@ -3,8 +3,10 @@ import 'package:navika/constants.dart';
 import 'package:navika/main.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/nav_themes.dart';
+import 'package:navika/state/config/config_notifier.dart';
 import 'package:navika/state/settings/settings_notifier.dart';
 import 'package:navika/utilities/navika_helpers.dart';
+import 'package:navika/widgets/auth/account_section.dart';
 import 'package:navika/widgets/menus/cards/menu_row_card.dart';
 import 'package:navika/widgets/settings/account_page.dart';
 import 'package:navika/widgets/settings/dialect_examples.dart';
@@ -12,6 +14,7 @@ import 'package:navika/widgets/shared/nav_card.dart';
 import 'package:navika/widgets/shared/nav_page_header.dart';
 import 'package:nrs_flutter_lib/constants.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
+import 'package:provider/provider.dart';
 
 /// The variety to practice, the account and resetting the app.
 class SettingsPage extends StatefulWidget {
@@ -52,6 +55,8 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     final dialect = _dialect;
+    final enableAuth = context.select<ConfigNotifier, bool>(
+        (config) => config.state.config.enableAuth);
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: SafeArea(
@@ -70,8 +75,11 @@ class _SettingsPageState extends State<SettingsPage> {
                         _SectionLabel(N.t('practice')),
                         _DialectCard(
                             selected: dialect, onSelected: _setDialect),
-                        if (FLAG_PREMIUM_FEATURE) ...[
+                        if (enableAuth || FLAG_PREMIUM_FEATURE)
                           _SectionLabel(N.t('account')),
+                        if (enableAuth) const AccountSection(),
+                        if (FLAG_PREMIUM_FEATURE) ...[
+                          if (enableAuth) const SizedBox(height: 10),
                           _SettingsRow(
                             icon: Icons.person_outline,
                             title: N.t('account'),

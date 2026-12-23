@@ -141,7 +141,7 @@ class NounsIjekavian {
     instrumental:
         new DeclensionByCount(singular: ['proljećem'], plural: ['proljećima']),
   );
-  
+
   static final Noun ljeto = Noun(
     dictionary: 'ljeto',
     tags: [Tags.Season, Tags.Weather],

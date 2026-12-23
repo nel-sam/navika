@@ -747,5 +747,18 @@
   "hintIntroCancel": "Not now",
   "hintIntroConfirm": "Use hint",
   "tapToType": "Tap to type",
-  "answerTip": "Tap here and type your answer"
+  "answerTip": "Tap here and type your answer",
+  "login": "Login",
+  "logout": "Logout",
+  "loginFailed": "Could not sign in. Please try again.",
+  "loginBannerTitle": "Track your progress",
+  "loginBannerDetails": "Sign in to save your Bosnian, Croatian and Serbian progress.",
+  "skipLogin": "Skip",
+  "clearProgress": "Clear my progress",
+  "clearProgressMessage": "This deletes your practice history for this app, on this device and on our server. It can't be undone.",
+  "deleteAccount": "Delete account",
+  "deleteAccountMessage": "This deletes your account and your progress in all our language apps.",
+  "deleteAccountFinalMessage": "This can't be undone. Delete your account?",
+  "cancel": "Cancel",
+  "accountActionFailed": "Something went wrong. Please try again."
 }

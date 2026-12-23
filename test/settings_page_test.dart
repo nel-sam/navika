@@ -8,29 +8,36 @@ import 'package:navika/constants.dart';
 import 'package:navika/main.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/nav_themes.dart';
+import 'package:navika/services/config_service.dart';
 import 'package:navika/state/settings/settings_notifier.dart';
 import 'package:navika/widgets/keyboard_message/keyboard_message_page.dart';
 import 'package:navika/widgets/settings/account_page.dart';
 import 'package:navika/widgets/settings/settings_page.dart';
+import 'package:nrs_flutter_lib/widgets/n_account_section.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/with_app_providers.dart';
 import 'utilities/load_roboto.dart';
 
 Widget _app({
   ThemeData? theme,
   Locale locale = const Locale('en', 'US'),
+  Config config = const Config(),
 }) =>
-    MaterialApp(
-      theme: theme ?? navikaLightTheme,
-      locale: locale,
-      supportedLocales: const [Locale('en', 'US'), Locale('es', 'MX')],
-      localizationsDelegates: [
-        MapLocalization.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: const SettingsPage(),
+    withAppProviders(
+      config: config,
+      MaterialApp(
+        theme: theme ?? navikaLightTheme,
+        locale: locale,
+        supportedLocales: const [Locale('en', 'US'), Locale('es', 'MX')],
+        localizationsDelegates: [
+          MapLocalization.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: const SettingsPage(),
+      ),
     );
 
 /// Whether the variety called [name] is shown as chosen.
@@ -77,6 +84,24 @@ void main() {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
     expect(find.text('Account'), findsNothing);
+  });
+
+  testWidgets('the account section shows the login button when auth is on',
+      (tester) async {
+    await tester.pumpWidget(_app(config: const Config(enableAuth: true)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ACCOUNT'), findsOneWidget);
+    expect(find.byType(NAccountSection), findsOneWidget);
+    expect(find.text('Login'), findsOneWidget);
+  });
+
+  testWidgets('the account section is hidden when auth is off', (tester) async {
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NAccountSection), findsNothing);
+    expect(find.text('Login'), findsNothing);
   });
 
   testWidgets('reset starts the first run over with nothing behind it',

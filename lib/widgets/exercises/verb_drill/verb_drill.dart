@@ -167,7 +167,6 @@ class _VerbDrillSessionState extends State<_VerbDrillSession>
   String _script(String text) =>
       _display.showCyrillic ? toCyrillic(text) : text;
 
-
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),

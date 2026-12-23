@@ -51,7 +51,8 @@ void main() {
   group('StudyStore', () {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
-    test('an item stays new until it has a result, then masters after three '
+    test(
+        'an item stays new until it has a result, then masters after three '
         'perfect completions', () async {
       final store = await StudyStore.load();
       expect(store.statusFor('a'), StudyStatus.newItem);
@@ -87,8 +88,8 @@ void main() {
 
       final reloaded = await StudyStore.load();
       final progress = reloaded.progressOf('a');
-      expect(progress.recentResults,
-          [StudyResult.perfect, StudyResult.corrected]);
+      expect(
+          progress.recentResults, [StudyResult.perfect, StudyResult.corrected]);
       expect(progress.lastPracticed, at);
       expect(progress.perfectCount, 1);
     });

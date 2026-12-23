@@ -800,7 +800,9 @@ class GenitivExercises {
           translation: N.t('ex_Kako_cu_zivjeti_bez_nje'),
           // Kako ću živjeti bez nje?
           sentenceParts: [
-            CaseSentencePart(displayValue: 'Kako ću ${isSerbian ? 'živeti' : 'živjeti'} bez'),
+            CaseSentencePart(
+                displayValue:
+                    'Kako ću ${isSerbian ? 'živeti' : 'živjeti'} bez'),
             CaseSentencePart(
               isCorrectable: true,
               actualObject: PersonalPronounWordBank.ona,

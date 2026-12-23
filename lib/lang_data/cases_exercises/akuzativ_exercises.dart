@@ -1313,7 +1313,8 @@ class AkuzativExercises {
           isPlural: true,
           isAnimate: true,
           sentenceParts: [
-            CaseSentencePart(displayValue: isSerbian ? 'Videli smo' : 'Vidjeli smo'),
+            CaseSentencePart(
+                displayValue: isSerbian ? 'Videli smo' : 'Vidjeli smo'),
             CaseSentencePart(
               displayValue: isSerbian
                   ? AdjectivesEkavian.lep.dictionary

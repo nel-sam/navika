@@ -748,5 +748,18 @@
   "hintIntroCancel": "Ahora no",
   "hintIntroConfirm": "Usar pista",
   "tapToType": "Toca para escribir",
-  "answerTip": "Toca aquí y escribe tu respuesta"
+  "answerTip": "Toca aquí y escribe tu respuesta",
+  "login": "Iniciar sesión",
+  "logout": "Cerrar sesión",
+  "loginFailed": "No se pudo iniciar sesión. Inténtalo de nuevo.",
+  "loginBannerTitle": "Haz un seguimiento de tu progreso",
+  "loginBannerDetails": "Inicia sesión para guardar tu progreso en bosnio, croata y serbio.",
+  "skipLogin": "Omitir",
+  "clearProgress": "Borrar mi progreso",
+  "clearProgressMessage": "Esto borra tu historial de práctica de esta app, en este dispositivo y en nuestro servidor. No se puede deshacer.",
+  "deleteAccount": "Eliminar cuenta",
+  "deleteAccountMessage": "Esto elimina tu cuenta y tu progreso en todas nuestras apps de idiomas.",
+  "deleteAccountFinalMessage": "Esto no se puede deshacer. ¿Eliminar tu cuenta?",
+  "cancel": "Cancelar",
+  "accountActionFailed": "Algo salió mal. Inténtalo de nuevo."
 }

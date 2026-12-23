@@ -26,7 +26,9 @@ enum ExerciseTypes {
   case_nouns,
   case_adjectives,
   case_nouns_and_adjectives,
-  case_personal_pronouns, numbers_counting, numbers_ordinal,
+  case_personal_pronouns,
+  numbers_counting,
+  numbers_ordinal,
 }
 
 enum Genders {
@@ -89,7 +91,8 @@ enum Tags {
   Pet,
   Time,
   Building,
-  Name, Concept,
+  Name,
+  Concept,
 }
 
 enum VerbPerfectiveTypes {

@@ -1,10 +1,19 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/auth/n_auth_config.dart';
 
 const String APP_NAME = 'navika';
 const String BUFFER_CHARS = '-';
 
 /// Sent to the API config, which returns this app's study tuning.
 const String CONFIG_APP_ID = 'navika';
+
+/// navika's OAuth application in Clerk (public client, PKCE).
+const AUTH_CONFIG = NAuthConfig(
+  clientId: 'NUWZCeFfJ0gkVkdy',
+  redirectUrl: 'navika://auth/',
+  discoveryUrl:
+      'https://usable-toucan-5530.clerk.accounts.dev/.well-known/openid-configuration',
+);
 
 // Override with: flutter run --dart-define=LANG_COACH_API_HOST=http://localhost:5030
 const String LANG_COACH_API_HOST = String.fromEnvironment(

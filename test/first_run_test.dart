@@ -7,32 +7,40 @@ import 'package:material_ui/material_ui.dart';
 import 'package:navika/main.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/nav_themes.dart';
+import 'package:navika/services/config_service.dart';
 import 'package:navika/state/settings/settings_notifier.dart';
+import 'package:navika/widgets/auth/login_page.dart';
 import 'package:navika/widgets/keyboard_message/keyboard_message_page.dart';
 import 'package:navika/widgets/keyboard_message/keyboard_setup_card.dart';
 import 'package:navika/widgets/menus/cards/menu_row_card.dart';
 import 'package:navika/widgets/menus/main_menu.dart';
 import 'package:navika/widgets/settings/dialect_setting_page.dart';
+import 'package:navika/widgets/settings/settings_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/with_app_providers.dart';
 import 'utilities/load_roboto.dart';
 
 Widget _app(
   Widget home, {
   ThemeData? theme,
   Locale locale = const Locale('en', 'US'),
+  Config config = const Config(),
 }) =>
-    MaterialApp(
-      theme: theme ?? navikaLightTheme,
-      locale: locale,
-      supportedLocales: const [Locale('en', 'US'), Locale('es', 'MX')],
-      localizationsDelegates: [
-        MapLocalization.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: home,
+    withAppProviders(
+      config: config,
+      MaterialApp(
+        theme: theme ?? navikaLightTheme,
+        locale: locale,
+        supportedLocales: const [Locale('en', 'US'), Locale('es', 'MX')],
+        localizationsDelegates: [
+          MapLocalization.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: home,
+      ),
     );
 
 void main() {
@@ -40,8 +48,9 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   /// Opens the region page the way a first run does.
-  Future<void> openRegions(WidgetTester tester) async {
-    await tester.pumpWidget(_app(NHomePage()));
+  Future<void> openRegions(WidgetTester tester,
+      {Config config = const Config()}) async {
+    await tester.pumpWidget(_app(NHomePage(), config: config));
     await tester.pumpAndSettle();
     expect(find.byType(KeyboardMessagePage), findsOneWidget);
     expect(find.byType(KeyboardSetupCard), findsNWidgets(2));
@@ -72,6 +81,43 @@ void main() {
       expect(await getIsFirstTimeSetting(), isFalse);
     });
   }
+
+  testWidgets('a logged-out user is asked to log in after the regions',
+      (tester) async {
+    await openRegions(tester, config: const Config(enableAuth: true));
+    await tester.ensureVisible(find.text('Serbia'));
+    await tester.tap(find.text('Serbia'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LoginPage), findsOneWidget);
+    expect(find.text('Login'), findsOneWidget);
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MainMenu), findsOneWidget);
+    expect(find.byType(LoginPage), findsNothing);
+  });
+
+  testWidgets('a later launch asks a logged-out user to log in',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      SettingsKeys.isFirstTime.toString(): false,
+    });
+    await tester
+        .pumpWidget(_app(NHomePage(), config: const Config(enableAuth: true)));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginPage), findsOneWidget);
+  });
+
+  testWidgets("the menu's settings button opens Settings", (tester) async {
+    SharedPreferences.setMockInitialValues({
+      SettingsKeys.isFirstTime.toString(): false,
+    });
+    await tester.pumpWidget(_app(NHomePage()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPage), findsOneWidget);
+  });
 
   testWidgets('back from the regions returns to the keyboard page',
       (tester) async {

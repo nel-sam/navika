@@ -6,6 +6,9 @@ import 'package:navika/widgets/keyboard_message/keyboard_message_page.dart';
 import 'package:navika/widgets/menus/main_menu.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/fixed_config_service.dart';
+import 'support/with_app_providers.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -28,7 +31,8 @@ void main() {
 
   testWidgets('startup routes both preference values without a cast',
       (tester) async {
-    await tester.pumpWidget(MaterialApp(home: NHomePage()));
+    await tester.pumpWidget(withAppProviders(MaterialApp(home: NHomePage())));
+    await tester.pumpAndSettle();
     final builder = tester.widget<FutureBuilder<bool>>(
       find.byType(FutureBuilder<bool>),
     );
@@ -56,7 +60,8 @@ void main() {
   });
 
   testWidgets('startup keeps the same future across rebuilds', (tester) async {
-    await tester.pumpWidget(MaterialApp(home: NHomePage()));
+    await tester.pumpWidget(withAppProviders(MaterialApp(home: NHomePage())));
+    await tester.pumpAndSettle();
     final initialFuture = tester
         .widget<FutureBuilder<bool>>(find.byType(FutureBuilder<bool>))
         .future;
@@ -76,7 +81,8 @@ void main() {
     SharedPreferences.setMockInitialValues({
       SettingsKeys.isFirstTime.toString(): 'invalid',
     });
-    await tester.pumpWidget(const NavikaApp(showAds: false));
+    await tester.pumpWidget(
+        NavikaApp(showAds: false, configService: FixedConfigService()));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isA<TypeError>());

@@ -5,42 +5,44 @@ class AdjectivesIjekavian {
   static final Adjective najljepsi = Adjective(
     dictionary: 'najljepši',
     nominativ: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['najljepši'], plural: ['najljepši']),
-      feminine:
-          new DeclensionByGender(singular: ['najljepša'], plural: ['najljepše']),
-      neuter: new DeclensionByGender(singular: ['najljepšo'], plural: ['najljepša']),
+      masculine: new DeclensionByGender(
+          singular: ['najljepši'], plural: ['najljepši']),
+      feminine: new DeclensionByGender(
+          singular: ['najljepša'], plural: ['najljepše']),
+      neuter: new DeclensionByGender(
+          singular: ['najljepšo'], plural: ['najljepša']),
     ),
     akuzativ: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['najljepši'], plural: ['najljepše']),
-      feminine:
-          new DeclensionByGender(singular: ['najljepšu'], plural: ['najljepše']),
-      neuter: new DeclensionByGender(singular: ['najljepšo'], plural: ['najljepša']),
+      masculine: new DeclensionByGender(
+          singular: ['najljepši'], plural: ['najljepše']),
+      feminine: new DeclensionByGender(
+          singular: ['najljepšu'], plural: ['najljepše']),
+      neuter: new DeclensionByGender(
+          singular: ['najljepšo'], plural: ['najljepša']),
     ),
     instrumental: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['najljepšim'], plural: ['najljepšim']),
-      feminine:
-          new DeclensionByGender(singular: ['najljepšom'], plural: ['najljepšim']),
-      neuter:
-          new DeclensionByGender(singular: ['najljepšim'], plural: ['najljepšim']),
+      masculine: new DeclensionByGender(
+          singular: ['najljepšim'], plural: ['najljepšim']),
+      feminine: new DeclensionByGender(
+          singular: ['najljepšom'], plural: ['najljepšim']),
+      neuter: new DeclensionByGender(
+          singular: ['najljepšim'], plural: ['najljepšim']),
     ),
     lokativ: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['najljepšom'], plural: ['najljepšim']),
-      feminine:
-          new DeclensionByGender(singular: ['najljepšoj'], plural: ['najljepšim']),
-      neuter:
-          new DeclensionByGender(singular: ['najljepšom'], plural: ['najljepšim']),
+      masculine: new DeclensionByGender(
+          singular: ['najljepšom'], plural: ['najljepšim']),
+      feminine: new DeclensionByGender(
+          singular: ['najljepšoj'], plural: ['najljepšim']),
+      neuter: new DeclensionByGender(
+          singular: ['najljepšom'], plural: ['najljepšim']),
     ),
     genitiv: new Declension(
-      masculine:
-          new DeclensionByGender(singular: ['najljepšeg'], plural: ['najljepših']),
-      feminine:
-          new DeclensionByGender(singular: ['najljepše'], plural: ['najljepših']),
-      neuter:
-          new DeclensionByGender(singular: ['najljepšeg'], plural: ['najljepših']),
+      masculine: new DeclensionByGender(
+          singular: ['najljepšeg'], plural: ['najljepših']),
+      feminine: new DeclensionByGender(
+          singular: ['najljepše'], plural: ['najljepših']),
+      neuter: new DeclensionByGender(
+          singular: ['najljepšeg'], plural: ['najljepših']),
     ),
     vokativ: new Declension(
       masculine: new DeclensionByGender(singular: [''], plural: ['']),

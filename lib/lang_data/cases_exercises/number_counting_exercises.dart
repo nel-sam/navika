@@ -114,7 +114,8 @@ class NumberCountingExercises {
           translation: N.t('ex_Zivim_ovdje_vec_cetiri_godine'),
           // Živim ovdje već četiri godine
           sentenceParts: [
-            CaseSentencePart(displayValue: isSerbian ? 'Živim ovde već' : 'Živim ovdje već'),
+            CaseSentencePart(
+                displayValue: isSerbian ? 'Živim ovde već' : 'Živim ovdje već'),
             CaseSentencePart(
               isCorrectable: true,
               showTableInHelpGuide: false,

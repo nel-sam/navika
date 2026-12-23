@@ -56,7 +56,8 @@ class VerbDrillItem {
 
   /// Accepted answers for [form], in either script. [cyrillicFirst] puts the
   /// Cyrillic one first, so a hint fills in Cyrillic.
-  List<String> correctValues(VerbDrillForm form, {bool cyrillicFirst = false}) =>
+  List<String> correctValues(VerbDrillForm form,
+          {bool cyrillicFirst = false}) =>
       withCyrillic([form.answer], cyrillicFirst: cyrillicFirst);
 
   bool isSolved(VerbDrillForm form) =>

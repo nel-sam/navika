@@ -12,6 +12,7 @@ import 'package:navika/widgets/menus/number_menu.dart';
 import 'package:navika/widgets/menus/verb_menu.dart';
 import 'package:navika/widgets/sbc_labels.dart';
 import 'package:navika/widgets/settings/settings_page.dart';
+import 'package:nrs_flutter_lib/widgets/n_settings_button.dart';
 
 class MainMenu extends StatelessWidget {
   const MainMenu({super.key});
@@ -64,7 +65,8 @@ class MainMenu extends StatelessWidget {
                         ],
                       ),
                     ),
-                    _SettingsCircle(
+                    NSettingsButton(
+                      tooltip: N.t('settings'),
                       onPressed: () => _open(context, SettingsPage()),
                     ),
                   ],
@@ -127,35 +129,6 @@ class MainMenu extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SettingsCircle extends StatelessWidget {
-  const _SettingsCircle({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Tooltip(
-      message: N.t('settings'),
-      child: Material(
-        color: colorScheme.surfaceContainerLow,
-        shape: const CircleBorder(),
-        elevation: 3,
-        shadowColor: colorScheme.shadow.withValues(alpha: 0.3),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onPressed,
-          child: SizedBox(
-            width: 56,
-            height: 56,
-            child: Icon(Icons.tune, color: colorScheme.primary),
           ),
         ),
       ),

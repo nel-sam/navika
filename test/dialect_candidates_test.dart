@@ -30,10 +30,10 @@ final Map<DialectType, Set<String>> _listed = {
 
 /// Words that look like candidates but are not, from dialect_allowlist.json.
 final Set<String> _allowlist = {
-  for (final word in ((jsonDecode(
-              File('test/dialect_allowlist.json').readAsStringSync())
-          as Map<String, dynamic>)['words'] as List)
-      .cast<String>())
+  for (final word
+      in ((jsonDecode(File('test/dialect_allowlist.json').readAsStringSync())
+              as Map<String, dynamic>)['words'] as List)
+          .cast<String>())
     word.toLowerCase(),
 };
 
@@ -120,8 +120,7 @@ in the table of forms of the sentence's answer word: fix that word's forms.
 void main() {
   test('report words that may belong to another dialect', () {
     final byDialect = {
-      for (final dialect in DialectType.values)
-        dialect: _wordSources(dialect),
+      for (final dialect in DialectType.values) dialect: _wordSources(dialect),
     };
     final content = {for (final sources in byDialect.values) ...sources.keys};
 
@@ -151,8 +150,8 @@ void main() {
       final word = id.split(' ').first;
       final dialects =
           DialectType.values.where(entry.dialects.contains).toList();
-      final group = groups['${dialects.join()} ${entry.stem}'] ??=
-          _Group(dialects);
+      final group =
+          groups['${dialects.join()} ${entry.stem}'] ??= _Group(dialects);
       group.words.add(word);
       group.twins.addAll(entry.twins);
       for (final dialect in dialects) {

@@ -5,6 +5,8 @@ import 'package:navika/state/study/study_tuning.dart';
 import 'package:nrs_flutter_lib/study/study_mix.dart';
 import 'package:nrs_flutter_lib/study/study_progress.dart';
 import 'package:nrs_flutter_lib/study/study_selector.dart';
+import 'package:nrs_flutter_lib/study/sync/n_study_sync.dart';
+import 'package:nrs_flutter_lib/study/sync/study_book.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 export 'package:nrs_flutter_lib/study/study_progress.dart'
@@ -19,30 +21,22 @@ class StudyStore extends ChangeNotifier {
   /// Perfect completions that master an item.
   static const masteryThreshold = 3;
 
-  static const _completionCountsKey = 'studyCompletionCounts';
-  static const _historyKey = 'studyHistory';
-
-  /// Items shown by older versions, which counted as being learned.
-  static const _seenItemsKey = 'studySeenItems';
+  /// Where the progress is saved, and its name on the API. Items shown by
+  /// older versions counted as being learned.
+  static final book = StudyBook(
+    id: 'study',
+    countsKey: 'studyCompletionCounts',
+    historyKey: 'studyHistory',
+    legacyLearningKey: 'studySeenItems',
+    rustiness: () => defaultStudyMix.rustiness,
+  );
 
   final SharedPreferences _preferences;
   final StudyProgressBook _book;
 
   static Future<StudyStore> load() async {
     final preferences = await SharedPreferences.getInstance();
-    return StudyStore._(
-      preferences,
-      StudyProgressBook(
-        perfectCounts: StudyProgressBook.decodeCounts(
-          preferences.getString(_completionCountsKey),
-        ),
-        legacyLearning:
-            (preferences.getStringList(_seenItemsKey) ?? const []).toSet(),
-        history: StudyProgressBook.decodeHistory(
-          preferences.getString(_historyKey),
-        ),
-      ),
-    );
+    return StudyStore._(preferences, book.read(preferences));
   }
 
   ItemProgress progressOf(String key) => _book.progressOf(key);
@@ -61,17 +55,19 @@ class StudyStore extends ChangeNotifier {
     StudyMix? mix,
     DateTime? at,
   }) async {
+    final when = at ?? DateTime.now();
     final next = progressOf(key).record(
       result,
-      at ?? DateTime.now(),
+      when,
       rustiness: (mix ?? defaultStudyMix).rustiness,
     );
     final saved = _book.encodeWith(key, next);
-    if (!await _preferences.setString(_completionCountsKey, saved.counts) ||
-        !await _preferences.setString(_historyKey, saved.history)) {
+    if (!await _preferences.setString(book.countsKey, saved.counts) ||
+        !await _preferences.setString(book.historyKey, saved.history)) {
       throw Exception('Could not save practice progress.');
     }
     _book.put(key, next);
+    await NStudySync.instance?.record(book.id, key, result, when);
     notifyListeners();
     return next;
   }
