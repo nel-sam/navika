@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/models/settings.dart';
 import 'package:navika/utilities/navika_helpers.dart';
+import 'package:nrs_flutter_lib/pro/n_pro_notifier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingsNotifier with ChangeNotifier {
@@ -16,9 +17,7 @@ class SettingsNotifier with ChangeNotifier {
         (preferences.getBool(SettingsKeys.autoNextQuestion.toString()) ??
             settings.autoNextQuestion);
 
-    settings.isPremium =
-        (preferences.getBool(SettingsKeys.isPremium.toString()) ??
-            settings.isPremium);
+    settings.isPremium = NProNotifier.instance?.isPro ?? false;
 
     final key = SettingsKeys.dialectType.toString();
     final fromDisk = preferences.getString(key);
@@ -50,7 +49,6 @@ class SettingsNotifier with ChangeNotifier {
         defaultSettings.autoNextQuestion);
     pref.setBool(
         SettingsKeys.isFirstTime.toString(), defaultSettings.isFirstTime);
-    pref.setBool(SettingsKeys.isPremium.toString(), defaultSettings.isPremium);
     pref.setString(
         SettingsKeys.dialectType.toString(), defaultSettings.dialectType.name);
 

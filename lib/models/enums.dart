@@ -60,7 +60,6 @@ enum PronounEnum {
 enum SettingsKeys {
   isFirstTime,
   autoNextQuestion,
-  isPremium,
   dialectType,
 }
 

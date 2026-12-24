@@ -373,8 +373,6 @@
   "autoNextQuestion": "Auto next question",
   "autoNextQuestionDesc": "Automatically go to next question after I've answered correctly",
   "account": "Account",
-  "isPremium": "Premium Subscription",
-  "isPremiumDesc": "",
   "useSerbian": "Use Serbian pronunciation",
   "useSerbianDesc": "Serbian uses 'Ekavian', such as lepo instead of the Croatian/Bosnian word lijepo.",
   "serbia": "Serbia",
@@ -435,7 +433,7 @@
   "progressLoadError": "Unable to load your progress. Please try again.",
   "progressSaveError": "Unable to save your progress.",
   "settingsSaveError": "Unable to save this setting.",
-  "premiumLocked": "Premium",
+  "premiumLocked": "Pro",
   "noExercises": "No exercises here yet.",
   "caseMeaning_Nom": "the subject",
   "caseMeaning_Gen": "of, without",
@@ -760,5 +758,8 @@
   "deleteAccountMessage": "This deletes your account and your progress in all our language apps.",
   "deleteAccountFinalMessage": "This can't be undone. Delete your account?",
   "cancel": "Cancel",
-  "accountActionFailed": "Something went wrong. Please try again."
+  "accountActionFailed": "Something went wrong. Please try again.",
+  "getPro": "Get Pro",
+  "proActive": "You have Pro",
+  "cloudBackupPro": "Cloud backup of your progress comes with Pro. Without it, your progress stays on this phone."
 }

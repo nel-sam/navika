@@ -8,7 +8,6 @@ import 'package:navika/state/settings/settings_notifier.dart';
 import 'package:navika/utilities/navika_helpers.dart';
 import 'package:navika/widgets/auth/account_section.dart';
 import 'package:navika/widgets/menus/cards/menu_row_card.dart';
-import 'package:navika/widgets/settings/account_page.dart';
 import 'package:navika/widgets/settings/dialect_examples.dart';
 import 'package:navika/widgets/shared/nav_card.dart';
 import 'package:navika/widgets/shared/nav_page_header.dart';
@@ -75,20 +74,9 @@ class _SettingsPageState extends State<SettingsPage> {
                         _SectionLabel(N.t('practice')),
                         _DialectCard(
                             selected: dialect, onSelected: _setDialect),
-                        if (enableAuth || FLAG_PREMIUM_FEATURE)
+                        if (enableAuth) ...[
                           _SectionLabel(N.t('account')),
-                        if (enableAuth) const AccountSection(),
-                        if (FLAG_PREMIUM_FEATURE) ...[
-                          if (enableAuth) const SizedBox(height: 10),
-                          _SettingsRow(
-                            icon: Icons.person_outline,
-                            title: N.t('account'),
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => AccountPage(),
-                              ),
-                            ),
-                          ),
+                          const AccountSection(),
                         ],
                         _SectionLabel(N.t('appSection')),
                         _SettingsRow(

@@ -374,8 +374,6 @@
   "autoNextQuestion": "Auto-navegación a la siguiente pregunta",
   "autoNextQuestionDesc": "Navegar automáticamente a la siguiente pregunta después de que la haya contestado correctamente",
   "account": "Cuenta",
-  "isPremium": "Suscripción Premium",
-  "isPremiumDesc": "",
   "useSerbian": "Usar pronunciación de Serbia",
   "useSerbianDesc": "En Serbia se usan palabras como 'lepo' en lugar de 'lijepo' como en Croacia/Bosnia",
   "serbia": "Serbia",
@@ -436,7 +434,7 @@
   "progressLoadError": "No se pudo cargar tu progreso. Inténtalo de nuevo.",
   "progressSaveError": "No se pudo guardar tu progreso.",
   "settingsSaveError": "No se pudo guardar este ajuste.",
-  "premiumLocked": "Premium",
+  "premiumLocked": "Pro",
   "noExercises": "Aún no hay ejercicios aquí.",
   "caseMeaning_Nom": "el sujeto",
   "caseMeaning_Gen": "de, sin",
@@ -761,5 +759,8 @@
   "deleteAccountMessage": "Esto elimina tu cuenta y tu progreso en todas nuestras apps de idiomas.",
   "deleteAccountFinalMessage": "Esto no se puede deshacer. ¿Eliminar tu cuenta?",
   "cancel": "Cancelar",
-  "accountActionFailed": "Algo salió mal. Inténtalo de nuevo."
+  "accountActionFailed": "Algo salió mal. Inténtalo de nuevo.",
+  "getPro": "Obtener Pro",
+  "proActive": "Tienes Pro",
+  "cloudBackupPro": "Copia tu progreso en la nube con Pro. Sin Pro, se queda solo en este teléfono."
 }

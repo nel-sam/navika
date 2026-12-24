@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/auth/n_auth_config.dart';
+import 'package:nrs_flutter_lib/pro/n_pro_config.dart';
 
 const String APP_NAME = 'navika';
 const String BUFFER_CHARS = '-';
@@ -9,6 +10,7 @@ const String CONFIG_APP_ID = 'navika';
 
 /// navika's OAuth application in Clerk (public client, PKCE).
 const AUTH_CONFIG = NAuthConfig(
+  app: 'navika',
   clientId: 'NUWZCeFfJ0gkVkdy',
   redirectUrl: 'navika://auth/',
   discoveryUrl:
@@ -26,7 +28,6 @@ const CARD_PADDING = 10.0;
 const EdgeInsets EXERCISE_LIST_PADDING = const EdgeInsets.only(bottom: 10);
 
 const FEMININE_ICON = Icons.female;
-const FLAG_PREMIUM_FEATURE = false;
 
 const MASCULINE_ICON = Icons.male;
 
@@ -48,3 +49,10 @@ const RECOMMENDED_VIDEO_PRESENT_SIMPLE =
     'https://www.youtube.com/watch?v=9m4sMQ_qnjs';
 const RECOMMENDED_VIDEO_VOK = '';
 const SINGULAR_ICON = Icons.looks_one_outlined;
+
+/// RevenueCat's public SDK keys for this app (Project settings, API keys).
+/// Empty until RevenueCat is set up: Pro then can't be bought here.
+const PRO_CONFIG = NProConfig(
+  appleApiKey: 'appl_KCDQXOrwLImzxOnAyvAJObvUpdD',
+  googleApiKey: 'goog_QlZijzQvrfChWIareBaPoscaxsK',
+);

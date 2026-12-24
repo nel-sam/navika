@@ -12,7 +12,7 @@ import 'package:navika/widgets/menus/cards/exercise_row_card.dart';
 import 'package:navika/widgets/menus/cards/menu_hero_card.dart';
 import 'package:navika/widgets/menus/study_store_builder.dart';
 import 'package:navika/widgets/sbc_labels.dart';
-import 'package:navika/widgets/settings/account_page.dart';
+import 'package:navika/widgets/auth/show_pro.dart';
 import 'package:navika/widgets/shared/nav_page_header.dart';
 
 /// One case: what it is for, and its exercises with how many of each are
@@ -43,7 +43,6 @@ class CaseTypeMenu extends StatelessWidget {
     for (final exerciseType in info.exerciseTypes) {
       final isPremiumOnly =
           exerciseType == ExerciseTypes.case_nouns_and_adjectives;
-      if (isPremiumOnly && !FLAG_PREMIUM_FEATURE) continue;
       final keys = caseDrillPoolKeys(
         caseType: info.caseType,
         exerciseType: exerciseType,
@@ -69,18 +68,18 @@ class CaseTypeMenu extends StatelessWidget {
                   ],
                 ),
           isLocked: isLocked,
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => isLocked
-                  ? AccountPage()
-                  : CaseDrill(
+          onTap: () => isLocked
+              ? showPro(context)
+              : Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => CaseDrill(
                       caseType: info.caseType,
                       exerciseType: exerciseType,
                       title: info.name,
                       store: store,
                     ),
-            ),
-          ),
+                  ),
+                ),
         ),
       );
       rows.add(const SizedBox(height: 14));

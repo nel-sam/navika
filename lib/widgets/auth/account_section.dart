@@ -21,6 +21,9 @@ class AccountSection extends StatelessWidget {
         deleteAccountFinalMessage: N.t('deleteAccountFinalMessage'),
         cancel: N.t('cancel'),
         failed: N.t('accountActionFailed'),
+        getPro: N.t('getPro'),
+        proActive: N.t('proActive'),
+        cloudBackupPro: N.t('cloudBackupPro'),
       ),
     );
   }

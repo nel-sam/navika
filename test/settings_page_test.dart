@@ -11,7 +11,6 @@ import 'package:navika/nav_themes.dart';
 import 'package:navika/services/config_service.dart';
 import 'package:navika/state/settings/settings_notifier.dart';
 import 'package:navika/widgets/keyboard_message/keyboard_message_page.dart';
-import 'package:navika/widgets/settings/account_page.dart';
 import 'package:navika/widgets/settings/settings_page.dart';
 import 'package:nrs_flutter_lib/widgets/n_account_section.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -70,17 +69,7 @@ void main() {
     );
   });
 
-  testWidgets('account opens the account page', skip: !FLAG_PREMIUM_FEATURE,
-      (tester) async {
-    await tester.pumpWidget(_app());
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Account'));
-    await tester.pumpAndSettle();
-    expect(find.byType(AccountPage), findsOneWidget);
-  });
-
-  testWidgets('account is hidden until premium is offered',
-      skip: FLAG_PREMIUM_FEATURE, (tester) async {
+  testWidgets('account is hidden while accounts are off', (tester) async {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
     expect(find.text('Account'), findsNothing);
