@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:navika/lang_data/case_info.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/nav_themes.dart';
-import 'package:navika/widgets/auth/login_page.dart';
+import 'package:navika/widgets/auth/pro_login_page.dart';
 import 'package:navika/widgets/menus/cards/exercise_row_card.dart';
 import 'package:navika/widgets/menus/case_type_menu.dart';
 import 'package:nrs_flutter_lib/auth/n_auth_notifier.dart';
@@ -81,7 +81,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(locked, warnIfMissed: true);
     await tester.pumpAndSettle();
-    expect(find.byType(LoginPage), findsOneWidget);
+    expect(find.byType(ProLoginPage), findsOneWidget);
+    expect(find.text('Upgrade to Pro'), findsOneWidget);
+    expect(
+        find.text("I'll create an account after buying Pro"), findsOneWidget);
   });
 
   testWidgets('Pro unlocks nouns and adjectives', (tester) async {

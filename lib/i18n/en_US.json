@@ -759,7 +759,16 @@
   "deleteAccountFinalMessage": "This can't be undone. Delete your account?",
   "cancel": "Cancel",
   "accountActionFailed": "Something went wrong. Please try again.",
-  "getPro": "Get Pro",
+  "getPro": "Upgrade to Pro",
   "proActive": "You have Pro",
-  "cloudBackupPro": "Cloud backup of your progress comes with Pro. Without it, your progress stays on this phone."
+  "cloudBackupPro": "Cloud backup of your progress comes with Pro. Without it, your progress stays on this phone.",
+  "proLoginTitle": "Upgrade to Pro",
+  "proLoginDetails": "To upgrade to Pro, you first need an account. Let's create one now, or log in if you already have one. Then you can choose a monthly or yearly plan.",
+  "proBuyFirst": "I'll create an account after buying Pro",
+  "proAccountTitle": "You have Pro!",
+  "proAccountDetails": "Create an account now to keep Pro on all your devices and back up your progress. Without one, Pro stays on this phone.",
+  "proBenefitCases": "Noun and adjective drills for every case",
+  "proBenefitBackup": "Cloud backup of your progress",
+  "proBenefitNoAds": "No ads",
+  "notNow": "Not now"
 }

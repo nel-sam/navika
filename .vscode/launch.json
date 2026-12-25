@@ -64,7 +64,8 @@
       "type": "dart",
       "flutterMode": "debug",
       "toolArgs": [
-        "--dart-define=LANG_COACH_API_HOST=https://m23pkt5c-5030.uks1.devtunnels.ms"
+        "--dart-define=LANG_COACH_API_HOST=https://m23pkt5c-5030.uks1.devtunnels.ms",
+        "--verbose"
       ],
       // Update this ID from `flutter devices` when switching iPhones.
       "deviceId": "00008101-000554541168001E"

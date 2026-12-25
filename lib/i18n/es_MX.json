@@ -760,7 +760,16 @@
   "deleteAccountFinalMessage": "Esto no se puede deshacer. ¿Eliminar tu cuenta?",
   "cancel": "Cancelar",
   "accountActionFailed": "Algo salió mal. Inténtalo de nuevo.",
-  "getPro": "Obtener Pro",
+  "getPro": "Mejora a Pro",
   "proActive": "Tienes Pro",
-  "cloudBackupPro": "Copia tu progreso en la nube con Pro. Sin Pro, se queda solo en este teléfono."
+  "cloudBackupPro": "Copia tu progreso en la nube con Pro. Sin Pro, se queda solo en este teléfono.",
+  "proLoginTitle": "Mejora a Pro",
+  "proLoginDetails": "Para mejorar a Pro, primero necesitas una cuenta. Creemos una ahora, o inicia sesión si ya tienes una. Después podrás elegir un plan mensual o anual.",
+  "proBuyFirst": "Crearé una cuenta después de comprar Pro",
+  "proAccountTitle": "¡Ya tienes Pro!",
+  "proAccountDetails": "Crea una cuenta ahora para conservar Pro en todos tus dispositivos y respaldar tu progreso. Sin una cuenta, Pro se queda en este teléfono.",
+  "proBenefitCases": "Ejercicios de sustantivos y adjetivos en todos los casos",
+  "proBenefitBackup": "Copia de tu progreso en la nube",
+  "proBenefitNoAds": "Sin anuncios",
+  "notNow": "Ahora no"
 }
