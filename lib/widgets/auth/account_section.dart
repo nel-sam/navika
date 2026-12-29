@@ -25,7 +25,7 @@ class AccountSection extends StatelessWidget {
         failed: N.t('accountActionFailed'),
         getPro: N.t('getPro'),
         proActive: N.t('proActive'),
-        cloudBackupPro: N.t('cloudBackupPro'),
+        loginBackupHint: N.t('loginBackupHint'),
       ),
     );
   }

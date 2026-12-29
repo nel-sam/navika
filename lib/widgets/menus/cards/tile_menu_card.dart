@@ -35,7 +35,8 @@ class TileMenuCard extends StatelessWidget {
   final String? imageAssetPath;
   final Widget? image;
 
-  /// The picture's height as a share of the tile's width.
+  /// The picture's height as a share of the tile's width; on a tile much
+  /// wider than it's high, of its height instead.
   final double imageHeightFactor;
 
   /// A small line in the top left, e.g. what a case is for.
@@ -50,7 +51,11 @@ class TileMenuCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final w = constraints.maxWidth;
+        final maxWidth = constraints.maxWidth;
+        final maxHeight = constraints.maxHeight;
+        // A tile much wider than it's high, on a tablet, sizes its contents by
+        // its height, so the picture stays clear of the labels.
+        final w = maxWidth > maxHeight * 1.3 ? maxHeight * 1.1 : maxWidth;
         final scale = (w / 165.0).clamp(0.8, 1.5);
         final pad = 16.0 * scale;
         final picture = image ??

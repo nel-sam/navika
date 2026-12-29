@@ -19,6 +19,8 @@ import 'package:navika/widgets/menus/main_menu.dart';
 import 'package:navika/widgets/settings/dialect_setting_page.dart';
 import 'package:navika/widgets/shared/ad_card.dart';
 import 'package:navika/widgets/shared/keyboard_inset_above_footer.dart';
+import 'package:navika/widgets/shared/max_width_content.dart';
+import 'package:navika/widgets/shared/tablet_scale.dart';
 import 'package:nrs_flutter_lib/auth/n_api_client.dart';
 import 'package:nrs_flutter_lib/auth/n_auth_notifier.dart';
 import 'package:nrs_flutter_lib/auth/n_auth_service.dart';
@@ -125,7 +127,11 @@ class NavikaApp extends StatelessWidget {
             children: [
               Expanded(
                 child: KeyboardInsetAboveFooter(
-                  child: child ?? const SizedBox.shrink(),
+                  child: TabletScale(
+                    child: MaxWidthContent(
+                      child: child ?? const SizedBox.shrink(),
+                    ),
+                  ),
                 ),
               ),
               if (showAds)

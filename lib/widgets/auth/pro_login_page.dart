@@ -36,7 +36,6 @@ class ProLoginPage extends StatelessWidget {
       benefits: [
         if (!purchased) ...[
           N.t('proBenefitCases'),
-          N.t('proBenefitBackup'),
           N.t('proBenefitNoAds'),
         ],
       ],

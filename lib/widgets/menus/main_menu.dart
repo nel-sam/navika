@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:navika/constants.dart';
 import 'package:navika/nav_themes.dart';
@@ -31,103 +33,108 @@ class MainMenu extends StatelessWidget {
       resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: SettingsConsumerWrapper(
-          getChildWidget: (settings) => SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+          // At the top, also when the menu is shorter than the screen.
+          getChildWidget: (settings) => Align(
+            alignment: Alignment.topCenter,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${APP_NAME[0].toUpperCase()}${APP_NAME.substring(1)}',
+                              style: TextStyle(
+                                fontSize: 36,
+                                fontWeight: FontWeight.w900,
+                                height: 1.0,
+                                letterSpacing: -1.2,
+                                color: colorScheme.onSurface,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              SbcLabels(settings.dialectType).practiceDaily,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: colorScheme.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      NSettingsButton(
+                        tooltip: N.t('settings'),
+                        onPressed: () => _open(context, SettingsPage()),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  HeroMenuCard(
+                    transLabel: N.t('homeTitleCases'),
+                    label: SbcLabels.cases,
+                    imageAssetPath: 'assets/banners/home-cases-hero-kilim.svg',
+                    onTap: () => _open(context, const CasesMenu()),
+                  ),
+                  const SizedBox(height: 14),
+                  LayoutBuilder(
+                    builder: (context, constraints) => SizedBox(
+                      height: math.min((constraints.maxWidth - 14) / 2, 200),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            '${APP_NAME[0].toUpperCase()}${APP_NAME.substring(1)}',
-                            style: TextStyle(
-                              fontSize: 36,
-                              fontWeight: FontWeight.w900,
-                              height: 1.0,
-                              letterSpacing: -1.2,
-                              color: colorScheme.onSurface,
+                          Expanded(
+                            child: TileMenuCard(
+                              transLabel: N.t('numbers'),
+                              label: SbcLabels.numbers,
+                              backgroundColor: navikaColors.numbersContainer,
+                              titleColor: colorScheme.onSurface,
+                              labelColor: navikaColors.onNumbersContainer,
+                              imageAssetPath:
+                                  'assets/home/home-numbers-digit-seven.svg',
+                              imageHeightFactor: 0.48,
+                              onTap: () => _open(context, const NumberMenu()),
                             ),
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            SbcLabels(settings.dialectType).practiceDaily,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: colorScheme.primary,
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: TileMenuCard(
+                              transLabel: N.t('verbs'),
+                              label: SbcLabels.verbs,
+                              // The light blue chevrons need a dark tile.
+                              backgroundColor: isDark
+                                  ? colorScheme.surfaceContainerHigh
+                                  : colorScheme.primary,
+                              titleColor: isDark
+                                  ? colorScheme.onSurface
+                                  : colorScheme.onPrimary,
+                              labelColor: colorScheme.inversePrimary,
+                              imageAssetPath:
+                                  'assets/home/home-verbs-chevrons.svg',
+                              imageHeightFactor: 0.45,
+                              onTap: () => _open(context, VerbMenu()),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    NSettingsButton(
-                      tooltip: N.t('settings'),
-                      onPressed: () => _open(context, SettingsPage()),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                HeroMenuCard(
-                  transLabel: N.t('homeTitleCases'),
-                  label: SbcLabels.cases,
-                  imageAssetPath: 'assets/banners/home-cases-hero-kilim.svg',
-                  onTap: () => _open(context, const CasesMenu()),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: AspectRatio(
-                        aspectRatio: 1,
-                        child: TileMenuCard(
-                          transLabel: N.t('numbers'),
-                          label: SbcLabels.numbers,
-                          backgroundColor: navikaColors.numbersContainer,
-                          titleColor: colorScheme.onSurface,
-                          labelColor: navikaColors.onNumbersContainer,
-                          imageAssetPath:
-                              'assets/home/home-numbers-digit-seven.svg',
-                          imageHeightFactor: 0.48,
-                          onTap: () => _open(context, const NumberMenu()),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: AspectRatio(
-                        aspectRatio: 1,
-                        child: TileMenuCard(
-                          transLabel: N.t('verbs'),
-                          label: SbcLabels.verbs,
-                          // The light blue chevrons need a dark tile.
-                          backgroundColor: isDark
-                              ? colorScheme.surfaceContainerHigh
-                              : colorScheme.primary,
-                          titleColor: isDark
-                              ? colorScheme.onSurface
-                              : colorScheme.onPrimary,
-                          labelColor: colorScheme.inversePrimary,
-                          imageAssetPath: 'assets/home/home-verbs-chevrons.svg',
-                          imageHeightFactor: 0.45,
-                          onTap: () => _open(context, VerbMenu()),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                WideMenuCard(
-                  transLabel: N.t('cyrillic'),
-                  label: SbcLabels.cyrillic,
-                  imageAssetPath: 'assets/home/home-cyrillic-letter-tshe.svg',
-                  onTap: () => _open(context, const CyrillicDrill()),
-                ),
-              ],
+                  ),
+                  const SizedBox(height: 14),
+                  WideMenuCard(
+                    transLabel: N.t('cyrillic'),
+                    label: SbcLabels.cyrillic,
+                    imageAssetPath: 'assets/home/home-cyrillic-letter-tshe.svg',
+                    onTap: () => _open(context, const CyrillicDrill()),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

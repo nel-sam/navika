@@ -47,6 +47,15 @@ void main() {
   setUpAll(loadRoboto);
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  testWidgets('the keyboard page does not mention Android on iOS',
+      (tester) async {
+    await tester.pumpWidget(_app(NHomePage(), config: const Config()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('iPhone & iPad'), findsOneWidget);
+    expect(find.textContaining('Android'), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   /// Opens the region page the way a first run does.
   Future<void> openRegions(WidgetTester tester,
       {Config config = const Config()}) async {

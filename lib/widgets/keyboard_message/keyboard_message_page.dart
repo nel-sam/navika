@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:navika/utilities/navika_helpers.dart';
@@ -71,7 +73,9 @@ class KeyboardMessagePage extends StatelessWidget {
                       children: [
                         for (final (title, uri) in [
                           ('iPhone & iPad', _iosUrl),
-                          ('Android', _androidUrl),
+                          // App Review rejects mentions of Android in the iOS app.
+                          if (defaultTargetPlatform != TargetPlatform.iOS)
+                            ('Android', _androidUrl),
                         ])
                           Expanded(
                             child: KeyboardSetupCard(

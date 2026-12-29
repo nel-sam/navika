@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:navika/lang_data/case_info.dart';
@@ -96,12 +98,19 @@ class CasesMenu extends StatelessWidget {
                       ),
                       SliverPadding(
                         padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                        sliver: SliverGrid.count(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 14,
-                          crossAxisSpacing: 14,
-                          childAspectRatio: 1.28,
-                          children: tiles,
+                        sliver: SliverLayoutBuilder(
+                          builder: (context, constraints) {
+                            final tileWidth =
+                                (constraints.crossAxisExtent - 14) / 2;
+                            return SliverGrid.count(
+                              crossAxisCount: 2,
+                              mainAxisSpacing: 14,
+                              crossAxisSpacing: 14,
+                              // At most 142 high, so every case fits on a tablet.
+                              childAspectRatio: math.max(1.28, tileWidth / 142),
+                              children: tiles,
+                            );
+                          },
                         ),
                       ),
                     ],

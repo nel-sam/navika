@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:navika/widgets/shared/menu_arrow_circle.dart';
@@ -21,6 +23,18 @@ class HeroMenuCard extends StatelessWidget {
   final String imageAssetPath;
   final VoidCallback onTap;
 
+  /// Keeps the card from taking over the menu on tablets. The picture is then
+  /// narrower than the card and hangs on its right side, next to the labels.
+  static const _maxHeight = 320.0;
+
+  /// The picture's own proportions, in stitches.
+  static const _pictureWidth = 70.0;
+  static const _pictureHeight = 56.0;
+
+  /// The part of the height a card at [_maxHeight] shows, without some of the
+  /// empty rows at the top.
+  static const _croppedHeight = 48.0;
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -29,17 +43,34 @@ class HeroMenuCard extends StatelessWidget {
       builder: (context, constraints) {
         final w = constraints.maxWidth;
         final scale = (w / 350.0).clamp(0.85, 1.4);
+        final fullHeight = w * _pictureHeight / _pictureWidth;
+        final isCapped = fullHeight > _maxHeight;
         return Material(
           color: colorScheme.inverseSurface,
           borderRadius: BorderRadius.circular(32 * scale),
           clipBehavior: Clip.antiAlias,
-          child: AspectRatio(
-            // The picture's own proportions.
-            aspectRatio: 70 / 56,
+          child: SizedBox(
+            height: isCapped ? _maxHeight : fullHeight,
             child: Stack(
               fit: StackFit.expand,
               children: [
-                SvgPicture.asset(imageAssetPath, fit: BoxFit.cover),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: SizedBox(
+                    width: isCapped
+                        ? math.min(
+                            w,
+                            _maxHeight * _pictureWidth / _croppedHeight,
+                          )
+                        : w,
+                    height: double.infinity,
+                    child: SvgPicture.asset(
+                      imageAssetPath,
+                      fit: BoxFit.cover,
+                      alignment: Alignment.bottomCenter,
+                    ),
+                  ),
+                ),
                 Material(
                   type: MaterialType.transparency,
                   child: InkWell(
