@@ -8,7 +8,8 @@ import 'fixed_config_service.dart';
 
 /// Puts [app] below the config and login state, as NavikaApp does: above
 /// the MaterialApp, so pushed pages see them too. Logged out by default.
-Widget withAppProviders(Widget app, {Config config = const Config()}) =>
+Widget withAppProviders(Widget app,
+        {Config config = const Config(enableAuth: false)}) =>
     MultiProvider(
       providers: [
         ChangeNotifierProvider(

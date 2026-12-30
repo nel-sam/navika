@@ -764,6 +764,7 @@
   "cancel": "Cancel",
   "accountActionFailed": "Something went wrong. Please try again.",
   "getPro": "Upgrade to Pro",
+  "proBanner": "Get Pro",
   "proActive": "You have Pro",
   "loginBackupHint": "Log in to back up your progress. Without an account, it stays on this device.",
   "proLoginTitle": "Upgrade to Pro",

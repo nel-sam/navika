@@ -21,7 +21,7 @@ import 'utilities/load_roboto.dart';
 Widget _app({
   ThemeData? theme,
   Locale locale = const Locale('en', 'US'),
-  Config config = const Config(),
+  Config config = const Config(enableAuth: false),
 }) =>
     withAppProviders(
       config: config,

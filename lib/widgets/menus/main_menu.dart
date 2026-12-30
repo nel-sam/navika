@@ -5,6 +5,7 @@ import 'package:navika/constants.dart';
 import 'package:navika/nav_themes.dart';
 import 'package:navika/state/settings/settings_consumer_wrapper.dart';
 import 'package:navika/utilities/navika_helpers.dart';
+import 'package:navika/widgets/auth/pro_pages.dart';
 import 'package:navika/widgets/exercises/cyrillic/cyrillic_drill.dart';
 import 'package:navika/widgets/menus/cards/hero_menu_card.dart';
 import 'package:navika/widgets/menus/cards/tile_menu_card.dart';
@@ -15,6 +16,7 @@ import 'package:navika/widgets/menus/verb_menu.dart';
 import 'package:navika/widgets/reference_guides/reference_guides_page.dart';
 import 'package:navika/widgets/sbc_labels.dart';
 import 'package:navika/widgets/settings/settings_page.dart';
+import 'package:nrs_flutter_lib/widgets/n_pro_banner.dart';
 import 'package:nrs_flutter_lib/widgets/n_reference_row_card.dart';
 import 'package:nrs_flutter_lib/widgets/n_settings_button.dart';
 
@@ -79,6 +81,15 @@ class MainMenu extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 16),
+                  NProBanner(
+                    title: N.t('proBanner'),
+                    benefits: [
+                      N.t('proBenefitCases'),
+                      N.t('proBenefitNoAds'),
+                    ],
+                    failed: N.t('accountActionFailed'),
+                    proPages: proPages,
+                  ),
                   HeroMenuCard(
                     transLabel: N.t('homeTitleCases'),
                     label: SbcLabels.cases,

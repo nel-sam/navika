@@ -25,7 +25,7 @@ Widget _app(
   Widget home, {
   ThemeData? theme,
   Locale locale = const Locale('en', 'US'),
-  Config config = const Config(),
+  Config config = const Config(enableAuth: false),
 }) =>
     withAppProviders(
       config: config,
@@ -49,7 +49,8 @@ void main() {
 
   testWidgets('the keyboard page does not mention Android on iOS',
       (tester) async {
-    await tester.pumpWidget(_app(NHomePage(), config: const Config()));
+    await tester
+        .pumpWidget(_app(NHomePage(), config: const Config(enableAuth: false)));
     await tester.pumpAndSettle();
 
     expect(find.text('iPhone & iPad'), findsOneWidget);
@@ -58,7 +59,7 @@ void main() {
 
   /// Opens the region page the way a first run does.
   Future<void> openRegions(WidgetTester tester,
-      {Config config = const Config()}) async {
+      {Config config = const Config(enableAuth: false)}) async {
     await tester.pumpWidget(_app(NHomePage(), config: config));
     await tester.pumpAndSettle();
     expect(find.byType(KeyboardMessagePage), findsOneWidget);
