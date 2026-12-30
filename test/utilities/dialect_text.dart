@@ -4,6 +4,7 @@ import 'package:navika/lang_data/case_info.dart';
 import 'package:navika/lang_data/cyrillic_bank.dart';
 import 'package:navika/lang_data/declension_guide_content.dart';
 import 'package:navika/lang_data/gender_guide_content.dart';
+import 'package:navika/lang_data/preposition_bank.dart';
 import 'package:navika/lang_data/words/case_words.dart';
 import 'package:navika/models/adjective.dart';
 import 'package:navika/models/enums.dart';
@@ -95,6 +96,16 @@ Iterable<Shown> shownIn(DialectType dialect) sync* {
     yield (text: toCyrillic(latin), source: source);
   }
 
+  for (final level in prepositionLevels) {
+    for (final preposition in level.prepositions) {
+      final source = 'prepositionLevels › ${level.id} › ${preposition.key}';
+      yield (text: preposition.text.of(dialect), source: source);
+      for (final sentence in preposition.sentences) {
+        yield (text: sentence.of(dialect), source: source);
+      }
+    }
+  }
+
   for (final caseType in DeclensionGuideContent.order) {
     final content = DeclensionGuideContent.of(caseType, dialect);
     final source = 'DeclensionGuideContent.of(${caseType.name})';
@@ -139,6 +150,7 @@ Iterable<Shown> shownIn(DialectType dialect) sync* {
     ('pastTense', labels.pastTense),
     ('futureTense', labels.futureTense),
     ('personalPronouns', labels.personalPronouns),
+    ('prepositions', labels.prepositions),
     ('specificWords', labels.specificWords),
     ('wordOrder', labels.wordOrder),
   ]) {

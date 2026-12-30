@@ -12,12 +12,13 @@ import 'package:navika/widgets/grammar-guides/declension-guide/declension_guide.
 import 'package:navika/widgets/menus/case_type_menu.dart';
 import 'package:navika/widgets/menus/cards/menu_row_card.dart';
 import 'package:navika/widgets/menus/cards/tile_menu_card.dart';
+import 'package:navika/widgets/menus/prepositions_menu.dart';
 import 'package:navika/widgets/menus/specific_words_page.dart';
 import 'package:navika/widgets/sbc_labels.dart';
 import 'package:navika/widgets/shared/nav_chart_button.dart';
 import 'package:navika/widgets/shared/nav_page_header.dart';
 
-/// Practice of chosen words, the seven cases as tiles, and a mixed drill of
+/// Practice of chosen words and of prepositions, the seven cases as tiles, and a mixed drill of
 /// all of them.
 class CasesMenu extends StatelessWidget {
   const CasesMenu({super.key});
@@ -89,9 +90,24 @@ class CasesMenu extends StatelessWidget {
                           child: MenuRowCard(
                             onTap: () =>
                                 _open(context, const SpecificWordsPage()),
-                            child: _SpecificWordsLabel(
+                            child: _RowLabel(
+                              title: N.t('specificWords'),
                               label:
                                   SbcLabels(settings.dialectType).specificWords,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+                        sliver: SliverToBoxAdapter(
+                          child: MenuRowCard(
+                            onTap: () =>
+                                _open(context, const PrepositionsMenu()),
+                            child: _RowLabel(
+                              title: N.t('prepositions'),
+                              label:
+                                  SbcLabels(settings.dialectType).prepositions,
                             ),
                           ),
                         ),
@@ -133,8 +149,10 @@ class CasesMenu extends StatelessWidget {
   }
 }
 
-class _SpecificWordsLabel extends StatelessWidget {
-  const _SpecificWordsLabel({required this.label});
+class _RowLabel extends StatelessWidget {
+  const _RowLabel({required this.title, required this.label});
+
+  final String title;
 
   /// The Serbo-Croatian name.
   final String label;
@@ -146,7 +164,7 @@ class _SpecificWordsLabel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          N.t('specificWords'),
+          title,
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w900,

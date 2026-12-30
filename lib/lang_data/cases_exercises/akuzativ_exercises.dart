@@ -365,7 +365,7 @@ class AkuzativExercises {
               actualObject: DemonstrativePronouns.taj,
               grammarType: GrammarTypes.demonstrativePronoun,
               correctValues:
-                  DemonstrativePronouns.taj.akuzativ!.masculine.singular,
+                  DemonstrativePronouns.taj.genitiv!.masculine.singular,
             ),
             CaseSentencePart(
               displayValue: AdjectiveBankGeneral.ljubazan.dictionary,
@@ -373,7 +373,7 @@ class AkuzativExercises {
               actualObject: AdjectiveBankGeneral.ljubazan,
               grammarType: GrammarTypes.adjective,
               correctValues:
-                  AdjectiveBankGeneral.ljubazan.akuzativ!.masculine.singular,
+                  AdjectiveBankGeneral.ljubazan.genitiv!.masculine.singular,
             ),
             CaseSentencePart(
               displayValue: isSerbian

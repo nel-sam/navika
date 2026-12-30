@@ -126,7 +126,7 @@ class NounBankGeneral {
     nominativ: new DeclensionByCount(singular: ['Ivan'], plural: ['Ivanovi']),
     genitiv: new DeclensionByCount(singular: ['Ivana'], plural: ['Ivana']),
     dativ: new DeclensionByCount(singular: ['Ivanu'], plural: ['Ivanovima']),
-    akuzativ: new DeclensionByCount(singular: ['Ivan'], plural: ['Ivane']),
+    akuzativ: new DeclensionByCount(singular: ['Ivana'], plural: ['Ivane']),
     lokativ: new DeclensionByCount(singular: ['Ivanu'], plural: ['Ivanovima']),
     vokativ: new DeclensionByCount(singular: ['Ivane'], plural: ['Ivanovi']),
     instrumental:
@@ -251,7 +251,7 @@ class NounBankGeneral {
     nominativ: new DeclensionByCount(singular: ['slon'], plural: ['slonovi']),
     genitiv: new DeclensionByCount(singular: ['slona'], plural: ['slona']),
     dativ: new DeclensionByCount(singular: ['slonu'], plural: ['slonovima']),
-    akuzativ: new DeclensionByCount(singular: ['slon'], plural: ['slone']),
+    akuzativ: new DeclensionByCount(singular: ['slona'], plural: ['slone']),
     lokativ: new DeclensionByCount(singular: ['slonu'], plural: ['slonovima']),
     vokativ: new DeclensionByCount(singular: ['slone'], plural: ['slonovi']),
     instrumental:
@@ -403,7 +403,8 @@ class NounBankGeneral {
     gender: Genders.Feminine,
     isAnimate: false,
     nominativ: new DeclensionByCount(singular: ['torta'], plural: ['torte']),
-    genitiv: new DeclensionByCount(singular: ['torte'], plural: ['torti']),
+    genitiv:
+        new DeclensionByCount(singular: ['torte'], plural: ['torti', 'torta']),
     dativ: new DeclensionByCount(singular: ['torti'], plural: ['tortama']),
     akuzativ: new DeclensionByCount(singular: ['tortu'], plural: ['torte']),
     lokativ: new DeclensionByCount(singular: ['torti'], plural: ['tortama']),

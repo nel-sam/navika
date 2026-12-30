@@ -1,19 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/widgets/n_tap_to_answer.dart';
 
-/// The layout of every drill: a header, the scrolling question, the chart
-/// button, and the pinned Previous, Hint and Next row.
+/// The layout of every drill: a header, the scrolling question, and the pinned
+/// button row with the chart button.
 ///
-/// While the keyboard is open the chart button gives its room to the
-/// question, and so does the header on a short screen. Tapping outside the
+/// While the keyboard is open the chart button gives its room to Hint and
+/// Next, and on a short screen the header gives its room to the question. Tapping outside the
 /// answer closes the keyboard and brings them back.
 class ExerciseScaffold extends StatefulWidget {
   const ExerciseScaffold({
     super.key,
     required this.header,
     required this.bodyBuilder,
-    required this.chartButton,
-    required this.actions,
+    this.chartButton,
+    required this.actionsBuilder,
   });
 
   final Widget header;
@@ -21,8 +21,12 @@ class ExerciseScaffold extends StatefulWidget {
   /// Builds the question; `typing` asks for a compact one, so that what the
   /// learner answers stays on screen with the input.
   final Widget Function(BuildContext context, bool typing) bodyBuilder;
-  final Widget chartButton;
-  final Widget actions;
+
+  final Widget? chartButton;
+
+  /// Builds the button row around the chart button, which is null when there
+  /// is none to show.
+  final Widget Function(Widget? chart) actionsBuilder;
 
   @override
   State<ExerciseScaffold> createState() => _ExerciseScaffoldState();
@@ -85,14 +89,10 @@ class _ExerciseScaffoldState extends State<ExerciseScaffold> {
                       ),
                     ),
                   ),
-                  if (!_typing)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 14),
-                      child: widget.chartButton,
-                    ),
                   Padding(
-                    padding: EdgeInsets.fromLTRB(24, _typing ? 8 : 0, 24, 12),
-                    child: widget.actions,
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
+                    child: widget
+                        .actionsBuilder(_typing ? null : widget.chartButton),
                   ),
                 ],
               );

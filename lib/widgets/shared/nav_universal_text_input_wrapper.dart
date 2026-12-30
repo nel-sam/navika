@@ -21,7 +21,6 @@ class NavUniversalTextInputWrapper extends StatelessWidget {
     this.onCorrect,
     this.showHintString = false,
     this.showMaxLength = false,
-    this.showProgressDots = true,
     this.autofocus = false,
     this.scrollPadding = const EdgeInsets.all(20),
     this.placeholder,
@@ -53,7 +52,6 @@ class NavUniversalTextInputWrapper extends StatelessWidget {
   final VoidCallback? onCorrect;
   final bool showHintString;
   final bool showMaxLength;
-  final bool showProgressDots;
   final bool autofocus;
   final EdgeInsets scrollPadding;
 
@@ -98,7 +96,6 @@ class NavUniversalTextInputWrapper extends StatelessWidget {
       ),
       showHintString: showHintString,
       showMaxLength: showMaxLength,
-      showProgressDots: showProgressDots,
       usedHint: attempt.isHinted(fieldKey),
       readOnly: attempt.completionHandled,
       autofocus: autofocus,

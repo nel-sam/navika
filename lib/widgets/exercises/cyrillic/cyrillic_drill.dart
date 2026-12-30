@@ -1,143 +1,47 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:navika/widgets/shared/exercise_header_info_button.dart';
-import 'package:navika/widgets/shared/nav_coach_tip_sheet.dart';
 import 'package:navika/lang_data/cyrillic_bank.dart';
 import 'package:navika/models/enums.dart';
-import 'package:navika/state/settings/settings_notifier.dart';
+import 'package:navika/nav_themes.dart';
+import 'package:navika/state/cyrillic/cyrillic_drill_item.dart';
 import 'package:navika/state/settings/exercise_display_settings.dart';
 import 'package:navika/state/study/study_store.dart';
 import 'package:navika/state/study/study_tuning.dart';
 import 'package:navika/utilities/cyrillic_script.dart';
 import 'package:navika/utilities/navika_helpers.dart';
+import 'package:navika/utilities/speech_locales.dart';
 import 'package:navika/widgets/exercises/cyrillic/cyrillic_chart.dart';
+import 'package:navika/widgets/exercises/cyrillic/cyrillic_hero_sentence.dart';
+import 'package:navika/widgets/exercises/cyrillic/cyrillic_written_box.dart';
+import 'package:navika/widgets/shared/answer_note.dart';
+import 'package:navika/widgets/shared/choice_grid.dart';
+import 'package:navika/widgets/shared/choice_pill.dart';
+import 'package:navika/widgets/shared/display_settings_state.dart';
+import 'package:navika/widgets/shared/drill_header.dart';
+import 'package:navika/widgets/shared/drill_hero.dart';
+import 'package:navika/widgets/shared/drill_loader.dart';
 import 'package:navika/widgets/shared/exercise_actions.dart';
-import 'package:navika/widgets/shared/exercise_header_toggle.dart';
+import 'package:navika/widgets/shared/exercise_card.dart';
 import 'package:navika/widgets/shared/exercise_scaffold.dart';
-import 'package:navika/widgets/shared/nav_chart_button.dart';
-import 'package:navika/widgets/shared/nav_exercise_reward_sheet.dart';
-import 'package:navika/widgets/shared/nav_hero_card.dart';
-import 'package:navika/widgets/shared/nav_page_header.dart';
-import 'package:navika/widgets/shared/nav_session_progress.dart';
-import 'package:navika/widgets/shared/nav_universal_text_input_wrapper.dart';
+import 'package:navika/widgets/shared/exercise_chart_button.dart';
+import 'package:navika/widgets/shared/nav_coach_tip_sheet.dart';
 import 'package:navika/widgets/shared/study_result_recorder.dart';
-import 'package:navika/widgets/shared/stitch_border.dart';
 import 'package:nrs_flutter_lib/study/study_mix.dart';
-import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
 import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
-import 'package:nrs_flutter_lib/widgets/n_mastery_dashes.dart';
-import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
-import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
-import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 
-/// One sentence of the Cyrillic drill and how the attempt went.
-class CyrillicDrillItem {
-  CyrillicDrillItem(this.sentence, this.dialect);
-
-  static const answerKey = 'answer';
-
-  final CyrillicBankItem sentence;
-  final DialectType dialect;
-  final NAnswerAttempt attempt = NAnswerAttempt();
-  String input = '';
-
-  /// The sentence in the Latin spelling of [dialect].
-  String get latin => sentence.latinFor(dialect);
-
-  String get cyrillic => toCyrillic(latin);
-
-  String get studyKey => 'cyrillic:$latin';
-
-  List<String> get correctValues => [cyrillic];
-
-  bool get isSolved =>
-      universalTextInputStatus(value: input, correctValues: correctValues) ==
-      NUniversalTextInputStatus.correct;
-
-  NAnswerField get answerField =>
-      (key: answerKey, value: input, correctValues: correctValues);
-
-  /// How many letters of the Latin sentence the typed Cyrillic already
-  /// covers, counting a digraph such as lj as the one letter it becomes.
-  int get coveredLatinLength {
-    final typed = input.toLowerCase();
-    if (typed.isEmpty) return 0;
-    var covered = 0;
-    // No early exit: the first letter of a digraph alone converts to a
-    // different letter than the pair does.
-    for (var length = 1; length <= latin.length; length++) {
-      final converted = toCyrillic(latin.substring(0, length)).toLowerCase();
-      if (typed.startsWith(converted)) covered = length;
-    }
-    return covered;
-  }
-}
-
-/// A session of sentences to write in Cyrillic, one at a time.
-class CyrillicDrill extends StatefulWidget {
+/// A session of sentences to write in Cyrillic, one letter at a time.
+class CyrillicDrill extends StatelessWidget {
   const CyrillicDrill({super.key});
 
   @override
-  State<CyrillicDrill> createState() => _CyrillicDrillState();
-}
-
-typedef _Loaded = ({
-  StudyStore store,
-  DialectType dialect,
-  ExerciseDisplaySettings display,
-});
-
-class _CyrillicDrillState extends State<CyrillicDrill> {
-  late Future<_Loaded> _loading = _load();
-
-  Future<_Loaded> _load() async {
-    final store = await StudyStore.load();
-    final settings = await SettingsNotifier().getAllSettings();
-    final display = await ExerciseDisplaySettings.load();
-    return (store: store, dialect: settings.dialectType, display: display);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<_Loaded>(
-      future: _loading,
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Scaffold(
-            body: SafeArea(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(N.t('progressLoadError'),
-                          textAlign: TextAlign.center),
-                      const SizedBox(height: 12),
-                      FilledButton(
-                        onPressed: () => setState(() => _loading = _load()),
-                        child: Text(N.t('retry')),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-        }
-        final loaded = snapshot.data;
-        if (loaded == null) {
-          return const Scaffold(body: Center(child: NSpinner()));
-        }
-        return _CyrillicDrillSession(
-          store: loaded.store,
-          dialect: loaded.dialect,
-          initialDisplay: loaded.display,
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => DrillLoader(
+        builder: (data) => _CyrillicDrillSession(
+          store: data.store,
+          dialect: data.settings.dialectType,
+          initialDisplay: data.display,
+        ),
+      );
 }
 
 class _CyrillicDrillSession extends StatefulWidget {
@@ -156,15 +60,18 @@ class _CyrillicDrillSession extends StatefulWidget {
 }
 
 class _CyrillicDrillSessionState extends State<_CyrillicDrillSession>
-    with StudyResultRecorder<_CyrillicDrillSession> {
+    with
+        StudyResultRecorder<_CyrillicDrillSession>,
+        DisplaySettingsState<_CyrillicDrillSession> {
   @override
   StudyStore get studyStore => widget.store;
+
+  @override
+  ExerciseDisplaySettings get initialDisplay => widget.initialDisplay;
 
   // Read once, so tuning that arrives mid-session waits for the next one.
   @override
   late final StudyMix studyMix = studyMixFor(StudyExercise.cyrillic);
-
-  static const _mastery = StudyStore.masteryThreshold;
 
   late final List<CyrillicDrillItem> _items = widget.store.session(
     [
@@ -174,118 +81,43 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession>
     (item) => item.studyKey,
     mix: studyMix,
   );
-  late ExerciseDisplaySettings _display = widget.initialDisplay;
   int _index = 0;
-  bool _completionWritePending = false;
-
-  // One key per sentence: sharing one would carry the input's state over.
-  final Map<int, GlobalKey<NUniversalTextInputState>> _inputKeys = {};
 
   CyrillicDrillItem get _item => _items[_index];
   bool get _isLast => _index == _items.length - 1;
 
-  GlobalKey<NUniversalTextInputState> get _inputKey =>
-      _inputKeys.putIfAbsent(_index, GlobalKey.new);
-
-  Color get _accent {
-    final colorScheme = Theme.of(context).colorScheme;
-    return colorScheme.brightness == Brightness.dark
-        ? colorScheme.primary
-        : colorScheme.inversePrimary;
-  }
-
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
-
-  Future<void> _setDisplay(ExerciseDisplaySettings display) async {
-    setState(() => _display = display);
-    try {
-      if (!await display.save() && mounted) {
-        _showMessage(N.t('settingsSaveError'));
-      }
-    } on Exception {
-      if (mounted) _showMessage(N.t('settingsSaveError'));
-    }
-  }
-
-  void _goTo(int index) {
-    FocusManager.instance.primaryFocus?.unfocus();
-    setState(() {
-      _index = index;
-      _completionWritePending = false;
-    });
-  }
-
   void _next() {
     final item = _item;
     setState(() => item.attempt.leaveQuestion([item.answerField]));
-    // Moving on counts as a result; one being saved on completion is enough.
-    if (!_completionWritePending) {
-      unawaited(saveResult(item.studyKey, item.attempt));
-    }
+    // Does nothing if the finished sentence was saved already.
+    unawaited(saveResult(item.studyKey, item.attempt));
     if (_isLast) {
       Navigator.of(context).maybePop();
     } else {
-      _goTo(_index + 1);
+      setState(() => _index++);
     }
   }
 
-  void _onChanged(String value) {
-    if (_item.attempt.completionHandled) return;
-    setState(() => _item.input = value);
-    if (_item.isSolved) {
-      FocusManager.instance.primaryFocus?.unfocus();
-      _tryRecordCompletion();
-    }
-  }
-
-  void _tryRecordCompletion() {
-    if (_item.attempt.completionHandled || _completionWritePending) return;
-    _completionWritePending = true;
-    unawaited(_recordCompletion(_item));
+  void _pick(String letter) {
+    final item = _item;
+    setState(() => item.pick(letter));
+    if (item.isDone) unawaited(_recordCompletion(item));
   }
 
   Future<void> _recordCompletion(CyrillicDrillItem item) async {
-    final attempt = item.attempt;
-    final change = await saveResult(item.studyKey, attempt);
-    if (change == null) {
-      _completionWritePending = false;
-      return;
-    }
-    if (!mounted || item != _item) return;
-    setState(() {
-      attempt.completionHandled = true;
-      _completionWritePending = false;
-    });
-
-    final message = masteryLine(attempt.outcome, change);
-
-    final shouldContinue = await showNavExerciseRewardSheet(
-      dialect: widget.dialect,
-      context: context,
-      message: message,
-      actionLabel: N.t(_isLast ? 'finishSession' : 'next'),
-      usedHint: attempt.usedHint,
-      answers: [
-        NRewardAnswer(
-          label: item.latin,
-          answer: item.cyrillic,
-        ),
-      ],
-    );
-    if (shouldContinue == true && mounted) _next();
+    item.attempt.completionHandled = true;
+    await saveResult(item.studyKey, item.attempt);
+    // The hero's mastery pills may have changed.
+    if (mounted) setState(() {});
   }
 
+  /// The chart with the letters of this sentence first, for the info button.
+  CyrillicChart _buildSentenceChart(BuildContext context) => CyrillicChart(
+        latinString: _item.latin,
+        cyrillicString: _item.cyrillic,
+      );
+
   void _showCoachTip() {
-    final item = _item;
     showNavCoachTipSheet(
       context: context,
       title: N.t('cyrillic'),
@@ -296,193 +128,158 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession>
           NCoachTipExample(number: pair, reading: toCyrillic(pair)),
       ],
       linkText: N.t('cyrillicChart'),
-      linkDestination: (_) => CyrillicChart(
-        latinString: item.latin,
-        cyrillicString: item.cyrillic,
-      ),
+      linkDestination: _buildSentenceChart,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final item = _item;
+    final colorScheme = Theme.of(context).colorScheme;
+    final threads = NavikaAnswerColors.of(context).cyrillic;
+    final translation = item.sentence.translation;
+    final note = _note();
+
     return ExerciseScaffold(
-      header: Column(
+      header: DrillHeader(
+        title: N.t('cyrillic'),
+        onInfo: _showCoachTip,
+        display: display,
+        onDisplayChanged: setDisplay,
+        hasScriptToggle: false,
+        currentIndex: _index,
+        total: _items.length,
+        progressColor: threads.progress,
+      ),
+      bodyBuilder: (context, _) => Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 20, 4),
-            child: NavPageHeader(
-              title: N.t('cyrillic'),
-              trailing: [
-                ExerciseHeaderInfoButton(
-                  tooltip: N.t('coachTip'),
-                  onPressed: _showCoachTip,
-                ),
-                ExerciseHeaderToggle(
-                  label: 'EN',
-                  tooltip: N.t('translation'),
-                  isSelected: _display.showTranslations,
-                  onPressed: () => _setDisplay(
-                    _display.copyWith(
-                      showTranslations: !_display.showTranslations,
+          DrillHero(
+            stitchColor: threads.stitch,
+            masteryColor: threads.mastery,
+            perfectCount: widget.store.completedPracticeCount(item.studyKey),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                children: [
+                  CyrillicHeroSentence(item: item),
+                  if (display.showTranslations && translation.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      translation,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.inversePrimary,
+                      ),
                     ),
-                  ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          ExerciseCard(
+            instruction: N.t(
+              item.isDone
+                  ? 'cyrillicDone'
+                  : item.lastWrong != null
+                      ? 'cyrillicTryAgain'
+                      : 'cyrillicPickLetter',
+            ),
+            children: [
+              CyrillicWrittenBox(text: item.written, isDone: item.isDone),
+              if (!item.isDone) ...[
+                const SizedBox(height: 12),
+                ChoiceGrid(
+                  columns: 3,
+                  children: [
+                    for (final (index, letter) in item.options.indexed)
+                      _buildLetter(index, letter),
+                  ],
                 ),
               ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 14),
-            child: NavSessionProgress(
-              currentIndex: _index,
-              total: _items.length,
-              color: Theme.of(context).colorScheme.primary,
-            ),
+              if (note != null) ...[
+                const SizedBox(height: 12),
+                AnswerNote(key: ValueKey(note), text: note),
+              ],
+            ],
           ),
         ],
       ),
-      bodyBuilder: (context, typing) => Column(
-        children: [
-          _buildHero(typing),
-          SizedBox(height: typing ? 10 : 18),
-          _buildAnswer(),
-        ],
-      ),
-      chartButton: NavChartButton(
-        text: N.t('cyrillicChart'),
-        chart: (_) => CyrillicChart(
-          latinString: _item.latin,
-          cyrillicString: _item.cyrillic,
-        ),
-      ),
-      actions: ExerciseActions(
+      chartButton: note != null
+          ? null
+          : ExerciseChartButton(
+              tooltip: N.t('cyrillicChart'),
+              chart: (_) => const CyrillicChart(),
+            ),
+      actionsBuilder: (chart) => ExerciseActions(
+        chart: chart,
         // Going back is free; only Next counts as leaving.
-        onPrevious: _index == 0 ? null : () => _goTo(_index - 1),
-        onHint: _item.attempt.completionHandled || _item.isSolved
-            ? null
-            : () => _inputKey.currentState?.giveHint(),
+        onPrevious: _index == 0 ? null : () => setState(() => _index--),
+        onHint: item.removable.isEmpty ? null : () => setState(item.hint),
         onNext: _next,
         nextLabel: N.t(_isLast ? 'finishSession' : 'next'),
       ),
     );
   }
 
-  /// The Latin sentence, with the part already written in Cyrillic in the
-  /// accent color. Only the sentence is left while [typing], to fit above the
-  /// keyboard.
-  Widget _buildHero(bool typing) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textColor = colorScheme.onInverseSurface;
-    final latin = _item.latin;
-    final covered = _item.coveredLatinLength;
-    final translation = _item.sentence.translation;
-
-    return NavHeroCard(
-      child: Column(
-        children: [
-          if (!typing) StitchBorder(color: _accent),
-          Padding(
-            padding: typing
-                ? const EdgeInsets.fromLTRB(16, 10, 16, 10)
-                : const EdgeInsets.fromLTRB(20, 14, 20, 14),
-            child: Column(
-              children: [
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: latin.substring(0, covered),
-                        style: TextStyle(color: _accent),
-                      ),
-                      TextSpan(text: latin.substring(covered)),
-                    ],
-                  ),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: typing ? 22 : 30,
-                    height: 1.2,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.8,
-                    color: textColor,
-                  ),
-                ),
-                if (_display.showTranslations && translation.isNotEmpty) ...[
-                  SizedBox(height: typing ? 4 : 8),
-                  Text(
-                    translation,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: typing ? 15 : 17,
-                      fontWeight: FontWeight.w700,
-                      color: _accent,
-                    ),
-                  ),
-                ],
-                if (!typing) const SizedBox(height: 12),
-                if (!typing)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        N.t('mastery'),
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                          color: textColor.withValues(alpha: 0.85),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      NMasteryDashes(
-                        completedCount: widget.store
-                            .completedPracticeCount(_item.studyKey)
-                            .clamp(0, _mastery),
-                        total: _mastery,
-                        segmentWidth: 18,
-                        segmentHeight: 8,
-                        spacing: 4,
-                        filledColor: _accent,
-                        emptyColor: textColor.withValues(alpha: 0.25),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
-          ),
-          if (!typing) StitchBorder(color: _accent, pointsDown: false),
-        ],
-      ),
+  Widget _buildLetter(int index, String letter) {
+    final item = _item;
+    final isWrong = item.wrongTaps.contains(letter);
+    final isRemoved = item.removed.contains(letter);
+    return ChoicePill(
+      // New for each letter, so no tap ripple stays on the next pills.
+      key: ValueKey('letter-${item.position}-$index'),
+      label: letter,
+      speech: cyrillicSpeech,
+      height: 52,
+      radius: 18,
+      fontSize: 30,
+      state: isWrong
+          ? ChoiceState.wrong
+          : isRemoved
+              ? ChoiceState.dimmed
+              : ChoiceState.idle,
+      onTap: isWrong || isRemoved ? null : () => _pick(letter),
     );
   }
 
-  Widget _buildAnswer() {
-    final colorScheme = Theme.of(context).colorScheme;
+  /// What the letter tapped by mistake is, or, in the end, how the
+  /// sentence's lj, nj or dž is written.
+  String? _note() {
     final item = _item;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(
-            N.t('writeInCyrillic'),
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
-              color: colorScheme.onSurface,
-            ),
-          ),
-        ),
-        NavUniversalTextInputWrapper(
-          key: ValueKey(item.studyKey),
-          attempt: item.attempt,
-          inputKey: _inputKey,
-          fieldKey: CyrillicDrillItem.answerKey,
-          value: item.input,
-          correctValues: item.correctValues,
-          onChanged: _onChanged,
-          // Whole sentences have too many letters for a dot each.
-          showProgressDots: false,
-          beckon: true,
-        ),
-      ],
-    );
+    final next = item.next;
+    final wrong = item.lastWrong;
+    if (next != null && wrong != null) {
+      final isUpper = wrong != wrong.toLowerCase();
+      final latin = letterExamples.keys
+          .firstWhere((latin) => toCyrillic(latin) == wrong.toLowerCase());
+      return N.t(
+        switch (latin) {
+          'ć' || 'đ' => 'cyrillicNoteSofter',
+          'č' || 'dž' => 'cyrillicNoteHarder',
+          _ => 'cyrillicNoteLetter',
+        },
+        inserts: [
+          wrong,
+          isUpper ? N.capitalizeFirstLetter(latin) : latin,
+          letterExamples[latin]!,
+          next.latin,
+        ],
+      );
+    }
+    final word = item.isDone ? item.digraphWord : null;
+    if (word == null) return null;
+    final digraph = word.firstWhere((letter) => letter.latin.length > 1);
+    final latin = word.map((letter) => letter.latin).join();
+    return N.t('cyrillicNoteDigraph', inserts: [
+      digraph.cyrillic,
+      digraph.latin,
+      latin,
+      word.map((letter) => letter.cyrillic).join(),
+      '${word.length}',
+      '${latin.length}',
+    ]);
   }
 }

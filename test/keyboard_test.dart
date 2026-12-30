@@ -8,15 +8,15 @@ import 'package:navika/lang_data/case_info.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/models/verb.dart';
 import 'package:navika/nav_themes.dart';
+import 'package:navika/state/cases/answer_format.dart';
 import 'package:navika/widgets/exercises/case_drill/case_drill.dart';
-import 'package:navika/widgets/exercises/cyrillic/cyrillic_drill.dart';
 import 'package:navika/widgets/exercises/verb_drill/verb_drill.dart';
 import 'package:navika/widgets/menus/cards/exercise_row_card.dart';
 import 'package:navika/widgets/menus/case_type_menu.dart';
 import 'package:navika/widgets/shared/exercise_actions.dart';
 import 'package:navika/widgets/shared/exercise_header_info_button.dart';
 import 'package:navika/widgets/shared/keyboard_inset_above_footer.dart';
-import 'package:navika/widgets/shared/nav_chart_button.dart';
+import 'package:navika/widgets/shared/exercise_chart_button.dart';
 import 'package:navika/widgets/shared/nav_hero_card.dart';
 import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
 import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
@@ -33,8 +33,14 @@ final _drills = <String, Widget Function()>{
   'counting drill': () => const CaseDrill.counting(title: 'Numbers'),
   'present drill': () => const VerbDrill(tense: VerbTenses.Present),
   'past drill': () => const VerbDrill(tense: VerbTenses.PastPerfect),
-  'cyrillic drill': () => const CyrillicDrill(),
 };
+
+/// The verb chart is about the verb on screen, so the info button has it.
+bool _hasChartButton(String drill) =>
+    drill != 'present drill' && drill != 'past drill';
+
+Matcher _chartButton(String drill) =>
+    _hasChartButton(drill) ? findsOneWidget : findsNothing;
 
 const _phones = {
   'small phone': (size: Size(320, 568), top: 20.0, bottom: 0.0, keys: 253.0),
@@ -172,17 +178,21 @@ void main() {
   // A tap that misses its button would make a test pass without testing it.
   WidgetController.hitTestWarningShouldBeFatal = true;
   setUpAll(loadRoboto);
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    CaseDrill.debugMethods = {AnswerMethod.type};
+  });
+  tearDown(() => CaseDrill.debugMethods = null);
 
   for (final MapEntry(key: phoneName, value: phone) in _phones.entries) {
     for (final MapEntry(key: name, value: drill) in _drills.entries) {
       for (final locale in _locales) {
         testWidgets('$name, $phoneName, $locale', (tester) async {
           await _pumpPage(tester, phone, drill(), locale: locale);
-          expect(find.byType(NavChartButton), findsOneWidget);
+          expect(find.byType(ExerciseChartButton), _chartButton(name));
 
           await _openKeyboard(tester, phone);
-          expect(find.byType(NavChartButton), findsNothing);
+          expect(find.byType(ExerciseChartButton), findsNothing);
           final input = find.byType(NUniversalTextInput).first;
           final keyboardTop = phone.size.height - phone.keys;
           expect(tester.getRect(input).bottom, lessThanOrEqualTo(keyboardTop));
@@ -211,7 +221,7 @@ void main() {
         await _pumpPage(tester, phone, drill());
         await _openKeyboard(tester, phone);
 
-        await tester.tap(find.byIcon(Icons.lightbulb_outline).last);
+        await tester.tap(find.text('Hint').last);
         await tester.pump(const Duration(milliseconds: 300));
         _expectNoException(tester, 'hint');
 
@@ -230,7 +240,12 @@ void main() {
         Navigator.of(tester.element(sheet)).pop();
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byIcon(Icons.arrow_forward).last);
+        // Round beside the chart button, which is back on a short screen.
+        await tester.tap(
+          find.byIcon(phone.size.height < 700 && _hasChartButton(name)
+              ? Icons.skip_next_outlined
+              : Icons.arrow_forward),
+        );
         await tester.pump(const Duration(milliseconds: 100));
         _expectNoException(tester, 'next');
         await _closeKeyboard(tester, phone);
@@ -249,7 +264,7 @@ void main() {
           isFalse,
         );
         await _closeKeyboard(tester, phone);
-        expect(find.byType(NavChartButton), findsOneWidget);
+        expect(find.byType(ExerciseChartButton), _chartButton(name));
         expect(find.byType(ExerciseHeaderInfoButton), findsOneWidget);
       });
     }

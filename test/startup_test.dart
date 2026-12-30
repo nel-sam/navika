@@ -81,8 +81,18 @@ void main() {
     SharedPreferences.setMockInitialValues({
       SettingsKeys.isFirstTime.toString(): 'invalid',
     });
-    await tester.pumpWidget(
-        NavikaApp(showAds: false, configService: FixedConfigService()));
+    // The translations are big enough to be decoded in an isolate, which only
+    // real time waits for.
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+          NavikaApp(showAds: false, configService: FixedConfigService()));
+      for (var i = 0;
+          i < 100 && find.byType(NHomePage).evaluate().isEmpty;
+          i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await tester.pump();
+      }
+    });
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isA<TypeError>());

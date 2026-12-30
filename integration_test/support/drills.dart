@@ -6,7 +6,7 @@ import 'package:navika/widgets/menus/cards/hero_menu_card.dart';
 import 'package:navika/widgets/menus/cards/tile_menu_card.dart';
 import 'package:navika/widgets/menus/cards/wide_menu_card.dart';
 import 'package:navika/widgets/shared/exercise_actions.dart';
-import 'package:navika/widgets/shared/nav_chart_button.dart';
+import 'package:navika/widgets/shared/exercise_chart_button.dart';
 import 'package:navika/widgets/shared/nav_hero_card.dart';
 import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 
@@ -71,7 +71,7 @@ void expectDrillAboveKeyboard(WidgetTester tester, Finder input) {
   expectAboveKeyboard(tester, find.byType(NavHeroCard));
   expectAboveKeyboard(tester, input);
   expectAboveKeyboard(tester, find.byType(ExerciseActions));
-  expect(find.byType(NavChartButton), findsNothing);
+  expect(find.byType(ExerciseChartButton), findsNothing);
 }
 
 /// Types the answer of [input] one character at a time, checking that the

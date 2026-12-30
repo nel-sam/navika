@@ -12,8 +12,10 @@ import 'package:navika/widgets/menus/cards/wide_menu_card.dart';
 import 'package:navika/widgets/menus/cases_menu.dart';
 import 'package:navika/widgets/menus/number_menu.dart';
 import 'package:navika/widgets/menus/verb_menu.dart';
+import 'package:navika/widgets/reference_guides/reference_guides_page.dart';
 import 'package:navika/widgets/sbc_labels.dart';
 import 'package:navika/widgets/settings/settings_page.dart';
+import 'package:nrs_flutter_lib/widgets/n_reference_row_card.dart';
 import 'package:nrs_flutter_lib/widgets/n_settings_button.dart';
 
 class MainMenu extends StatelessWidget {
@@ -82,6 +84,15 @@ class MainMenu extends StatelessWidget {
                     label: SbcLabels.cases,
                     imageAssetPath: 'assets/banners/home-cases-hero-kilim.svg',
                     onTap: () => _open(context, const CasesMenu()),
+                  ),
+                  const SizedBox(height: 14),
+                  NReferenceRowCard(
+                    icon: Icons.menu_book_outlined,
+                    title: N.t('referenceGuides'),
+                    onTap: () => _open(
+                      context,
+                      ReferenceGuidesPage(dialect: settings.dialectType),
+                    ),
                   ),
                   const SizedBox(height: 14),
                   LayoutBuilder(

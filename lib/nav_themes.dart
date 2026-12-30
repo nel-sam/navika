@@ -155,6 +155,137 @@ class NavikaThemeColors extends ThemeExtension<NavikaThemeColors> {
   }
 }
 
+/// The threads of one kind of drill: the hero card's [stitch] and [mastery]
+/// pills, and the session [progress] on the page.
+@immutable
+class DrillThreads {
+  const DrillThreads({
+    required this.stitch,
+    required this.mastery,
+    required this.progress,
+  });
+
+  final Color stitch;
+  final Color mastery;
+  final Color progress;
+
+  static DrillThreads lerp(DrillThreads a, DrillThreads b, double t) =>
+      DrillThreads(
+        stitch: Color.lerp(a.stitch, b.stitch, t)!,
+        mastery: Color.lerp(a.mastery, b.mastery, t)!,
+        progress: Color.lerp(a.progress, b.progress, t)!,
+      );
+}
+
+/// The fill, border and text of an answer option in one state.
+@immutable
+class ChoiceColors {
+  const ChoiceColors({
+    required this.fill,
+    required this.border,
+    required this.text,
+  });
+
+  final Color fill;
+  final Color border;
+  final Color text;
+
+  static ChoiceColors lerp(ChoiceColors a, ChoiceColors b, double t) =>
+      ChoiceColors(
+        fill: Color.lerp(a.fill, b.fill, t)!,
+        border: Color.lerp(a.border, b.border, t)!,
+        text: Color.lerp(a.text, b.text, t)!,
+      );
+}
+
+/// The colors of the exercises answered by picking an option.
+@immutable
+class NavikaAnswerColors extends ThemeExtension<NavikaAnswerColors> {
+  const NavikaAnswerColors({
+    required this.idle,
+    required this.correct,
+    required this.wrong,
+    required this.dimmed,
+    required this.picked,
+    required this.correctBadge,
+    required this.wrongBadge,
+    required this.onBadge,
+    required this.note,
+    required this.onNote,
+    required this.gap,
+    required this.answerBox,
+    required this.heroWritten,
+    required this.heroNext,
+    required this.onHeroNext,
+    required this.prepositions,
+    required this.cyrillic,
+  });
+
+  final ChoiceColors idle;
+  final ChoiceColors correct;
+  final ChoiceColors wrong;
+
+  /// The options that no longer matter.
+  final ChoiceColors dimmed;
+
+  /// A picked ending, in the gap of its sentence.
+  final ChoiceColors picked;
+
+  final Color correctBadge;
+  final Color wrongBadge;
+  final Color onBadge;
+
+  /// The note that explains an answer.
+  final Color note;
+  final Color onNote;
+
+  /// The line where the answer goes.
+  final Color gap;
+
+  /// The box with the Cyrillic written so far.
+  final Color answerBox;
+
+  /// Letters on the hero card that are written already, and the next one.
+  final Color heroWritten;
+  final Color heroNext;
+  final Color onHeroNext;
+
+  final DrillThreads prepositions;
+  final DrillThreads cyrillic;
+
+  static NavikaAnswerColors of(BuildContext context) =>
+      Theme.of(context).extension<NavikaAnswerColors>()!;
+
+  /// Only the two themes below exist, so nothing copies single colors.
+  @override
+  NavikaAnswerColors copyWith() => this;
+
+  @override
+  NavikaAnswerColors lerp(covariant NavikaAnswerColors? other, double t) {
+    if (other == null) return this;
+    Color mix(Color a, Color b) => Color.lerp(a, b, t)!;
+    return NavikaAnswerColors(
+      idle: ChoiceColors.lerp(idle, other.idle, t),
+      correct: ChoiceColors.lerp(correct, other.correct, t),
+      wrong: ChoiceColors.lerp(wrong, other.wrong, t),
+      dimmed: ChoiceColors.lerp(dimmed, other.dimmed, t),
+      picked: ChoiceColors.lerp(picked, other.picked, t),
+      correctBadge: mix(correctBadge, other.correctBadge),
+      wrongBadge: mix(wrongBadge, other.wrongBadge),
+      onBadge: mix(onBadge, other.onBadge),
+      note: mix(note, other.note),
+      onNote: mix(onNote, other.onNote),
+      gap: mix(gap, other.gap),
+      answerBox: mix(answerBox, other.answerBox),
+      heroWritten: mix(heroWritten, other.heroWritten),
+      heroNext: mix(heroNext, other.heroNext),
+      onHeroNext: mix(onHeroNext, other.onHeroNext),
+      prepositions: DrillThreads.lerp(prepositions, other.prepositions, t),
+      cyrillic: DrillThreads.lerp(cyrillic, other.cyrillic, t),
+    );
+  }
+}
+
 // Same role hierarchy as nalelu's nal_themes.dart and handrills'
 // hd_themes.dart. navika's thread colors come from its cross-stitch art: a
 // deep teal primary, a navy hero and one color pair per case.
@@ -255,6 +386,102 @@ const _darkCases = {
   Cases.All: CaseColors(container: _darkHero, accent: _sky),
 };
 
+const _lightAnswers = NavikaAnswerColors(
+  idle: ChoiceColors(
+    fill: Colors.white,
+    border: Color(0xFFB9D5DF),
+    text: _ink,
+  ),
+  correct: ChoiceColors(
+    fill: Color(0xFFEAF8F1),
+    border: Color(0xFF2FA66A),
+    text: Color(0xFF0F6B40),
+  ),
+  wrong: ChoiceColors(
+    fill: Color(0xFFFDE8E1),
+    border: Color(0xFFD0502E),
+    text: Color(0xFF9E3517),
+  ),
+  dimmed: ChoiceColors(
+    fill: Colors.white,
+    border: Color(0xFFDCE8EC),
+    text: Color(0xFF8FA3AC),
+  ),
+  picked: ChoiceColors(
+    fill: Color(0xFFFFF3CC),
+    border: Color(0xFFE8A800),
+    text: Color(0xFF5C4300),
+  ),
+  correctBadge: Color(0xFF14804D),
+  wrongBadge: Color(0xFFD0502E),
+  onBadge: Colors.white,
+  note: Color(0xFFFFF3CC),
+  onNote: Color(0xFF5C4300),
+  gap: Color(0xFFE8A800),
+  answerBox: Color(0xFFF6FAFB),
+  heroWritten: Color(0xFF7E97A3),
+  heroNext: _marigold,
+  onHeroNext: _ink,
+  prepositions: DrillThreads(
+    stitch: Color(0xFF55AECB),
+    mastery: _darkPrimary,
+    progress: Color(0xFF1F7A99),
+  ),
+  cyrillic: DrillThreads(
+    stitch: Color(0xFFD4487F),
+    mastery: Color(0xFFF07BA8),
+    progress: Color(0xFFB8336A),
+  ),
+);
+
+const _darkAnswers = NavikaAnswerColors(
+  idle: ChoiceColors(
+    fill: _darkContainerHigh,
+    border: _darkOutline,
+    text: _darkText,
+  ),
+  correct: ChoiceColors(
+    fill: _darkSuccessContainer,
+    border: _darkSuccess,
+    text: _darkOnSuccessContainer,
+  ),
+  wrong: ChoiceColors(
+    fill: Color(0xFF3A2119),
+    border: Color(0xFFD9694A),
+    text: Color(0xFFF2AE96),
+  ),
+  dimmed: ChoiceColors(
+    fill: _darkContainerLow,
+    border: _darkOutlineVariant,
+    text: Color(0xFF7D8B92),
+  ),
+  picked: ChoiceColors(
+    fill: _darkAmberContainer,
+    border: _darkAmber,
+    text: _darkOnAmberContainer,
+  ),
+  correctBadge: Color(0xFF14804D),
+  wrongBadge: Color(0xFFD0502E),
+  onBadge: Colors.white,
+  note: _darkAmberContainer,
+  onNote: _darkOnAmberContainer,
+  gap: _darkAmber,
+  answerBox: _darkContainerHigh,
+  heroWritten: Color(0xFF7E97A3),
+  heroNext: _marigold,
+  onHeroNext: _ink,
+  prepositions: DrillThreads(
+    stitch: Color(0xFF55AECB),
+    mastery: _darkPrimary,
+    progress: _darkPrimary,
+  ),
+  cyrillic: DrillThreads(
+    stitch: Color(0xFFD4487F),
+    mastery: Color(0xFFF07BA8),
+    progress: Color(0xFFF07BA8),
+  ),
+);
+
 final navikaLightTheme = ThemeData(
   brightness: Brightness.light,
   scaffoldBackgroundColor: _mist,
@@ -290,6 +517,7 @@ final navikaLightTheme = ThemeData(
   textTheme: nrsTextTheme,
   appBarTheme: nrsAppBarThemeLight,
   extensions: const [
+    _lightAnswers,
     NavikaThemeColors(
       masculine: _masculine,
       feminine: _feminine,
@@ -354,6 +582,7 @@ final navikaDarkTheme = ThemeData(
   textTheme: nrsTextTheme,
   appBarTheme: nrsAppBarThemeDark,
   extensions: const [
+    _darkAnswers,
     NavikaThemeColors(
       masculine: _darkMasculine,
       feminine: _darkFeminine,

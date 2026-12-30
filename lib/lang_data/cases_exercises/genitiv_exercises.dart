@@ -107,10 +107,10 @@ class GenitivExercises {
           gender: NounBankGeneral.telefon.gender,
           isPlural: true,
           isAnimate: false,
-          translation: N.t('ex_Kupit_cu_3_bolja_telefona'),
-          // Kupit ću 3 bolja telefona
+          translation: N.t('ex_Kupit_cu_5_boljih_telefona'),
+          // Kupit ću 5 boljih telefona
           sentenceParts: [
-            CaseSentencePart(displayValue: 'Kupit ću 3'),
+            CaseSentencePart(displayValue: 'Kupit ću 5'),
             CaseSentencePart(
               isCorrectable: true,
               actualObject: AdjectiveBankGeneral.bolji,

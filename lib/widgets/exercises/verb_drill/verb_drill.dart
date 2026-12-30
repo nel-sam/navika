@@ -23,7 +23,6 @@ import 'package:navika/widgets/shared/exercise_header_toggle.dart';
 import 'package:navika/widgets/shared/exercise_scaffold.dart';
 import 'package:navika/widgets/shared/nav_universal_text_input_wrapper.dart';
 import 'package:navika/widgets/shared/study_result_recorder.dart';
-import 'package:navika/widgets/shared/nav_chart_button.dart';
 import 'package:navika/widgets/shared/nav_exercise_reward_sheet.dart';
 import 'package:navika/widgets/shared/nav_hero_card.dart';
 import 'package:navika/widgets/shared/nav_page_header.dart';
@@ -323,8 +322,8 @@ class _VerbDrillSessionState extends State<_VerbDrillSession>
           _buildGrid(),
         ],
       ),
-      chartButton: NavChartButton(text: N.t('verbChart'), chart: _chart),
-      actions: ExerciseActions(
+      // The verb chart is about this verb only, so the info button has it.
+      actionsBuilder: (_) => ExerciseActions(
         // Going back is free; only Next counts as leaving the verb.
         onPrevious: _index == 0 ? null : () => _goTo(_index - 1),
         onHint: _item.attempt.completionHandled ||

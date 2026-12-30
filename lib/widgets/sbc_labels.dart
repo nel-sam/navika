@@ -52,6 +52,9 @@ class SbcLabels {
     return 'Osobne zamjenice';
   }
 
+  String get prepositions =>
+      dialect == DialectType.Serbia ? 'Predlozi' : 'Prijedlozi';
+
   String get specificWords {
     if (dialect == DialectType.Serbia) return 'Određene reči';
 

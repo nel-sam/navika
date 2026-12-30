@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:navika/widgets/shared/nav_chart_button.dart';
+import 'package:navika/widgets/shared/exercise_header_info_button.dart';
 import 'package:navika/widgets/shared/nav_hero_card.dart';
 import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
 import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
@@ -66,7 +66,7 @@ void main() {
         await settle(tester);
         expect(inputHasFocus(tester, answerInput()), isFalse);
         await hideKeyboard(tester);
-        expect(find.byType(NavChartButton), findsOneWidget);
+        expect(find.byType(ExerciseHeaderInfoButton), findsOneWidget);
       });
     }
   }

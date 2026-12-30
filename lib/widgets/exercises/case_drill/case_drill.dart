@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:navika/widgets/shared/exercise_header_info_button.dart';
 import 'package:navika/widgets/shared/nav_coach_tip_sheet.dart';
 import 'package:navika/lang_data/case_info.dart';
 import 'package:navika/lang_data/words/case_words.dart';
@@ -11,38 +10,44 @@ import 'package:navika/models/models.dart';
 import 'package:navika/models/noun.dart';
 import 'package:navika/models/settings.dart';
 import 'package:navika/nav_themes.dart';
+import 'package:navika/state/cases/answer_format.dart';
+import 'package:navika/state/cases/answer_notes.dart';
 import 'package:navika/state/cases/case_drill_item.dart';
 import 'package:navika/state/settings/exercise_display_settings.dart';
-import 'package:navika/state/settings/settings_notifier.dart';
 import 'package:navika/state/study/study_store.dart';
 import 'package:navika/state/study/study_tuning.dart';
 import 'package:navika/utilities/cyrillic_script.dart';
 import 'package:navika/utilities/ending_span.dart';
 import 'package:navika/utilities/navika_helpers.dart';
+import 'package:navika/utilities/speech_locales.dart';
+import 'package:navika/widgets/exercises/case_drill/case_sentence.dart';
+import 'package:navika/widgets/exercises/case_drill/choose_answer.dart';
+import 'package:navika/widgets/exercises/case_drill/judge_answer.dart';
+import 'package:navika/widgets/shared/answer_note.dart';
+import 'package:navika/widgets/shared/display_settings_state.dart';
+import 'package:navika/widgets/shared/drill_header.dart';
+import 'package:navika/widgets/shared/drill_hero.dart';
+import 'package:navika/widgets/shared/drill_loader.dart';
+import 'package:navika/widgets/shared/exercise_card.dart';
 import 'package:navika/widgets/exercises/case_drill/answer_page.dart';
 import 'package:navika/widgets/grammar-guides/declension-guide/declension_guide.dart';
 import 'package:navika/widgets/grammar-guides/number_guide/number_guide.dart';
 import 'package:navika/widgets/shared/exercise_actions.dart';
-import 'package:navika/widgets/shared/exercise_header_toggle.dart';
 import 'package:navika/widgets/shared/exercise_scaffold.dart';
 import 'package:navika/widgets/shared/nav_universal_text_input_wrapper.dart';
 import 'package:navika/widgets/shared/study_result_recorder.dart';
-import 'package:navika/widgets/shared/nav_chart_button.dart';
+import 'package:navika/widgets/shared/exercise_chart_button.dart';
 import 'package:navika/widgets/shared/nav_exercise_reward_sheet.dart';
 import 'package:navika/widgets/shared/nav_hero_card.dart';
 import 'package:navika/widgets/shared/nav_page_header.dart';
-import 'package:navika/widgets/shared/nav_session_progress.dart';
-import 'package:navika/widgets/shared/stitch_border.dart';
 import 'package:nrs_flutter_lib/study/study_mix.dart';
 import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
-import 'package:nrs_flutter_lib/widgets/n_mastery_dashes.dart';
 import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
 import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
-import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 
-/// A session of case sentences, one at a time: type the declined form of the
-/// word in each blank.
-class CaseDrill extends StatefulWidget {
+/// A session of case sentences, one at a time: the declined form of the word
+/// in each blank. The app picks how each one is answered; see [AnswerMethod].
+class CaseDrill extends StatelessWidget {
   const CaseDrill({
     super.key,
     required this.caseType,
@@ -80,71 +85,24 @@ class CaseDrill extends StatefulWidget {
   /// The menu's store, so its mastery counts update; loaded when null.
   final StudyStore? store;
 
-  @override
-  State<CaseDrill> createState() => _CaseDrillState();
-}
-
-typedef _Loaded = ({
-  StudyStore store,
-  Settings settings,
-  ExerciseDisplaySettings display,
-});
-
-class _CaseDrillState extends State<CaseDrill> {
-  late Future<_Loaded> _loading = _load();
-
-  Future<_Loaded> _load() async {
-    final store = widget.store ?? await StudyStore.load();
-    final settings = await SettingsNotifier().getAllSettings();
-    final display = await ExerciseDisplaySettings.load();
-    return (store: store, settings: settings, display: display);
-  }
+  /// Replaces the answer methods to pick from, so a test knows what it gets.
+  @visibleForTesting
+  static Set<AnswerMethod>? debugMethods;
 
   @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<_Loaded>(
-      future: _loading,
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Scaffold(
-            body: SafeArea(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(N.t('progressLoadError'),
-                          textAlign: TextAlign.center),
-                      const SizedBox(height: 12),
-                      FilledButton(
-                        onPressed: () => setState(() => _loading = _load()),
-                        child: Text(N.t('retry')),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-        }
-        final loaded = snapshot.data;
-        if (loaded == null) {
-          return const Scaffold(body: Center(child: NSpinner()));
-        }
-        return _CaseDrillSession(
-          isCounting: widget.isCounting,
-          words: widget.words,
-          caseType: widget.caseType,
-          exerciseType: widget.exerciseType,
-          title: widget.title,
-          store: loaded.store,
-          settings: loaded.settings,
-          initialDisplay: loaded.display,
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => DrillLoader(
+        store: store,
+        builder: (data) => _CaseDrillSession(
+          isCounting: isCounting,
+          words: words,
+          caseType: caseType,
+          exerciseType: exerciseType,
+          title: title,
+          store: data.store,
+          settings: data.settings,
+          initialDisplay: data.display,
+        ),
+      );
 }
 
 class _CaseDrillSession extends StatefulWidget {
@@ -173,19 +131,21 @@ class _CaseDrillSession extends StatefulWidget {
 }
 
 class _CaseDrillSessionState extends State<_CaseDrillSession>
-    with StudyResultRecorder<_CaseDrillSession> {
+    with
+        StudyResultRecorder<_CaseDrillSession>,
+        DisplaySettingsState<_CaseDrillSession> {
   @override
   StudyStore get studyStore => widget.store;
+
+  @override
+  ExerciseDisplaySettings get initialDisplay => widget.initialDisplay;
 
   // Read once, so tuning that arrives mid-session waits for the next one.
   @override
   late final StudyMix studyMix = studyMixFor(
       widget.isCounting ? StudyExercise.counting : StudyExercise.cases);
 
-  static const _mastery = StudyStore.masteryThreshold;
-
   late final List<CaseDrillItem> _items;
-  late ExerciseDisplaySettings _display = widget.initialDisplay;
   int _index = 0;
   bool _autofocus = false;
   bool _completionWritePending = false;
@@ -231,17 +191,27 @@ class _CaseDrillSessionState extends State<_CaseDrillSession>
       mix: studyMix,
       explicit: words != null,
     );
+    final random = Random();
+    final methods = CaseDrill.debugMethods ??
+        (widget.isCounting
+            ? const {AnswerMethod.type, AnswerMethod.chooseWord}
+            : {...AnswerMethod.values});
+    for (final item in _items) {
+      final format = pickAnswerFormat(item, methods: methods, random: random);
+      item.format = format;
+      // The hero shows the word whose ending is chosen.
+      if (format is ChooseFormat) item.activeBlank = format.endingBlank ?? 0;
+    }
   }
 
   GlobalKey<NUniversalTextInputState> _inputKey(int blank) =>
       _inputKeys.putIfAbsent('$_index:$blank', GlobalKey.new);
 
   /// The case a blank asks for; mixed sentences name it on the blank.
-  Cases _caseOf(CaseSentencePart part) => part.caseType != Cases.Unspecified
-      ? part.caseType
-      : _item.combo.caseType != Cases.Unspecified
-          ? _item.combo.caseType
-          : widget.caseType;
+  Cases _caseOf(CaseSentencePart part) {
+    final caseType = _item.caseOf(part);
+    return caseType == Cases.Unspecified ? widget.caseType : caseType;
+  }
 
   Color get _accent => widget.isCounting
       ? NavikaThemeColors.of(context).numbersProgress
@@ -253,25 +223,8 @@ class _CaseDrillSessionState extends State<_CaseDrillSession>
   Color get _heroAccent =>
       widget.isCounting ? NavikaThemeColors.of(context).numbersAccent : _accent;
 
-  String _script(String text) =>
-      _display.showCyrillic ? toCyrillic(text) : text;
-
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
-
-  Future<void> _setDisplay(ExerciseDisplaySettings display) async {
-    setState(() => _display = display);
-    try {
-      if (!await display.save() && mounted) {
-        _showMessage(N.t('settingsSaveError'));
-      }
-    } on Exception {
-      if (mounted) _showMessage(N.t('settingsSaveError'));
-    }
-  }
+  String _script(String text) => display.showCyrillic ? toCyrillic(text) : text;
+  Locale get _speech => display.showCyrillic ? cyrillicSpeech : latinSpeech;
 
   void _goTo(int index) {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -320,6 +273,72 @@ class _CaseDrillSessionState extends State<_CaseDrillSession>
     if (_item.isComplete) {
       FocusManager.instance.primaryFocus?.unfocus();
       _tryRecordCompletion();
+    }
+  }
+
+  /// Answers with [option]: the reward sheet when it is right, or else the
+  /// right form and a note.
+  void _pickOption(ChooseFormat format, ChoiceOption option) {
+    if (format.isAnswered) return;
+    final item = _item;
+    setState(() {
+      format.picked = option;
+      if (option.isCorrect) {
+        for (final (blank, form) in option.forms.indexed) {
+          item.setInput(blank, form);
+        }
+      }
+    });
+    if (option.isCorrect) {
+      _tryRecordCompletion();
+    } else {
+      _recordFeedback(item);
+    }
+  }
+
+  void _judge(JudgeFormat format, bool saidCorrect) {
+    if (format.isAnswered) return;
+    final item = _item;
+    setState(() {
+      format.saidCorrect = saidCorrect;
+      if (format.gotItRight) {
+        for (var blank = 0; blank < item.blankIndexes.length; blank++) {
+          item.setInput(blank, item.part(blank).correctValues.first);
+        }
+      }
+    });
+    _recordFeedback(item);
+  }
+
+  /// Saves the result of a question whose feedback is on the page itself.
+  Future<void> _recordFeedback(CaseDrillItem item) async {
+    // Counts as wrong unless every blank was filled in.
+    item.attempt
+      ..leaveQuestion(item.answerFields)
+      ..completionHandled = true;
+    await saveResult(item.studyKey, item.attempt);
+    // The hero's mastery pills may have changed.
+    if (mounted) setState(() {});
+  }
+
+  /// Fills in a letter, or takes away a wrong option. Null when there is
+  /// nothing to help with.
+  VoidCallback? _hint() {
+    final item = _item;
+    if (item.attempt.completionHandled) return null;
+    switch (item.format) {
+      case TypeFormat():
+        return item.isSolved(item.activeBlank)
+            ? null
+            : () => _inputKey(item.activeBlank).currentState?.giveHint();
+      case final ChooseFormat format:
+        if (format.isAnswered || format.removable.isEmpty) return null;
+        return () => setState(() {
+              item.attempt.useHint(item.answerField(0).key);
+              format.removed.add((format.removable..shuffle()).first);
+            });
+      case JudgeFormat():
+        return null;
     }
   }
 
@@ -398,31 +417,27 @@ class _CaseDrillSessionState extends State<_CaseDrillSession>
       );
     }
 
+    final format = _item.format;
+    // The note under a wrong answer needs the room.
+    final hidesChart =
+        format is ChooseFormat && !(format.picked?.isCorrect ?? true);
+
     return ExerciseScaffold(
-      header: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 20, 4),
-            child: NavPageHeader(
-              title: widget.title,
-              trailing: _headerToggles(),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 14),
-            child: NavSessionProgress(
-              currentIndex: _index,
-              total: _items.length,
-              color: _accent,
-            ),
-          ),
-        ],
+      header: DrillHeader(
+        title: widget.title,
+        onInfo: _showCoachTip,
+        display: display,
+        onDisplayChanged: setDisplay,
+        currentIndex: _index,
+        total: _items.length,
+        progressColor: _accent,
       ),
       bodyBuilder: (context, typing) => Column(
         children: [
           if (typing) _buildCompactHero() else _buildHero(),
           SizedBox(height: typing ? 8 : 14),
-          if (!typing) ...[
+          // Whether the forms are right depends on more than one word's tags.
+          if (!typing && _item.format is! JudgeFormat) ...[
             _buildTags(),
             const SizedBox(height: 14),
           ],
@@ -430,34 +445,38 @@ class _CaseDrillSessionState extends State<_CaseDrillSession>
             key: const ValueKey('sentence'),
             child: _buildQuestion(typing),
           ),
-          if (widget.isCounting) _buildCountingRule(),
+          // It would give the options away; their note has it.
+          if (widget.isCounting && _item.format is TypeFormat)
+            _buildCountingRule(),
         ],
       ),
-      chartButton: NavChartButton(
-        text: N.t(widget.isCounting ? 'numberGuide' : 'caseChart'),
-        chart: (_) {
-          if (widget.isCounting) {
-            return NumberGuide(
-              dialect: dialect,
-              initialTab: NumberGuideTab.counting,
-            );
-          }
-          final caseType = _caseOf(_item.activePart);
-          return DeclensionGuide(
-            dialect: dialect,
-            startingCase: CaseInfo.all.any((info) => info.caseType == caseType)
-                ? caseType
-                : Cases.Nom,
-          );
-        },
-      ),
-      actions: ExerciseActions(
+      chartButton: hidesChart
+          ? null
+          : ExerciseChartButton(
+              tooltip: N.t(widget.isCounting ? 'numberGuide' : 'caseChart'),
+              chart: (_) {
+                if (widget.isCounting) {
+                  return NumberGuide(
+                    dialect: dialect,
+                    initialTab: NumberGuideTab.counting,
+                  );
+                }
+                final caseType = _caseOf(_item.activePart);
+                return DeclensionGuide(
+                  dialect: dialect,
+                  startingCase:
+                      CaseInfo.all.any((info) => info.caseType == caseType)
+                          ? caseType
+                          : Cases.Nom,
+                );
+              },
+            ),
+      actionsBuilder: (chart) => ExerciseActions(
+        chart: chart,
         // Going back is free; only Next counts as leaving.
         onPrevious: _index == 0 ? null : () => _goTo(_index - 1),
-        onHint:
-            _item.attempt.completionHandled || _item.isSolved(_item.activeBlank)
-                ? null
-                : () => _inputKey(_item.activeBlank).currentState?.giveHint(),
+        onHint: _hint(),
+        showHint: format is! JudgeFormat,
         onNext: _next,
         nextLabel: N.t(_isLast ? 'finishSession' : 'next'),
       ),
@@ -465,7 +484,6 @@ class _CaseDrillSessionState extends State<_CaseDrillSession>
   }
 
   void _showCoachTip() {
-    final dialect = widget.settings.dialectType;
     if (widget.isCounting) {
       showNavCoachTipSheet(
         context: context,
@@ -477,11 +495,6 @@ class _CaseDrillSessionState extends State<_CaseDrillSession>
           NCoachTipExample(number: '2', reading: 'grada'),
           NCoachTipExample(number: '5', reading: 'gradova'),
         ],
-        linkText: N.t('numberGuide'),
-        linkDestination: (_) => NumberGuide(
-          dialect: dialect,
-          initialTab: NumberGuideTab.counting,
-        ),
       );
       return;
     }
@@ -492,85 +505,49 @@ class _CaseDrillSessionState extends State<_CaseDrillSession>
       title: widget.title,
       description:
           isOneCase ? CaseInfo.of(caseType).description : N.t('allCasesDesc'),
-      linkText: N.t('caseChart'),
-      linkDestination: (_) => DeclensionGuide(
-        dialect: dialect,
-        startingCase: isOneCase ? caseType : Cases.Nom,
-      ),
     );
   }
 
-  List<Widget> _headerToggles() => [
-        ExerciseHeaderInfoButton(
-          tooltip: N.t('coachTip'),
-          onPressed: _showCoachTip,
-        ),
-        ExerciseHeaderToggle(
-          label: 'EN',
-          tooltip: N.t('translation'),
-          isSelected: _display.showTranslations,
-          onPressed: () => _setDisplay(
-            _display.copyWith(showTranslations: !_display.showTranslations),
-          ),
-        ),
-        ExerciseHeaderToggle(
-          label: 'Ћ',
-          tooltip: N.t('cyrillicScript'),
-          isSelected: _display.showCyrillic,
-          onPressed: () => _setDisplay(
-            _display.copyWith(showCyrillic: !_display.showCyrillic),
-          ),
-        ),
-      ];
-
-  Widget _buildHero() {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textColor = colorScheme.onInverseSurface;
-
-    return NavHeroCard(
-      child: Column(
-        children: [
-          StitchBorder(color: _heroAccent),
-          Column(
-            children: [
-              FittedBox(
+  Widget _buildHero() => DrillHero(
+        stitchColor: _heroAccent,
+        perfectCount: widget.store.completedPracticeCount(_item.studyKey),
+        child: _item.format is JudgeFormat
+            ? _buildHeroCase()
+            : FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text.rich(
                   widget.isCounting ? _countedThing() : _heroWord(),
                   maxLines: 1,
                 ),
               ),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    N.t('mastery'),
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: textColor.withValues(alpha: 0.85),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  NMasteryDashes(
-                    completedCount: widget.store
-                        .completedPracticeCount(_item.studyKey)
-                        .clamp(0, _mastery),
-                    total: _mastery,
-                    segmentWidth: 18,
-                    segmentHeight: 8,
-                    spacing: 4,
-                    filledColor: _heroAccent,
-                    emptyColor: textColor.withValues(alpha: 0.25),
-                  ),
-                ],
-              ),
-            ],
+      );
+
+  /// The case to check and its question, e.g. "Genitiv" and "koga? čega?".
+  Widget _buildHeroCase() {
+    final info = CaseInfo.of(_caseOf(_item.activePart));
+    return Column(
+      children: [
+        Text(
+          info.name,
+          style: TextStyle(
+            fontSize: 44,
+            height: 1.1,
+            fontWeight: FontWeight.w900,
+            letterSpacing: -1.4,
+            color: Theme.of(context).colorScheme.onInverseSurface,
           ),
-          StitchBorder(color: _heroAccent, pointsDown: false),
-        ],
-      ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          _script(info.question(widget.settings.dialectType)),
+          locale: _speech,
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: NavikaThemeColors.of(context).heroCaseAccent(info.caseType),
+          ),
+        ),
+      ],
     );
   }
 
@@ -621,6 +598,17 @@ class _CaseDrillSessionState extends State<_CaseDrillSession>
       letterSpacing: compact ? -0.8 : -1.5,
       color: Theme.of(context).colorScheme.onInverseSurface,
     );
+    final format = _item.format;
+    if (format is ChooseFormat && format.stem == null) {
+      // The options hold all the words, so none is the active one.
+      return TextSpan(
+        text: [
+          for (var b = 0; b < _item.blankIndexes.length; b++)
+            _script(_item.dictionary(b)),
+        ].join(' · '),
+        style: wordStyle,
+      );
+    }
     final dictionary = _script(_item.dictionary(blank));
     return isSolved
         ? endingSpan(
@@ -640,7 +628,7 @@ class _CaseDrillSessionState extends State<_CaseDrillSession>
     final key = noun?.translationKey;
     final word = noun == null
         ? _script(_item.dictionary(_item.activeBlank))
-        : key != null && _display.showTranslations
+        : key != null && display.showTranslations
             ? N.t(count == 1 ? key : '${key}_plural')
             : _script(noun.dictionary);
     return TextSpan(
@@ -707,105 +695,114 @@ class _CaseDrillSessionState extends State<_CaseDrillSession>
 
   Widget _buildQuestion(bool typing) {
     final colorScheme = Theme.of(context).colorScheme;
-    final navikaColors = NavikaThemeColors.of(context);
+    final item = _item;
+    final format = item.format;
+
+    return ExerciseCard(
+      instruction: _instruction(),
+      typing: typing,
+      children: [
+        CaseSentence(
+          item: item,
+          script: _script,
+          speech: _speech,
+          fontSize: typing ? 20 : 23,
+          gapWidth: widget.isCounting ? 64 : 100,
+        ),
+        if (display.showTranslations && item.combo.translation.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(
+            item.combo.translation,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: typing ? 15 : 16,
+              fontWeight: FontWeight.w500,
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+        SizedBox(height: typing ? 10 : 14),
+        switch (format) {
+          TypeFormat() =>
+            widget.isCounting ? _buildCountingInputs() : _buildInput(),
+          ChooseFormat() => ChooseAnswer(
+              key: ValueKey(item.studyKey),
+              format: format,
+              script: _script,
+              speech: _speech,
+              onPicked: (option) => _pickOption(format, option),
+            ),
+          JudgeFormat() => JudgeAnswer(
+              key: ValueKey(item.studyKey),
+              format: format,
+              onPicked: (saidCorrect) => _judge(format, saidCorrect),
+            ),
+        },
+        if (_note() case final note?) ...[
+          const SizedBox(height: 12),
+          AnswerNote(text: note),
+        ],
+      ],
+    );
+  }
+
+  /// What to do, or how it went.
+  String _instruction() {
+    switch (_item.format) {
+      case TypeFormat():
+        return N.t(widget.isCounting ? 'typeMethodWords' : 'pickMethodType');
+      case final ChooseFormat format:
+        if (format.isAnswered && !format.picked!.isCorrect) {
+          return N.t('notQuiteForm');
+        }
+        return N.t(
+          format.stem != null
+              ? 'pickMethodEnding'
+              : _item.blankIndexes.length > 1
+                  ? 'pickMethodWords'
+                  : 'pickMethodWord',
+        );
+      case final JudgeFormat format:
+        if (!format.isAnswered) {
+          return N.t(
+            _item.blankIndexes.length > 1
+                ? 'judgeQuestionMany'
+                : 'judgeQuestionOne',
+          );
+        }
+        final count = format.wrongForms.length;
+        final prefix = format.gotItRight ? 'judgeRight' : 'judgeMissed';
+        return switch (count) {
+          0 => N.t('${prefix}None'),
+          1 => N.t('${prefix}One'),
+          _ => N.t('${prefix}Many', inserts: ['$count']),
+        };
+    }
+  }
+
+  String? _note() => switch (_item.format) {
+        final ChooseFormat format
+            when format.isAnswered && !format.picked!.isCorrect =>
+          chooseNote(_item, format, script: _script),
+        final JudgeFormat format when format.isAnswered =>
+          judgeNote(_item, format, script: _script),
+        _ => null,
+      };
+
+  Widget _buildInput() {
     final item = _item;
     final blank = item.activeBlank;
-    final fieldKey = item.answerField(blank).key;
-    final sentenceStyle = TextStyle(
-      fontSize: typing ? 20 : 24,
-      height: typing ? 1.3 : 1.4,
-      fontWeight: FontWeight.w800,
-      letterSpacing: -0.4,
-      color: colorScheme.onSurface,
-    );
-
-    final spans = <InlineSpan>[];
-    for (var index = 0; index < item.combo.sentenceParts.length; index++) {
-      final part = item.combo.sentenceParts[index];
-      if (spans.isNotEmpty) spans.add(const TextSpan(text: ' '));
-      final partBlank = item.blankIndexes.indexOf(index);
-      if (partBlank < 0) {
-        // Words filled in by the exercise type come padded with spaces.
-        spans.add(TextSpan(text: _script(part.displayValue.trim())));
-      } else if (item.isSolved(partBlank)) {
-        spans.add(
-          endingSpan(
-            stem: _script(item.dictionary(partBlank)),
-            form: _script(item.input(partBlank)),
-            style: TextStyle(color: colorScheme.tertiary),
-            endingColor: _accent,
-          ),
-        );
-      } else {
-        final isActive = partBlank == blank;
-        spans.add(
-          WidgetSpan(
-            alignment: PlaceholderAlignment.baseline,
-            baseline: TextBaseline.alphabetic,
-            child: Container(
-              width: widget.isCounting ? 64 : 120,
-              height: 4,
-              decoration: BoxDecoration(
-                color: !isActive
-                    ? colorScheme.outline
-                    : item.attempt.isHinted(fieldKey)
-                        ? navikaColors.hintedCorrect
-                        : colorScheme.primary,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-        );
-      }
-    }
-
-    return Container(
-      width: double.infinity,
-      padding: typing
-          ? const EdgeInsets.fromLTRB(16, 12, 16, 14)
-          : const EdgeInsets.fromLTRB(24, 22, 24, 24),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(32),
-      ),
-      child: Column(
-        children: [
-          Text.rich(
-            TextSpan(children: spans),
-            textAlign: TextAlign.center,
-            style: sentenceStyle,
-          ),
-          if (_display.showTranslations &&
-              item.combo.translation.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
-              item.combo.translation,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: typing ? 15 : 17,
-                fontWeight: FontWeight.w500,
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-          SizedBox(height: typing ? 10 : 16),
-          if (widget.isCounting)
-            _buildCountingInputs()
-          else
-            NavUniversalTextInputWrapper(
-              key: ValueKey('${item.studyKey}:$blank'),
-              attempt: item.attempt,
-              inputKey: _inputKey(blank),
-              fieldKey: fieldKey,
-              value: item.input(blank),
-              correctValues: item.correctValues(blank,
-                  cyrillicFirst: _display.showCyrillic),
-              onChanged: (value) => _onChanged(blank, value),
-              autofocus: _autofocus,
-              beckon: true,
-            ),
-        ],
-      ),
+    return NavUniversalTextInputWrapper(
+      key: ValueKey('${item.studyKey}:$blank'),
+      attempt: item.attempt,
+      inputKey: _inputKey(blank),
+      fieldKey: item.answerField(blank).key,
+      value: item.input(blank),
+      correctValues:
+          item.correctValues(blank, cyrillicFirst: display.showCyrillic),
+      onChanged: (value) => _onChanged(blank, value),
+      autofocus: _autofocus,
+      beckon: true,
     );
   }
 
@@ -827,7 +824,7 @@ class _CaseDrillSessionState extends State<_CaseDrillSession>
           fieldKey: item.answerField(blank).key,
           value: item.input(blank),
           correctValues:
-              item.correctValues(blank, cyrillicFirst: _display.showCyrillic),
+              item.correctValues(blank, cyrillicFirst: display.showCyrillic),
           onChanged: (value) => _onChanged(blank, value),
           onFocused: () {
             if (!item.isSolved(blank)) {
@@ -878,7 +875,7 @@ class _CaseDrillSessionState extends State<_CaseDrillSession>
           item: item,
           blank: blank,
           dialect: widget.settings.dialectType,
-          display: _display,
+          display: display,
         ),
       ),
     );

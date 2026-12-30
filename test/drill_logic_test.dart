@@ -11,12 +11,12 @@ import 'package:navika/models/enums.dart';
 import 'package:navika/models/models.dart';
 import 'package:navika/models/verb.dart';
 import 'package:navika/state/cases/case_drill_item.dart';
+import 'package:navika/state/cyrillic/cyrillic_drill_item.dart';
 import 'package:navika/state/study/study_store.dart';
 import 'package:navika/state/verbs/verb_drill_item.dart';
 import 'package:navika/utilities/cyrillic_script.dart';
 import 'package:navika/utilities/ending_span.dart';
 import 'package:navika/widgets/exercises/case_drill/answer_page.dart';
-import 'package:navika/widgets/exercises/cyrillic/cyrillic_drill.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 PANCombo _combo() => PANCombo(
@@ -40,6 +40,12 @@ void main() {
       expect(toCyrillic('šećer'), 'шећер');
       expect(toCyrillic('Ljubljana'), 'Љубљана');
       expect(toCyrillic('konj džep'), 'коњ џеп');
+    });
+
+    test('keeps the letters apart in words where they are two sounds', () {
+      expect(toCyrillic('Injekcija i konj'), 'Инјекција и коњ');
+      expect(toCyrillic('nadživjeti, konjugacija'), 'надживјети, конјугација');
+      expect(toCyrillic('džep, odžak'), 'џеп, оџак');
     });
 
     test('withCyrillic accepts both scripts', () {
@@ -349,20 +355,59 @@ void main() {
       expect(kafa.latinFor(DialectType.Bosnia), contains('kahvu'));
     });
 
-    test('covers the Latin letters the typed Cyrillic spells', () {
+    test('is written letter by letter, digraphs in one step', () {
       final item = CyrillicDrillItem(
-        const CyrillicBankItem(serbian: 'Ljubav', translationKey: ''),
+        const CyrillicBankItem(serbian: 'Ljubav, 2 dana.', translationKey: ''),
         DialectType.Serbia,
       );
-      expect(item.coveredLatinLength, 0);
-      item.input = 'љ';
-      expect(item.coveredLatinLength, 2);
-      item.input = 'љуб';
-      expect(item.coveredLatinLength, 4);
-      item.input = 'бу';
-      expect(item.coveredLatinLength, 0);
-      item.input = 'Љубав';
-      expect(item.isSolved, isTrue);
+      expect(item.next, (latin: 'Lj', cyrillic: 'Љ'));
+      expect(item.options, hasLength(6));
+      expect(item.options.where((o) => o == 'Љ'), hasLength(1));
+      // Upper case follows the Latin.
+      expect(item.options.every((o) => o == o.toUpperCase()), isTrue);
+
+      for (final letter in 'Љубавдана'.split('')) {
+        expect(item.isDone, isFalse);
+        expect(item.pick(letter), isTrue);
+      }
+      expect(item.written, 'Љубав, 2 дана.');
+      expect(item.isDone, isTrue);
+      expect(item.options, isEmpty);
+      expect(item.attempt.countsTowardMastery, isTrue);
+      expect(item.digraphWord!.map((l) => l.latin).join(), 'Ljubav');
+    });
+
+    test('a wrong tap keeps the letter and the mastery', () {
+      final item = CyrillicDrillItem(
+        const CyrillicBankItem(serbian: 'čaj', translationKey: ''),
+        DialectType.Serbia,
+      );
+      final options = item.options;
+      expect(options, unorderedEquals(['ч', 'ћ', 'џ', 'ц', 'ш', 'ж']));
+      expect(item.pick('ћ'), isFalse);
+      expect(item.next!.latin, 'č');
+      expect(item.options, same(options));
+      expect(item.lastWrong, 'ћ');
+      for (final letter in ['ч', 'а', 'ј']) {
+        expect(item.pick(letter), isTrue);
+      }
+      expect(item.lastWrong, isNull);
+      expect(item.attempt.countsTowardMastery, isFalse);
+    });
+
+    test('every letter has five other letters and an example', () {
+      expect(confusableLetters, hasLength(30));
+      expect(letterExamples, hasLength(30));
+      for (final MapEntry(key: letter, value: others)
+          in confusableLetters.entries) {
+        expect(others.split('').toSet(), hasLength(5), reason: letter);
+        expect(others, isNot(contains(letter)));
+        expect(confusableLetters.keys, containsAll(others.split('')));
+      }
+      for (final MapEntry(key: letter, value: word) in letterExamples.entries) {
+        expect(word, contains(letter));
+        expect(confusableLetters.keys, contains(toCyrillic(letter)));
+      }
     });
   });
 

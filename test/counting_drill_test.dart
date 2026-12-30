@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:navika/nav_themes.dart';
+import 'package:navika/state/cases/answer_format.dart';
 import 'package:navika/state/study/study_store.dart';
 import 'package:navika/widgets/exercises/case_drill/answer_page.dart';
 import 'package:navika/widgets/exercises/case_drill/case_drill.dart';
@@ -28,6 +29,9 @@ NUniversalTextInput _input(WidgetTester tester, int index) =>
     tester.widget(find.byType(NUniversalTextInput).at(index));
 
 void main() {
+  setUp(() => CaseDrill.debugMethods = {AnswerMethod.type});
+  tearDown(() => CaseDrill.debugMethods = null);
+
   testWidgets('a finished number moves the keyboard to the noun',
       (tester) async {
     await _openDrill(tester);

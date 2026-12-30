@@ -12,6 +12,7 @@ import 'package:navika/lang_data/words/possessive-pronouns.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/models/noun.dart';
 import 'package:navika/nav_themes.dart';
+import 'package:navika/state/cases/answer_format.dart';
 import 'package:navika/state/cases/case_drill_item.dart';
 import 'package:navika/utilities/alphabetical.dart';
 import 'package:navika/widgets/exercises/case_drill/case_drill.dart';
@@ -31,7 +32,11 @@ int _bankSize(String file, String type) =>
 void main() {
   WidgetController.hitTestWarningShouldBeFatal = true;
   setUpAll(loadRoboto);
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    CaseDrill.debugMethods = {AnswerMethod.type};
+  });
+  tearDown(() => CaseDrill.debugMethods = null);
 
   test('lists every word of the word banks', () {
     expect(

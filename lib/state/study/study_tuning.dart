@@ -22,7 +22,7 @@ const navikaStudyMix = StudyMix(
   rustiness: RustinessRule(imperfectInARow: 2, dropTo: 2),
 );
 
-enum StudyExercise { cases, verbs, cyrillic, counting }
+enum StudyExercise { cases, verbs, cyrillic, counting, prepositions }
 
 /// Exercises that differ from [navikaStudyMix]. Leave an exercise out to
 /// use the default, e.g.

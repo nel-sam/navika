@@ -14,6 +14,7 @@ import 'package:navika/models/enums.dart';
 import 'package:navika/models/models.dart';
 import 'package:navika/models/noun.dart';
 import 'package:navika/models/personal_pronoun.dart';
+import 'package:navika/state/cases/answer_format.dart';
 import 'package:navika/state/content_generators/akuzativ_generators.dart';
 import 'package:navika/state/content_generators/dativ_generators.dart';
 import 'package:navika/state/content_generators/genitiv_generators.dart';
@@ -45,6 +46,9 @@ class CaseDrillItem {
   final Map<int, String> _userInput = {};
   final NAnswerAttempt attempt = NAnswerAttempt();
 
+  /// How this question is answered; typing until a session picks one.
+  AnswerFormat format = TypeFormat();
+
   /// The blank being answered, an index into [blankIndexes].
   int activeBlank = 0;
 
@@ -61,6 +65,10 @@ class CaseDrillItem {
   CaseSentencePart part(int blank) => combo.sentenceParts[blankIndexes[blank]];
 
   CaseSentencePart get activePart => part(activeBlank);
+
+  /// The case [part] asks for; mixed sentences name it on the blank.
+  Cases caseOf(CaseSentencePart part) =>
+      part.caseType != Cases.Unspecified ? part.caseType : combo.caseType;
 
   /// The word to decline in [blank]: what the sentence shows, or else the
   /// dictionary form of the word behind it.
