@@ -13,18 +13,24 @@ mixin StudyResultRecorder<W extends StatefulWidget> on State<W> {
   StudyStore get studyStore;
   StudyMix get studyMix;
 
-  /// Saves [attempt]'s result for [key], unless one was saved already.
+  /// Saves [attempt]'s result for [key], and the one of each tested ability,
+  /// unless one was saved already.
   /// Null when saving failed; the user was told.
   Future<ProgressChange?> saveResult(
     String key,
     NAnswerAttempt attempt,
+    Map<String, StudyResult> abilities,
   ) async {
     final before = studyStore.progressOf(key);
     if (attempt.resultRecorded) return (before: before, after: before);
     attempt.resultRecorded = true;
     try {
-      final after =
-          await studyStore.recordResult(key, attempt.result, mix: studyMix);
+      final after = await studyStore.recordResult(
+        key,
+        attempt.result,
+        abilities: abilities,
+        mix: studyMix,
+      );
       return (before: before, after: after);
     } on Exception {
       attempt.resultRecorded = false;

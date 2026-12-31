@@ -9,6 +9,7 @@ import 'package:navika/widgets/menus/main_menu.dart';
 import 'package:navika/widgets/menus/cards/wide_menu_card.dart';
 import 'package:nrs_flutter_lib/pro/n_pro_notifier.dart';
 import 'package:nrs_flutter_lib/widgets/n_pro_banner.dart';
+import 'package:nrs_flutter_lib/widgets/n_reference_row_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _LocalConfigService extends ConfigService {
@@ -60,7 +61,7 @@ void main() {
           lessThan(size.height * 0.4));
       // Under the header, not centered on the screen.
       expect(tester.getRect(find.byType(NProBanner)).top, lessThan(150));
-      expect(tester.getRect(find.byType(WideMenuCard)).bottom,
+      expect(tester.getRect(find.byType(WideMenuCard).last).bottom,
           lessThan(size.height));
     });
   }
@@ -70,6 +71,16 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(tester.getSize(find.byType(MainMenu)), const Size(402, 874));
+  });
+
+  testWidgets('the reference guides are right below the hero', (tester) async {
+    await _openMenu(tester, const Size(402, 874));
+
+    final guides = tester.getRect(find.byType(NReferenceRowCard));
+    expect(guides.top - tester.getRect(find.byType(HeroMenuCard)).bottom,
+        closeTo(14, 0.1));
+    expect(tester.getRect(find.byType(WideMenuCard).first).top,
+        greaterThan(guides.bottom));
   });
 
   testWidgets('the keyboard covers the same part of a magnified screen',

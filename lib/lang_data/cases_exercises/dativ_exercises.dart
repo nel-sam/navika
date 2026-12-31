@@ -860,7 +860,7 @@ class DativExercises {
         PANCombo(
           caseType: caseType,
           gender: Genders.Unspecific,
-          isPlural: false,
+          isPlural: true,
           translation: N.t('ex_Javni_prijevoz_nam_je_vazan'),
           // Javni prijevoz nam je važan
           sentenceParts: [
@@ -879,7 +879,7 @@ class DativExercises {
         PANCombo(
           caseType: caseType,
           gender: Genders.Unspecific,
-          isPlural: false,
+          isPlural: true,
           translation: N.t('ex_Treba_vam_brza_pomoc'),
           // Treba vam brza pomoć?
           sentenceParts: [
@@ -898,7 +898,7 @@ class DativExercises {
         PANCombo(
           caseType: caseType,
           gender: Genders.Unspecific,
-          isPlural: false,
+          isPlural: true,
           translation: N.t('ex_Je_li_im_zdravlje_vazno'),
           // Je li im zdravlje važno?
           sentenceParts: [

@@ -3,6 +3,7 @@ import 'package:navika/models/enums.dart';
 class SbcLabels {
   static String cyrillic = 'Ћирилица';
 
+  static String coach = 'Trener';
   static String cases = 'Padeži';
   static String verbs = 'Glagoli';
   static String justTables = 'Tabele';

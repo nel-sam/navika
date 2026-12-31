@@ -6,6 +6,7 @@ import 'package:navika/nav_themes.dart';
 import 'package:navika/state/settings/settings_consumer_wrapper.dart';
 import 'package:navika/utilities/navika_helpers.dart';
 import 'package:navika/widgets/auth/pro_pages.dart';
+import 'package:navika/widgets/coach/coach.dart';
 import 'package:navika/widgets/exercises/cyrillic/cyrillic_drill.dart';
 import 'package:navika/widgets/menus/cards/hero_menu_card.dart';
 import 'package:navika/widgets/menus/cards/tile_menu_card.dart';
@@ -85,6 +86,7 @@ class MainMenu extends StatelessWidget {
                     title: N.t('proBanner'),
                     benefits: [
                       N.t('proBenefitCases'),
+                      N.t('proBenefitCoach'),
                       N.t('proBenefitNoAds'),
                     ],
                     failed: N.t('accountActionFailed'),
@@ -106,9 +108,19 @@ class MainMenu extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 14),
+                  WideMenuCard(
+                    transLabel: N.t('coach'),
+                    label: SbcLabels.coach,
+                    imageAssetPath: 'assets/home/home-coach-speech-bubble.svg',
+                    onTap: () => _open(
+                      context,
+                      Coach(dialect: settings.dialectType),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
                   LayoutBuilder(
                     builder: (context, constraints) => SizedBox(
-                      height: math.min((constraints.maxWidth - 14) / 2, 200),
+                      height: math.min((constraints.maxWidth - 14) / 2, 155),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [

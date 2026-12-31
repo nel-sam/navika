@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:nrs_flutter_lib/study/study_progress.dart';
 import 'package:navika/lang_data/preposition_bank.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/utilities/navika_helpers.dart';
@@ -45,6 +46,9 @@ class PrepositionDrillItem {
         value: picked?.text.of(dialect) ?? '',
         correctValues: [answer],
       );
+
+  Map<String, StudyResult> get abilityResults =>
+      {preposition.ability.id: attempt.result};
 
   List<Preposition> get removable => [
         for (final option in options)

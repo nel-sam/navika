@@ -1,3 +1,6 @@
+import 'package:nrs_flutter_lib/study/study_progress.dart';
+import 'package:navika/lang_data/case_abilities.dart';
+import 'package:navika/lang_data/tested_ability.dart';
 import 'package:navika/lang_data/cases_exercises/akuzativ_exercises.dart';
 import 'package:navika/lang_data/cases_exercises/dativ_exercises.dart';
 import 'package:navika/lang_data/cases_exercises/genitiv_exercises.dart';
@@ -35,6 +38,9 @@ class CaseDrillItem {
           for (var index = 0; index < combo.sentenceParts.length; index++)
             if (combo.sentenceParts[index].isCorrectable) index,
         ];
+
+  /// The [keyPrefix] of counting sentences.
+  static const countingKeyPrefix = 'count';
 
   final PANCombo combo;
 
@@ -114,6 +120,55 @@ class CaseDrillItem {
     return count % 10 == 1
         ? 'extrainfo_both_number_and_noun_decline_when_counting_a_single_thing'
         : 'extrainfo_nouns_for_numbers_2_to_4';
+  }
+
+  /// What [blank] tests: the kind of word in its case, and its singular or
+  /// plural. A sentence that mixes cases mixes numbers too and doesn't say
+  /// which word has which, so there only pronouns have the second one.
+  List<TestedAbility> abilities(int blank) {
+    final part = this.part(blank);
+    final word = part.actualObject;
+    final caseType = caseOf(part);
+    final isPlural = word is PersonalPronoun
+        ? word.isPlural
+        : combo.caseType == Cases.Unspecified
+            ? null
+            : combo.isPlural;
+    return [
+      if (caseWordAbility(caseType, word) case final ability?) ability,
+      if (isPlural != null)
+        if (caseNumberAbility(caseType, isPlural: isPlural) case final ability?)
+          ability,
+    ];
+  }
+
+  TestedAbility get _countingAbility {
+    final count = this.count ?? 1;
+    if (!CardinalNumbersBank.takesSingularNoun(count)) {
+      return TestedAbility.countingFivePlus;
+    }
+    return count % 10 == 1
+        ? TestedAbility.countingOne
+        : TestedAbility.countingTwoToFour;
+  }
+
+  /// How it went for each ability. Typed blanks are judged apart; a choice
+  /// fills every blank at once, so its result goes to all of them.
+  Map<String, StudyResult> get abilityResults {
+    if (keyPrefix == countingKeyPrefix) {
+      return {_countingAbility.id: attempt.result};
+    }
+    final byBlank = {
+      for (var blank = 0; blank < blankIndexes.length; blank++)
+        answerField(blank).key: [
+          for (final ability in abilities(blank)) ability.id,
+        ],
+    };
+    if (format is TypeFormat) return attempt.abilityResults(byBlank);
+    return {
+      for (final ids in byBlank.values)
+        for (final id in ids) id: attempt.result,
+    };
   }
 
   /// The first noun to decline, e.g. the one a counting sentence counts.
@@ -226,7 +281,10 @@ List<PANCombo> countingDrillPool({required DialectType dialect}) {
 /// The study keys of [countingDrillPool], for mastery counts on the menu.
 List<String> countingDrillPoolKeys({required DialectType dialect}) =>
     countingDrillPool(dialect: dialect)
-        .map((combo) => CaseDrillItem(combo, keyPrefix: 'count').studyKey)
+        .map((combo) => CaseDrillItem(
+              combo,
+              keyPrefix: CaseDrillItem.countingKeyPrefix,
+            ).studyKey)
         .toList();
 
 /// The study keys of [caseDrillPool], for mastery counts on the menus.

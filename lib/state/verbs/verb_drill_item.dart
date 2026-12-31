@@ -1,3 +1,5 @@
+import 'package:nrs_flutter_lib/study/study_progress.dart';
+import 'package:navika/lang_data/tested_ability.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/models/verb.dart';
 import 'package:navika/state/content_generators/verb_generators.dart';
@@ -25,6 +27,45 @@ class VerbDrillForm {
   final String answer;
 
   String get key => type.name;
+
+  /// The person in the present tense.
+  TestedAbility get _presentAbility => switch ((person, isPlural)) {
+        (1, false) => TestedAbility.verbPresent1sg,
+        (2, false) => TestedAbility.verbPresent2sg,
+        (_, false) => TestedAbility.verbPresent3sg,
+        (1, true) => TestedAbility.verbPresent1pl,
+        (2, true) => TestedAbility.verbPresent2pl,
+        (_, true) => TestedAbility.verbPresent3pl,
+      };
+
+  /// The ending in the past tense, which agrees with who did it.
+  TestedAbility get _pastAbility => switch (type) {
+        ConjPronounTypes.jaMasc ||
+        ConjPronounTypes.tiMasc ||
+        ConjPronounTypes.on =>
+          TestedAbility.verbPastMasculineSingular,
+        ConjPronounTypes.JaFem ||
+        ConjPronounTypes.tiFem ||
+        ConjPronounTypes.ona =>
+          TestedAbility.verbPastFeminineSingular,
+        ConjPronounTypes.ono => TestedAbility.verbPastNeuterSingular,
+        ConjPronounTypes.miMasc ||
+        ConjPronounTypes.viMasc ||
+        ConjPronounTypes.oni =>
+          TestedAbility.verbPastMasculinePlural,
+        ConjPronounTypes.miFem ||
+        ConjPronounTypes.viFem ||
+        ConjPronounTypes.one =>
+          TestedAbility.verbPastFemininePlural,
+        ConjPronounTypes.onaPl => TestedAbility.verbPastNeuterPlural,
+      };
+
+  /// The ability this form tests in [tense]; null for a tense no drill has.
+  TestedAbility? ability(VerbTenses tense) => switch (tense) {
+        VerbTenses.Present => _presentAbility,
+        VerbTenses.PastPerfect => _pastAbility,
+        _ => null,
+      };
 }
 
 /// One verb of a conjugation drill in [tense].
@@ -89,6 +130,13 @@ class VerbDrillItem {
       );
 
   List<NAnswerField> get answerFields => forms.map(answerField).toList();
+
+  /// How it went for each ability. Several forms of the past share an ending,
+  /// such as "radio" for ja, ti and on.
+  Map<String, StudyResult> get abilityResults => attempt.abilityResults({
+        for (final form in forms)
+          if (form.ability(tense) case final ability?) form.key: [ability.id],
+      });
 
   static List<VerbDrillForm> _formsFor(Verb verb, VerbTenses tense) {
     VerbDrillForm form(

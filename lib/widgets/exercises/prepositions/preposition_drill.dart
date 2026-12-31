@@ -102,7 +102,7 @@ class _PrepositionDrillSessionState extends State<_PrepositionDrillSession>
     final item = _item;
     setState(() => item.attempt.leaveQuestion([item.answerField]));
     // Does nothing if the answer was saved already.
-    unawaited(saveResult(item.studyKey, item.attempt));
+    unawaited(saveResult(item.studyKey, item.attempt, item.abilityResults));
     if (_isLast) {
       Navigator.of(context).maybePop();
     } else {
@@ -118,7 +118,8 @@ class _PrepositionDrillSessionState extends State<_PrepositionDrillSession>
       item.attempt.leaveQuestion([item.answerField]);
       item.attempt.completionHandled = true;
     });
-    final change = await saveResult(item.studyKey, item.attempt);
+    final change =
+        await saveResult(item.studyKey, item.attempt, item.abilityResults);
     if (!mounted) return;
     // The hero's mastery pills may have changed.
     setState(() {});

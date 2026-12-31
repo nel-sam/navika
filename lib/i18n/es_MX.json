@@ -895,5 +895,19 @@
   "prepEx_nad_1": "El avión vuela sobre la ciudad.",
   "prepEx_nad_2": "La niebla flota sobre el río.",
   "prepEx_medu_1": "Ella es la mejor entre los alumnos.",
-  "prepEx_medu_2": "Que este secreto quede entre nosotros."
+  "prepEx_medu_2": "Que este secreto quede entre nosotros.",
+  "coach": "Entrenador",
+  "coach_intro_title": "Descubramos tu nivel",
+  "coach_intro_body": "Te mostraremos algunas frases cortas con un hueco. Elige la palabra que te parezca correcta. Si no estás seguro, selecciona \"No sé\".\n\nNo se aprueba ni se reprueba. Al terminar, tu entrenador te dirá en qué enfocarte.",
+  "coach_load_error": "No pudimos cargar las preguntas",
+  "coach_getting_results": "Estamos obteniendo tus resultados",
+  "coach_results_error": "No pudimos obtener tus resultados",
+  "coach_results_title": "Tu entrenador dice",
+  "coach_score_high": "¡Excelente!",
+  "coach_score_mid": "¡Bien hecho!",
+  "coach_score_low": "¡Buen comienzo!",
+  "coach_score_of": "DE %s",
+  "coach_rate_limited": "¡Has estado ocupado! Inténtalo de nuevo en unos minutos.",
+  "i_dont_know": "No sé",
+  "proBenefitCoach": "Hasta 20 análisis del Coach al día"
 }

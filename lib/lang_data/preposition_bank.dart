@@ -1,3 +1,4 @@
+import 'package:navika/lang_data/tested_ability.dart';
 import 'package:navika/models/enums.dart';
 
 /// Text in the spelling and words of each dialect.
@@ -24,11 +25,13 @@ class DialectText {
 class Preposition {
   const Preposition({
     required this.key,
+    required this.ability,
     required this.text,
     required this.sentences,
   });
 
   final String key;
+  final TestedAbility ability;
   final DialectText text;
 
   /// Sentences that only this preposition of its level fits, with an
@@ -66,6 +69,7 @@ const prepositionLevels = [
     prepositions: [
       Preposition(
         key: 'kod',
+        ability: TestedAbility.prepositionKod,
         text: DialectText(serbian: 'kod'),
         sentences: [
           DialectText(serbian: 'Spavam _ prijatelja.'),
@@ -74,6 +78,7 @@ const prepositionLevels = [
       ),
       Preposition(
         key: 'od',
+        ability: TestedAbility.prepositionOd,
         text: DialectText(serbian: 'od'),
         sentences: [
           DialectText(serbian: 'Dobio sam pismo _ brata.'),
@@ -82,6 +87,7 @@ const prepositionLevels = [
       ),
       Preposition(
         key: 'iz',
+        ability: TestedAbility.prepositionIz,
         text: DialectText(serbian: 'iz'),
         sentences: [
           DialectText(serbian: 'Vadim knjigu _ torbe.'),
@@ -90,6 +96,7 @@ const prepositionLevels = [
       ),
       Preposition(
         key: 'do',
+        ability: TestedAbility.prepositionDo,
         text: DialectText(serbian: 'do'),
         sentences: [
           DialectText(serbian: 'Radim od jutra _ večeri.'),
@@ -104,6 +111,7 @@ const prepositionLevels = [
     prepositions: [
       Preposition(
         key: 'bez',
+        ability: TestedAbility.prepositionBez,
         text: DialectText(serbian: 'bez'),
         sentences: [
           DialectText(
@@ -116,6 +124,7 @@ const prepositionLevels = [
       ),
       Preposition(
         key: 'iza',
+        ability: TestedAbility.prepositionIza,
         text: DialectText(serbian: 'iza'),
         sentences: [
           DialectText(serbian: 'Sunce se krije _ oblaka.'),
@@ -124,6 +133,7 @@ const prepositionLevels = [
       ),
       Preposition(
         key: 'ispred',
+        ability: TestedAbility.prepositionIspred,
         text: DialectText(serbian: 'ispred'),
         sentences: [
           DialectText(serbian: 'Ne vidim film jer stojiš _ televizora.'),
@@ -132,6 +142,7 @@ const prepositionLevels = [
       ),
       Preposition(
         key: 'after',
+        ability: TestedAbility.prepositionAfter,
         text: DialectText(serbian: 'posle', croatian: 'poslije'),
         sentences: [
           DialectText(serbian: 'Perem zube _ jela.'),
@@ -146,6 +157,7 @@ const prepositionLevels = [
     prepositions: [
       Preposition(
         key: 'prema',
+        ability: TestedAbility.prepositionPrema,
         text: DialectText(serbian: 'prema'),
         sentences: [
           DialectText(serbian: 'Vozimo se _ moru.'),
@@ -157,6 +169,7 @@ const prepositionLevels = [
       ),
       Preposition(
         key: 'unatoc',
+        ability: TestedAbility.prepositionUnatoc,
         text: DialectText(
           serbian: 'uprkos',
           croatian: 'unatoč',
@@ -173,6 +186,7 @@ const prepositionLevels = [
       ),
       Preposition(
         key: 'nasuprot',
+        ability: TestedAbility.prepositionNasuprot,
         text: DialectText(serbian: 'nasuprot'),
         sentences: [
           DialectText(serbian: 'Banka je _ pošti.'),
@@ -184,6 +198,7 @@ const prepositionLevels = [
       ),
       Preposition(
         key: 'zahvaljujuci',
+        ability: TestedAbility.prepositionZahvaljujuci,
         text: DialectText(serbian: 'zahvaljujući'),
         sentences: [
           DialectText(serbian: 'Položio sam ispit _ dobrom profesoru.'),
@@ -202,6 +217,7 @@ const prepositionLevels = [
     prepositions: [
       Preposition(
         key: 'uAku',
+        ability: TestedAbility.prepositionUAccusative,
         text: DialectText(serbian: 'u'),
         sentences: [
           DialectText(
@@ -217,6 +233,7 @@ const prepositionLevels = [
       ),
       Preposition(
         key: 'naAku',
+        ability: TestedAbility.prepositionNaAccusative,
         text: DialectText(serbian: 'na'),
         sentences: [
           DialectText(
@@ -231,6 +248,7 @@ const prepositionLevels = [
       ),
       Preposition(
         key: 'za',
+        ability: TestedAbility.prepositionZa,
         text: DialectText(serbian: 'za'),
         sentences: [
           DialectText(serbian: 'Kupujem poklon _ mamu.'),
@@ -239,6 +257,7 @@ const prepositionLevels = [
       ),
       Preposition(
         key: 'kroz',
+        ability: TestedAbility.prepositionKroz,
         text: DialectText(serbian: 'kroz'),
         sentences: [
           DialectText(serbian: 'Šetamo _ šumu.'),
@@ -257,6 +276,7 @@ const prepositionLevels = [
     prepositions: [
       Preposition(
         key: 'uLok',
+        ability: TestedAbility.prepositionULocative,
         text: DialectText(serbian: 'u'),
         sentences: [
           DialectText(serbian: 'Moj brat radi _ banci.'),
@@ -269,6 +289,7 @@ const prepositionLevels = [
       ),
       Preposition(
         key: 'naLok',
+        ability: TestedAbility.prepositionNaLocative,
         text: DialectText(serbian: 'na'),
         sentences: [
           DialectText(serbian: 'Čaša je _ stolu.'),
@@ -280,6 +301,7 @@ const prepositionLevels = [
       ),
       Preposition(
         key: 'o',
+        ability: TestedAbility.prepositionO,
         text: DialectText(serbian: 'o'),
         sentences: [
           DialectText(serbian: 'Pričamo _ novom filmu.'),
@@ -292,6 +314,7 @@ const prepositionLevels = [
       ),
       Preposition(
         key: 'po',
+        ability: TestedAbility.prepositionPo,
         text: DialectText(serbian: 'po'),
         sentences: [
           DialectText(serbian: 'Prepoznajem te _ glasu.'),
@@ -306,6 +329,7 @@ const prepositionLevels = [
     prepositions: [
       Preposition(
         key: 's',
+        ability: TestedAbility.prepositionS,
         text: DialectText(serbian: 'sa', croatian: 's'),
         sentences: [
           DialectText(serbian: 'Pijem čaj _ medom.'),
@@ -317,6 +341,7 @@ const prepositionLevels = [
       ),
       Preposition(
         key: 'pod',
+        ability: TestedAbility.prepositionPod,
         text: DialectText(serbian: 'pod'),
         sentences: [
           DialectText(serbian: 'Mačka spava _ stolom.'),
@@ -325,6 +350,7 @@ const prepositionLevels = [
       ),
       Preposition(
         key: 'nad',
+        ability: TestedAbility.prepositionNad,
         text: DialectText(serbian: 'nad'),
         sentences: [
           DialectText(
@@ -340,6 +366,7 @@ const prepositionLevels = [
       ),
       Preposition(
         key: 'medu',
+        ability: TestedAbility.prepositionMedu,
         text: DialectText(serbian: 'među'),
         sentences: [
           DialectText(serbian: 'Ona je najbolja _ učenicima.'),

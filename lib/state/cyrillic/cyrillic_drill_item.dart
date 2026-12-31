@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:nrs_flutter_lib/study/study_progress.dart';
+import 'package:navika/lang_data/tested_ability.dart';
 import 'package:navika/lang_data/cyrillic_bank.dart';
 import 'package:navika/models/enums.dart';
 import 'package:navika/utilities/cyrillic_script.dart';
@@ -116,6 +118,9 @@ class CyrillicDrillItem {
 
   NAnswerField get answerField =>
       (key: _answerKey, value: written, correctValues: [cyrillic]);
+
+  Map<String, StudyResult> get abilityResults =>
+      {TestedAbility.cyrillicWriting.id: attempt.result};
 
   /// Taps [option]; true when it is the next letter.
   bool pick(String option) {

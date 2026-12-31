@@ -810,7 +810,7 @@ class NominativExercises {
           isPlural: false,
           isAnimate: true,
           translation: N.t('ex_Ti_si_ljubazni'),
-          // Ti si ljubazni
+          // Ti si ljubazan
           sentenceParts: [
             CaseSentencePart(
               displayValue: '',
@@ -819,7 +819,7 @@ class NominativExercises {
               grammarType: GrammarTypes.personalPronoun,
               correctValues: PersonalPronounWordBank.ti.nominativ.forms,
             ),
-            CaseSentencePart(displayValue: 'si ljubazni'),
+            CaseSentencePart(displayValue: 'si ljubazan'),
           ],
         ),
         PANCombo(

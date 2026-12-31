@@ -48,10 +48,12 @@ class StudyStore extends ChangeNotifier {
   int masteredCount(Iterable<String> keys) =>
       keys.where((key) => statusFor(key) == StudyStatus.mastered).length;
 
-  /// Saves one practice of [key] and returns its progress after it.
+  /// Saves one practice of [key], with the result of each tested ability in
+  /// it, and returns its progress after it.
   Future<ItemProgress> recordResult(
     String key,
     StudyResult result, {
+    Map<String, StudyResult> abilities = const {},
     StudyMix? mix,
     DateTime? at,
   }) async {
@@ -67,7 +69,13 @@ class StudyStore extends ChangeNotifier {
       throw Exception('Could not save practice progress.');
     }
     _book.put(key, next);
-    await NStudySync.instance?.record(book.id, key, result, when);
+    await NStudySync.instance?.record(
+      book.id,
+      key,
+      result,
+      when,
+      abilities: abilities,
+    );
     notifyListeners();
     return next;
   }

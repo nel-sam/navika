@@ -166,7 +166,8 @@ class _CaseDrillSessionState extends State<_CaseDrillSession>
     final List<CaseDrillItem> pool;
     if (widget.isCounting) {
       pool = countingDrillPool(dialect: dialect)
-          .map((combo) => CaseDrillItem(combo, keyPrefix: 'count'))
+          .map((combo) =>
+              CaseDrillItem(combo, keyPrefix: CaseDrillItem.countingKeyPrefix))
           .toList();
     } else if (words != null) {
       // Shuffled, so a session of new sentences isn't all nominative.
@@ -240,7 +241,7 @@ class _CaseDrillSessionState extends State<_CaseDrillSession>
     setState(() => item.attempt.leaveQuestion(item.answerFields));
     // Moving on counts as a result; one being saved on completion is enough.
     if (!_completionWritePending) {
-      unawaited(saveResult(item.studyKey, item.attempt));
+      unawaited(saveResult(item.studyKey, item.attempt, item.abilityResults));
     }
     if (_isLast) {
       Navigator.of(context).maybePop();
@@ -316,7 +317,7 @@ class _CaseDrillSessionState extends State<_CaseDrillSession>
     item.attempt
       ..leaveQuestion(item.answerFields)
       ..completionHandled = true;
-    await saveResult(item.studyKey, item.attempt);
+    await saveResult(item.studyKey, item.attempt, item.abilityResults);
     // The hero's mastery pills may have changed.
     if (mounted) setState(() {});
   }
@@ -354,7 +355,8 @@ class _CaseDrillSessionState extends State<_CaseDrillSession>
 
   Future<void> _recordCompletion(CaseDrillItem item) async {
     final attempt = item.attempt;
-    final change = await saveResult(item.studyKey, attempt);
+    final change =
+        await saveResult(item.studyKey, attempt, item.abilityResults);
     if (change == null) {
       _completionWritePending = false;
       return;

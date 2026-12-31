@@ -25,7 +25,11 @@ class HeroMenuCard extends StatelessWidget {
 
   /// Keeps the card from taking over the menu on tablets. The picture is then
   /// narrower than the card and hangs on its right side, next to the labels.
-  static const _maxHeight = 320.0;
+  static const _maxHeight = 275.0;
+
+  /// Cards wider than this are on a tablet; narrower ones show all of the
+  /// picture.
+  static const _tabletWidth = 480.0;
 
   /// The picture's own proportions, in stitches.
   static const _pictureWidth = 70.0;
@@ -44,7 +48,7 @@ class HeroMenuCard extends StatelessWidget {
         final w = constraints.maxWidth;
         final scale = (w / 350.0).clamp(0.85, 1.4);
         final fullHeight = w * _pictureHeight / _pictureWidth;
-        final isCapped = fullHeight > _maxHeight;
+        final isCapped = w > _tabletWidth;
         return Material(
           color: colorScheme.inverseSurface,
           borderRadius: BorderRadius.circular(32 * scale),

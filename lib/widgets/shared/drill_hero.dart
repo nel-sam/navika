@@ -31,7 +31,10 @@ class DrillHero extends StatelessWidget {
       child: Column(
         children: [
           StitchBorder(color: stitchColor),
-          child,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: child,
+          ),
           const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,

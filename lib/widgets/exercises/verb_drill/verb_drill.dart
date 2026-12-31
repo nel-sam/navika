@@ -197,7 +197,7 @@ class _VerbDrillSessionState extends State<_VerbDrillSession>
     setState(() => item.attempt.leaveQuestion(item.answerFields));
     // Moving on counts as a result; one being saved on completion is enough.
     if (!_completionWritePending) {
-      unawaited(saveResult(item.studyKey, item.attempt));
+      unawaited(saveResult(item.studyKey, item.attempt, item.abilityResults));
     }
     if (_isLast) {
       Navigator.of(context).maybePop();
@@ -253,7 +253,8 @@ class _VerbDrillSessionState extends State<_VerbDrillSession>
 
   Future<void> _recordCompletion(VerbDrillItem item) async {
     final attempt = item.attempt;
-    final change = await saveResult(item.studyKey, attempt);
+    final change =
+        await saveResult(item.studyKey, attempt, item.abilityResults);
     if (change == null) {
       _completionWritePending = false;
       return;

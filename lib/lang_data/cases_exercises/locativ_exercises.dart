@@ -834,7 +834,7 @@ class LokativExercises {
         PANCombo(
           caseType: caseType,
           gender: Genders.Unspecific,
-          isPlural: false,
+          isPlural: true,
           isAnimate: false,
           translation: N.t('ex_Vas_pas_se_naginje_prema_vama'),
           // Vaš pas se naginje prema vama

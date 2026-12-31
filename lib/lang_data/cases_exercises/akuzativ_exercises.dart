@@ -260,7 +260,7 @@ class AkuzativExercises {
         PANCombo(
           caseType: caseType,
           gender: NounBankGeneral.macka.gender,
-          isPlural: false,
+          isPlural: true,
           isAnimate: true,
           translation: N.t('ex_Zelim_kupiti_bijele_macke'),
           // Želim kupiti bijele mačke

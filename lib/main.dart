@@ -28,6 +28,7 @@ import 'package:nrs_flutter_lib/auth/n_token_storage.dart';
 import 'package:nrs_flutter_lib/pro/n_pro_notifier.dart';
 import 'package:nrs_flutter_lib/pro/n_unless_pro.dart';
 import 'package:nrs_flutter_lib/study/sync/n_study_sync.dart';
+import 'package:nrs_flutter_lib/study/sync/n_study_sync_observer.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -105,6 +106,7 @@ class NavikaApp extends StatelessWidget {
   Widget _buildApp() {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      navigatorObservers: [NStudySyncObserver()],
       title: APP_NAME,
       localizationsDelegates: [
         LocalJsonLocalization.delegate,

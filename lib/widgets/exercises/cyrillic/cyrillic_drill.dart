@@ -90,7 +90,7 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession>
     final item = _item;
     setState(() => item.attempt.leaveQuestion([item.answerField]));
     // Does nothing if the finished sentence was saved already.
-    unawaited(saveResult(item.studyKey, item.attempt));
+    unawaited(saveResult(item.studyKey, item.attempt, item.abilityResults));
     if (_isLast) {
       Navigator.of(context).maybePop();
     } else {
@@ -106,7 +106,7 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession>
 
   Future<void> _recordCompletion(CyrillicDrillItem item) async {
     item.attempt.completionHandled = true;
-    await saveResult(item.studyKey, item.attempt);
+    await saveResult(item.studyKey, item.attempt, item.abilityResults);
     // The hero's mastery pills may have changed.
     if (mounted) setState(() {});
   }
@@ -157,25 +157,22 @@ class _CyrillicDrillSessionState extends State<_CyrillicDrillSession>
             stitchColor: threads.stitch,
             masteryColor: threads.mastery,
             perfectCount: widget.store.completedPracticeCount(item.studyKey),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                children: [
-                  CyrillicHeroSentence(item: item),
-                  if (display.showTranslations && translation.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      translation,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                        color: colorScheme.inversePrimary,
-                      ),
+            child: Column(
+              children: [
+                CyrillicHeroSentence(item: item),
+                if (display.showTranslations && translation.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    translation,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: colorScheme.inversePrimary,
                     ),
-                  ],
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
           const SizedBox(height: 14),
