@@ -155,6 +155,7 @@ class Verb {
   }
 }
 
+/// The names are part of saved progress: renaming one loses it.
 enum VerbTenses {
   PastPerfect,
   Present,

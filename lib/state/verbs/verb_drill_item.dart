@@ -82,6 +82,10 @@ class VerbDrillItem {
   final NAnswerAttempt attempt = NAnswerAttempt();
   late String activeFormKey;
 
+  /// Identifies the verb and tense for saved progress.
+  ///
+  /// Careful: changing the infinitive's spelling or renaming a tense resets
+  /// their progress.
   String get studyKey => 'verb:${tense.name}:${verb.infinitive}';
 
   VerbDrillForm get activeForm => forms.firstWhere(

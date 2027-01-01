@@ -909,5 +909,8 @@
   "coach_score_of": "DE %s",
   "coach_rate_limited": "¡Has estado ocupado! Inténtalo de nuevo en unos minutos.",
   "i_dont_know": "No sé",
-  "proBenefitCoach": "Hasta 20 análisis del Coach al día"
+  "proBenefitCoach": "Hasta 20 análisis del Coach al día",
+  "update_title": "Hora de actualizar",
+  "update_details": "Esta versión es demasiado antigua y ya no funciona. Actualiza la app para seguir practicando. Tu progreso se queda en este dispositivo.",
+  "update_button": "Actualizar"
 }

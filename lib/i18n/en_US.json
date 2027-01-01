@@ -908,5 +908,8 @@
   "coach_score_of": "OUT OF %s",
   "coach_rate_limited": "You've been busy! Please retry in a few minutes.",
   "i_dont_know": "I don't know",
-  "proBenefitCoach": "Up to 20 Coach analyses a day"
+  "proBenefitCoach": "Up to 20 Coach analyses a day",
+  "update_title": "Time to update",
+  "update_details": "This version is too old to keep working. Update the app to keep practicing. Your progress stays on this device.",
+  "update_button": "Update"
 }

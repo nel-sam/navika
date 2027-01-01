@@ -1,3 +1,4 @@
+/// The names are part of saved progress: renaming one loses it.
 enum Cases {
   Ins,
   Nom,

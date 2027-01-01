@@ -95,6 +95,10 @@ class CyrillicDrillItem {
   late final String latin = sentence.latinFor(dialect);
   late final List<ScriptLetter> letters = cyrillicLetters(latin);
   String get cyrillic => toCyrillic(latin);
+
+  /// Identifies the sentence for saved progress.
+  ///
+  /// Careful: changing a sentence, even to fix a typo, resets its progress.
   String get studyKey => 'cyrillic:$latin';
 
   /// How many of [letters] are written.

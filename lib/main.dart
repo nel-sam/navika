@@ -29,6 +29,9 @@ import 'package:nrs_flutter_lib/pro/n_pro_notifier.dart';
 import 'package:nrs_flutter_lib/pro/n_unless_pro.dart';
 import 'package:nrs_flutter_lib/study/sync/n_study_sync.dart';
 import 'package:nrs_flutter_lib/study/sync/n_study_sync_observer.dart';
+import 'package:nrs_flutter_lib/update/n_app_version.dart';
+import 'package:nrs_flutter_lib/update/n_update_gate.dart';
+import 'package:nrs_flutter_lib/update/n_update_labels.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -47,6 +50,8 @@ Future<void> main() async {
     // Never block the app from starting; the old session stays at worst.
     debugPrint('Install check failed: ${error.runtimeType}');
   }
+  // Before runApp: the first API call sends the version.
+  await NAppVersion.load();
   // One-time guidance counts as seen until this loads, a moment after launch.
   unawaited(GuidanceFlags.load());
   // Configure before initialize: initialize holds the Ads lock on another
@@ -123,25 +128,37 @@ class NavikaApp extends StatelessWidget {
       themeMode: ThemeMode.system,
       home: NHomePage(),
       builder: (context, child) {
-        return ColoredBox(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          child: Column(
-            children: [
-              Expanded(
-                child: KeyboardInsetAboveFooter(
-                  child: TabletScale(
-                    child: MaxWidthContent(
-                      child: child ?? const SizedBox.shrink(),
+        return NUpdateGate(
+          minSupportedVersion: context.select<ConfigNotifier, String?>(
+            (config) => config.state.config.minSupportedVersion,
+          ),
+          listing: STORE_LISTING,
+          labels: NUpdateLabels(
+            title: 'update_title'.i18n(),
+            details: 'update_details'.i18n(),
+            button: 'update_button'.i18n(),
+          ),
+          onReturn: () => context.read<ConfigNotifier>().refresh(),
+          child: ColoredBox(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            child: Column(
+              children: [
+                Expanded(
+                  child: KeyboardInsetAboveFooter(
+                    child: TabletScale(
+                      child: MaxWidthContent(
+                        child: child ?? const SizedBox.shrink(),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              if (showAds)
-                // Pro removes the ads.
-                const NUnlessPro(
-                  child: SafeArea(top: false, child: AdCard()),
-                ),
-            ],
+                if (showAds)
+                  // Pro removes the ads.
+                  const NUnlessPro(
+                    child: SafeArea(top: false, child: AdCard()),
+                  ),
+              ],
+            ),
           ),
         );
       },

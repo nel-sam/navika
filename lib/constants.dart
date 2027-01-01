@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/auth/n_auth_config.dart';
 import 'package:nrs_flutter_lib/pro/n_pro_config.dart';
+import 'package:nrs_flutter_lib/update/n_store_listing.dart';
 
 const String APP_NAME = 'navika';
 const String BUFFER_CHARS = '-';
@@ -68,4 +69,10 @@ const SINGULAR_ICON = Icons.looks_one_outlined;
 const PRO_CONFIG = NProConfig(
   appleApiKey: 'appl_KCDQXOrwLImzxOnAyvAJObvUpdD',
   googleApiKey: 'goog_QlZijzQvrfChWIareBaPoscaxsK',
+);
+
+/// Where the update page sends people.
+const STORE_LISTING = NStoreListing(
+  appStoreId: '1571438236',
+  androidPackage: 'com.nrsdev.navika',
 );

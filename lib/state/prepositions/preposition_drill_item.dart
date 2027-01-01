@@ -56,6 +56,11 @@ class PrepositionDrillItem {
       ];
 }
 
+/// Identifies a sentence for saved progress.
+///
+/// Careful: [sentenceIndex] is the sentence's place in the preposition's list.
+/// Add new sentences at the end: reordering or removing one gives its progress
+/// to another sentence.
 String prepositionStudyKey(
   PrepositionLevel level,
   Preposition preposition,

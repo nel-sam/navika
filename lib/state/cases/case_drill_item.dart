@@ -61,6 +61,9 @@ class CaseDrillItem {
   /// Identifies the sentence and its blanks for saved progress. The blanks'
   /// answers are part of it, because one sentence can be drilled with
   /// different blanks in different exercise types.
+  ///
+  /// Careful: changing a sentence, even to fix a typo, or renaming a case
+  /// resets the progress of the sentences it touches.
   String get studyKey => '$keyPrefix:${combo.caseType.name}:'
       '${combo.sentenceParts.map(
             (part) => part.isCorrectable

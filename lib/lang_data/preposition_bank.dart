@@ -30,6 +30,7 @@ class Preposition {
     required this.sentences,
   });
 
+  /// Part of the saved progress, so don't change it.
   final String key;
   final TestedAbility ability;
   final DialectText text;
@@ -37,6 +38,9 @@ class Preposition {
   /// Sentences that only this preposition of its level fits, with an
   /// underscore where it goes. The first one is its example in the notes and
   /// on the list. They are translated as "prepEx_[key]_1" and so on.
+  ///
+  /// Careful: progress is saved by place in this list. Add new ones at the
+  /// end, and don't reorder or remove any.
   final List<DialectText> sentences;
 
   String get meaningKey => 'prepMeaning_$key';
